@@ -1,6 +1,6 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, patch notes.
    Prices, rewards and card odds will be added to this file in later steps. */
-const ARCADE_VERSION = '1.3';
+const ARCADE_VERSION = '1.4';
 
 const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
 
@@ -98,11 +98,23 @@ const DAILY = {
   ].map(g => g.map(d => ({ game: 'basement-brawlers', ...d })))
 };
 
+// The display case. Each different card on show adds to the bonus for finishing all three dailies, up to `max`.
+const DISPLAY = { spots: 5, max: 5, bonus: { rare: 1, ultra: 2 } };
+
 // Machines you walk up to that are not games.
-const STATIONS = [{ id: 'packs', name: 'Card packs', verb: 'OPEN', x: 838, y: 350 }];
+const STATIONS = [
+  { id: 'packs', name: 'Card packs', verb: 'OPEN', x: 838, y: 350 },
+  { id: 'case', name: 'Display case', verb: 'OPEN', x: 550, y: 850, around: true } // can be reached from behind too
+];
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.4', 'Dec 31', 'Slice and show off', [
+    'Drag across the top of a pack to slice it open yourself. Tapping still works',
+    'New display case in the arcade. Show off 5 cards',
+    'Rare and ultra cards on display add up to 5 tokens to your bonus for finishing all three dailies',
+    'First arcade sounds, with an on/off button in the menu'
+  ]],
   ['1.3', 'Dec 31', 'Card packs', [
     'New card pack machine, with 20 cards to collect from Basement Brawlers and the arcade',
     'Collection book in the menu, where you can also sell cards',

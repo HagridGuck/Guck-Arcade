@@ -34,10 +34,10 @@ const Cards = (() => {
   function sell(list, count, keep) {
     let paid = 0;
     Save.change(d => {
-      for (const k of list) { const n = Math.max(0, Math.min(count, (d.cards[k.id] || 0) - keep)); if (!n) continue; d.cards[k.id] -= n; if (!d.cards[k.id]) delete d.cards[k.id]; paid += n * RARITY[k.rarity].sells; }
+      for (const k of list) { const n = Math.max(0, Math.min(count, (d.cards[k.id] || 0) - keep)); if (!n) continue; d.cards[k.id] -= n; if (!d.cards[k.id]) { delete d.cards[k.id]; d.shown = d.shown.filter(id => id !== k.id); } paid += n * RARITY[k.rarity].sells; }
       d.tokens += paid;
     });
-    showTokens(); return paid;
+    showTokens(); Room.redraw('case'); return paid;
   }
   const spares = set => inSet(set.id).reduce((s, k) => { const n = Math.max(0, own(k) - 1); return { n: s.n + n, pay: s.pay + n * RARITY[k.rarity].sells }; }, { n: 0, pay: 0 });
   return { ORDER, inSet, own, roll, buy, sell, spares, have: set => inSet(set.id).filter(own).length };
@@ -53,12 +53,13 @@ function cardEl(k, scale) {
 /* ---------- the pack machine ---------- */
 let setNow = SETS[0];
 const Packs = (() => {
-  let pulled = null, at = 0, flipped = false, busy = false;
-  const stage = $('packStage'), show = id => { for (const s of document.querySelectorAll('#packs section')) s.hidden = s.id !== id; };
+  let pulled = null, at = 0, flipped = false, busy = false, slicer = null;
+  const stage = $('packStage'), area = $('packs'), show = id => { for (const s of document.querySelectorAll('#packs section')) s.hidden = s.id !== id; };
   function open() { letGo(); menuOpen = true; $('packs').hidden = false; shop(); }
-  function close() { $('packs').hidden = true; menuOpen = false; pulled = null; refresh(); if (document.activeElement) document.activeElement.blur(); }
+  function close() { stopSlice(); $('packs').hidden = true; menuOpen = false; pulled = null; refresh(); if (document.activeElement) document.activeElement.blur(); }
+  function stopSlice() { if (slicer) slicer.stop(); slicer = null; from = null; area.classList.remove('slicing'); }
   function shop() {
-    pulled = null; busy = false; show('packShop'); $('packs').scrollTop = 0;
+    stopSlice(); pulled = null; busy = false; show('packShop'); $('packs').scrollTop = 0;
     const t = Save.data.tokens, dry = Save.data.dry[setNow.id] || 0, left = Math.max(1, PACK.ultraBy - dry);
     $('packPic').replaceChildren(CardArt.pack(setNow, 2)); $('packTokens').textContent = `You have ${tokensText(t)}`;
     $('packHave').textContent = `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} cards collected. ${left === 1 ? 'Your next pack has an ultra!' : `An ultra is guaranteed within ${left} packs.`}`;
@@ -69,15 +70,14 @@ const Packs = (() => {
   function buy() {
     if (pulled) return;
     pulled = Cards.buy(setNow); if (!pulled) return shop();
-    at = -1; busy = false; show('packOpen'); $('packs').scrollTop = 0; $('tip').textContent = 'Swipe or tap to rip it open'; $('skip').hidden = true;
-    const pack = document.createElement('div'); pack.className = 'foil';
-    for (const part of ['top', 'rest']) { const d = document.createElement('div'); d.className = part; d.append(CardArt.pack(setNow, 2)); pack.append(d); }
-    stage.className = ''; stage.replaceChildren(pack);
+    at = -1; busy = false; show('packOpen'); $('packs').scrollTop = 0; $('tip').textContent = 'Drag across the top to slice it open'; $('skip').hidden = true;
+    stopSlice(); stage.className = ''; area.classList.add('slicing');
+    slicer = Slice(stage, CardArt.pack(setNow, 3), text => { $('tip').textContent = text; }, () => { stopSlice(); stage.classList.remove('rip'); $('skip').hidden = false; deal(); });
   }
   const wait = (ms, fn) => { const mine = pulled; busy = true; setTimeout(() => { if (pulled === mine) { busy = false; fn(); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 60 : ms); };
   function next() {
     if (!pulled || busy) return;
-    if (at < 0) { stage.classList.add('rip'); $('tip').textContent = ''; wait(750, () => { stage.classList.remove('rip'); $('skip').hidden = false; deal(); }); return; }
+    if (slicer) return slicer.rip();
     if (!flipped) return flip();
     if (at === pulled.length - 1) return summary();
     stage.firstChild.classList.add('away'); wait(230, deal);
@@ -99,10 +99,12 @@ const Packs = (() => {
     $('pulled').replaceChildren(...pulled.map(({ k, isNew }) => { const el = cardEl(k, 2); if (isNew) { const b = document.createElement('em'); b.textContent = 'NEW'; el.append(b); } return el; }));
     pulled = null; buyButton($('again'), 'Open another');
   }
-  let from = null;
-  stage.addEventListener('pointerdown', e => { from = { x: e.clientX, y: e.clientY }; });
-  stage.addEventListener('pointerup', e => { if (from) { from = null; next(); } });
-  stage.addEventListener('pointercancel', () => { from = null; });
+  let from = null; // a tap that started on a card, not the end of a slice
+  // A slice may start or end outside the pack.
+  area.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (slicer) slicer.down(e); else if (stage.contains(e.target)) from = e.pointerId; });
+  area.addEventListener('pointermove', e => { if (slicer) slicer.move(e); });
+  area.addEventListener('pointerup', e => { if (slicer) slicer.up(e); else if (from === e.pointerId) { from = null; next(); } });
+  area.addEventListener('pointercancel', () => { from = null; if (slicer) slicer.cancel(); });
   $('buy').onclick = $('again').onclick = buy; $('skip').onclick = () => { if (pulled && at >= 0) summary(); };
   $('packBook').onclick = $('doneBook').onclick = () => { close(); openMenu(); Book.show(); };
   for (const b of document.querySelectorAll('[data-packs-close]')) b.onclick = close;
@@ -133,7 +135,7 @@ const Book = (() => {
   function one(k, sure) {
     open = k; const n = Cards.own(k), r = RARITY[k.rarity]; if (!n) return show();
     if (!sure) $('oneCard').replaceChildren(cardEl(k, 2.5));
-    $('oneText').textContent = sure ? 'This is your only copy. Sell it anyway?' : `You have ${n}. Each one sells for ${tokensText(r.sells)}.`;
+    $('oneText').textContent = sure ? `This is your only copy${Display.cards().includes(k) ? ', and it is in your display case' : ''}. Sell it anyway?` : `You have ${n}. Each one sells for ${tokensText(r.sells)}.`;
     $('sellOne').textContent = sure ? `Yes, sell for ${r.sells}` : n > 1 ? `Sell one for ${tokensText(r.sells)}` : 'Sell my only copy'; $('sellOne').className = sure ? 'danger' : 'quiet';
     $('oneBack').textContent = sure ? 'Keep it' : 'Back'; asked = sure ? Date.now() : 0; page('one');
   }
@@ -149,5 +151,29 @@ const Book = (() => {
     if (Date.now() - asked < 500) return;
     Cards.sell(Cards.inSet(setNow.id), Infinity, 1); show();
   };
+  return { show };
+})();
+
+/* ---------- the display case ---------- */
+const Case = (() => {
+  function show(top = true) {
+    const on = Display.cards(), mine = CARDS.filter(Cards.own), full = on.length >= DISPLAY.spots, bonus = Display.bonus(), y = $('menu').scrollTop;
+    const pick = ids => { Display.set(ids); show(false); };
+    $('caseBonus').textContent = `Bonus: +${bonus} token${bonus === 1 ? '' : 's'} when you finish all three dailies${bonus === DISPLAY.max ? '. That is the most you can get!' : ''}`;
+    $('caseSpots').replaceChildren(...Array.from({ length: DISPLAY.spots }, (_, i) => {
+      const b = document.createElement('button'), k = on[i];
+      if (k) { b.append(cardEl(k, 2)); b.setAttribute('aria-label', `Take ${k.name} out`); b.onclick = () => pick(on.filter(x => x !== k).map(x => x.id)); } else { b.disabled = true; b.setAttribute('aria-label', 'Empty spot'); }
+      return b;
+    }));
+    $('caseHelp').textContent = !mine.length ? 'You have no cards yet. Get some from the pack machine.' : full ? 'The case is full. Tap a card in it to take it out.' : 'Tap a card below to put it in the case.';
+    $('caseMine').replaceChildren(...mine.map(k => {
+      const b = document.createElement('button'), inside = on.includes(k); b.append(cardEl(k, 1.5)); b.className = inside ? 'in' : ''; b.disabled = full && !inside; b.setAttribute('aria-pressed', inside);
+      if (inside) { const t = document.createElement('span'); t.textContent = 'On show'; b.append(t); }
+      b.onclick = () => pick(inside ? on.filter(x => x !== k).map(x => x.id) : [...on, k].map(x => x.id)); return b;
+    }));
+    const best = [...mine].sort((a, b) => Cards.ORDER.indexOf(b.rarity) - Cards.ORDER.indexOf(a.rarity)).slice(0, DISPLAY.spots);
+    $('caseBest').hidden = !mine.length || best.every(k => on.includes(k)); $('caseBest').onclick = () => pick(best.map(k => k.id));
+    page('case'); if (!top) $('menu').scrollTop = y;
+  }
   return { show };
 })();

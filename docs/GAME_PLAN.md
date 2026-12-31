@@ -6,7 +6,7 @@
 A browser game, iPhone first, set in an arcade. The arcade is the main hub, and its machines are playable mini games.
 The loop: play games, earn tokens, open packs, spin the wheel, and grow and decorate my arcade.
 
-**Built so far:** the walk-around arcade (build step 1), challenges that pay tokens (step 2), card packs (step 3A) and Basement Brawlers, still in progress. The display case, the wheel and the shop do not exist yet.
+**Built so far:** the walk-around arcade (build step 1), challenges that pay tokens (step 2), card packs and the display case (step 3) and Basement Brawlers, still in progress. The wheel and the shop do not exist yet.
 
 ## Decided
 
@@ -55,7 +55,7 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 - First set of 20: 8 common, 6 uncommon, 4 rare (the four heroes), 2 ultra (Fredriks, and all four heroes together). Smooth cartoon art.
 - More cards over time: each new mini game gets its own set and its own pack, so older sets do not get harder to finish. Cards can also be added to an existing set.
 
-**3B is next, not built:** the display case. It holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day.
+**3B is built:** the display case. It holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day. The player can also slice packs open by dragging across the top.
 
 Trading cards for wheel spins or store upgrades waits for step 4.
 
@@ -77,7 +77,7 @@ One step at a time. The owner approves a plan before each step is built.
 
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
 2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (5), clear 1-2 (5), clear a stage without falling in a pit (10), defeat 100 bugs in total (10), clear 1-1 in under 2 minutes (15). Beating World 1 (10) waits for the bedroom and bathroom stages.
-3. (3A built) Card packs, a collection book and a display case.
+3. (Built) Card packs, a collection book and a display case.
 4. Prize wheel, decorations and the shop.
 5. A small second game in a different genre, to prove new cabinets plug in easily.
 

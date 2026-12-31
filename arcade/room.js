@@ -12,6 +12,7 @@ const Room = (() => {
     { x: 76, y: 338, w: 108, d: 44, draw: vending }, { x: 1032, y: 338, w: 64, d: 34, draw: plant },
     { x: 60, y: 1010, w: 64, d: 34, draw: plant }, { x: 1040, y: 1010, w: 64, d: 34, draw: plant },
     { x: STATIONS[0].x, y: STATIONS[0].y, w: 132, d: 62, glow: '#7a5bff', draw: machine },
+    { id: 'case', x: STATIONS[1].x, y: STATIONS[1].y, w: 280, d: 54, wide: 330, draw: showcase },
     ...CABINETS.map(k => ({ x: k.x, y: k.y, w: 132, d: 62, cab: k, draw: c => cabinet(c, k) }))
   ];
   const solids = props.map(p => ({ x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.d, y1: p.y + 6 }));
@@ -58,6 +59,20 @@ const Room = (() => {
     box(c, -50, -70, 62, 34, 6, '#120b28', INK, 2.5); box(c, -44, -62, 50, 20, 4, '#000', '#ffd23f', 1.5);
     box(c, 22, -70, 28, 34, 5, grad(c, 0, -70, 0, -36, '#ffe07a', '#d8901c'), INK, 2.5); box(c, 34, -63, 4, 14, 2, '#3a1d00'); c.beginPath(); c.arc(36, -43, 3.5, 0, 7); c.fillStyle = '#ff2f92'; c.fill();
     box(c, -50, -28, 100, 14, 4, '#2a1262'); box(c, -64, -8, 128, 8, 2, INK);
+  }
+  function showcase(c) {
+    const INK = '#0c0913', on = Display.cards(); shadow(c, 190); c.lineJoin = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    box(c, -138, -46, 276, 44, 7, grad(c, 0, -46, 0, -2, '#8a4a2a', '#4d2413'), INK, 4); box(c, -128, -38, 256, 28, 4, grad(c, 0, -38, 0, -10, '#a8623a', '#6b3520'), '#ffc53a', 1.6);
+    c.font = `900 14px ${FONT}`; c.fillStyle = '#ffe9b0'; c.fillText(on.length ? 'MY BEST CARDS' : 'DISPLAY CASE', 0, -23);
+    box(c, -132, -134, 264, 90, 6, grad(c, 0, -134, 0, -44, '#2b1a55', '#4b2f86'), INK, 4); glow(c, 0, -60, 150, 60, '#ffe0a0', .35);
+    for (let i = 0; i < DISPLAY.spots; i++) {
+      const k = on[i]; c.save(); c.translate((i - (DISPLAY.spots - 1) / 2) * 51, -88);
+      if (k) { if (DISPLAY.bonus[k.rarity]) glow(c, 0, 0, 40, 46, RARITY[k.rarity].color, .5); c.drawImage(CardArt.canvas(k, 1), -24, -33.6, 48, 67.2); }
+      else { c.setLineDash([5, 4]); c.beginPath(); c.roundRect(-21, -30, 42, 60, 4); c.strokeStyle = '#ffffff40'; c.lineWidth = 1.8; c.stroke(); c.setLineDash([]); }
+      c.restore();
+    }
+    c.fillStyle = '#ffffff1a'; for (const x of [-96, 34]) { c.beginPath(); c.moveTo(x, -131); c.lineTo(x + 26, -131); c.lineTo(x - 12, -47); c.lineTo(x - 38, -47); c.fill(); }
+    box(c, -138, -142, 276, 11, 4, grad(c, 0, -142, 0, -131, '#ffe07a', '#c9820e'), INK, 3);
   }
   function vending(c) {
     shadow(c, 80); box(c, -52, -190, 104, 188, 6, grad(c, -52, 0, 52, 0, '#0f4a5c', '#1c8ba0', '#0f4a5c'), '#0c0913', 4);
@@ -119,16 +134,18 @@ const Room = (() => {
 
   /* ---- drawn once per screen size, then reused every frame ---- */
   const bake = (w, h, k, draw) => { const cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k); const c = cv.getContext('2d'); c.scale(cv.width / w, cv.height / h); draw(c); return cv; };
-  let still, screens = {};
+  let still, scale = 1, screens = {};
+  const width = p => p.wide || 200, bakeProp = p => { p.pic = bake(width(p), 250, scale, c => { c.translate(width(p) / 2, 235); p.draw(c); }); };
+  const redraw = id => { for (const p of props) if (p.id === id && p.pic) bakeProp(p); };
   for (const k of CABINETS) if (k.screens) { const i = new Image(); i.src = k.screens; screens[k.id] = i; }
   function prepare(k) {
     k = Math.min(k, Math.sqrt(1.1e7 / (ROOM.w * ROOM.h)));              // stay inside iPhone canvas limits
     if (still) still.width = still.height = 0;
     still = bake(ROOM.w, ROOM.h, k, c => backdrop(c, k));
-    for (const p of props) p.pic = bake(200, 250, k, c => { c.translate(100, 235); p.draw(c); });
+    scale = k; props.forEach(bakeProp);
   }
   function drawProp(c, p, time) {
-    c.drawImage(p.pic, p.x - 100, p.y - 235, 200, 250);
+    c.drawImage(p.pic, p.x - width(p) / 2, p.y - 235, width(p), 250);
     if (p.glow) glow(c, p.x, p.y - 125, 100, 90, p.glow, .3 + Math.sin(time * 2.4) * .07);
     const k = p.cab; if (!k || !k.url) return;
     const img = screens[k.id], x = p.x - 47, y = p.y - 165;
@@ -139,5 +156,5 @@ const Room = (() => {
     }
     glow(c, p.x, p.y - 137, 95, 70, '#ffb054', .2 + Math.sin(time * 5) * .03);
   }
-  return { prepare, props, solids, drawProp, drawStill: c => c.drawImage(still, 0, 0, ROOM.w, ROOM.h) };
+  return { prepare, redraw, props, solids, drawProp, drawStill: c => c.drawImage(still, 0, 0, ROOM.w, ROOM.h) };
 })();
