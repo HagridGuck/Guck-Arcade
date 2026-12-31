@@ -379,14 +379,19 @@ function drawCoin(x,y){const w=Math.abs(Math.cos(tick/12+x))*7+1;R('#6a3c00',x-w
 
 /* ---------- save & upgrades ---------- */
 const UPS={dmg:['Damage','+5% damage'],spd:['Move Speed','+5% run speed'],atk:['Attack Speed','+5% faster attacks'],hp:['Max Health','+5% health'],cd:['Cooldowns','5% faster skills'],jump:['Jump','+5% jump power']};
-let save={coins:0,up:{},team:{},cleared:0};
-try{const d=JSON.parse(localStorage.getItem('bb-save'));if(d){save.coins=d.coins|0;save.team={...d.team};save.cleared=d.cleared|0;save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))}}catch(e){}
-const store=()=>{try{localStorage.setItem('bb-save',JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared}))}catch(e){}};
+let save={coins:0,up:{},team:{},cleared:0,bugs:0};
+try{const d=JSON.parse(localStorage.getItem('bb-save'));if(d){save.coins=d.coins|0;save.team={...d.team};save.cleared=d.cleared|0;save.bugs=Math.max(0,d.bugs|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))}}catch(e){}
+const store=()=>{try{localStorage.setItem('bb-save',JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared,bugs:save.bugs}))}catch(e){}};
 const lvl=(k,h=heroId)=>(h==='team'?save.team:save.up[h])?.[k]|0,mult=k=>1+.05*(lvl(k)+lvl(k,'team')),
  cost=(k,h)=>(h==='team'?2:1)*(20+15*lvl(k,h)),maxLv=h=>h==='team'?5:10;
 
+/* ---------- arcade: only when opened from a cabinet. The game reports what happened, the arcade decides what it pays ---------- */
+const inArcade=parent!==window,tell=(type,more)=>{if(inArcade)parent.postMessage({type,game:'basement-brawlers',...more},location.origin)},
+ report=(id,value)=>tell('report',{id,value}),
+ reportSaved=()=>{for(let s=1;s<=save.cleared;s++)report('clear-1-'+s,1);report('bugs',save.bugs)};
+
 /* ---------- state ---------- */
-let checkpoint=0,got=0;
+let checkpoint=0,got=0,run={t:0,falls:0,fresh:true};
 let P,foes,shots,fx,texts,items,traps,cam,tick=0,state='title',heroId='james',shake=0,freeze=0,combo=0,comboT=0,boss,bossOn,kills;
 const keys={},press={};
 
@@ -399,7 +404,7 @@ function maxHP(){return Math.round(HEROES[heroId].hp*mult('hp'))}
 function reset(){
  const h=HEROES[heroId];
  P={x:40,y:FLOOR,vx:0,vy:0,f:1,w:h.w,h:h.h,hp:maxHP(),max:maxHP(),ground:true,jumps:0,atk:0,chain:0,chainT:0,inv:0,cd:[0,0,0],buff:0,star:0,haste:0,act:'',actT:0,safe:40};
- foes=[];shots=[];fx=[];texts=[];items=[];traps=[];combo=comboT=shake=freeze=kills=got=0;boss=null;bossOn=false;
+ foes=[];shots=[];fx=[];texts=[];items=[];traps=[];combo=comboT=shake=freeze=kills=got=0;run={t:0,falls:0,fresh:!checkpoint};boss=null;bossOn=false;
  const d=STAGES[stage];winT=cut=0;
  for(const t of['cricket','spider','jumbo'])d[t].forEach(x=>foes.push(foe(t,x,FLOOR)));
  d.dropper.forEach(x=>foes.push(foe('dropper',x,40)));
@@ -426,7 +431,7 @@ function damage(e,dmg,kx=2,ky=-2,stun=14){
  else e.stun=Math.max(e.stun,stun>50?50:0);
  combo++;comboT=100;say(e.x,e.y-e.h-4,dmg,'#ffd23f');burst(e.x,e.y-e.h/2,'#fff',5);
  beep(180,.06,'square',.05,-100);
- if(e.hp<=0){kills++;burst(e.x,e.y-e.h/2,e.type==='cricket'||e.type==='jumbo'?'#8c5':e.type.includes('fly')?'#9cd':'#a6f',16,4);beep(520,.12,'square',.04,-400);
+ if(e.hp<=0){squashed();burst(e.x,e.y-e.h/2,e.type==='cricket'||e.type==='jumbo'?'#8c5':e.type.includes('fly')?'#9cd':'#a6f',16,4);beep(520,.12,'square',.04,-400);
   drop(e.x,e.y-12,e===boss?25:e.type==='jumbo'?5:1+(Math.random()<.4));
   if(e===boss){shake=30;burst(e.x,e.y-18,'#ffd23f',60,7);winT=80}
   else if(Math.random()<.1)items.push({kind:'heart',x:e.x,y:e.y-8,vx:0,vy:-3,t:0})}
@@ -554,7 +559,7 @@ function updatePlayer(){
  physics(P);
  if(P.ground){P.jumps=0;if(P.y===FLOOR&&!PITS.some(([p,w])=>P.x>p-24&&P.x<p+w+24))P.safe=P.x}
  if(P.y>H+40){ // fell in a pit
-  P.hp-=Math.round(P.max*.15);P.x=P.safe;P.y=FLOOR-30;P.vx=P.vy=0;P.act='';P.inv=90;shake=10;say(P.x,P.y-30,'WHOOPS!','#f88');beep(200,.4,'sawtooth',.08,-150);
+  P.hp-=Math.round(P.max*.15);run.falls++;P.x=P.safe;P.y=FLOOR-30;P.vx=P.vy=0;P.act='';P.inv=90;shake=10;say(P.x,P.y-30,'WHOOPS!','#f88');beep(200,.4,'sawtooth',.08,-150);
   if(P.hp<=0){finish(false);return}
  }
  if(bossOn)P.x=Math.max(cam+10,Math.min(cam+W-10,P.x));
@@ -608,7 +613,7 @@ function updateFoes(){
   }
   if(e.hp>0&&hit(box(P),box(e===boss?e:{x:e.x,y:e.y,w:e.w-10,h:e.h-8}))&&e.stun<=0&&!(P.act==='flop'||P.act==='spin'))hurtPlayer(e.dmg,e.x);
  }
- for(const e of foes)if(e.y>H+30&&e.hp>0){e.hp=0;kills++;gain(2);say(e.x,FLOOR-20,'INTO THE PIT! +2','#ffd23f')}
+ for(const e of foes)if(e.y>H+30&&e.hp>0){e.hp=0;squashed();gain(2);say(e.x,FLOOR-20,'INTO THE PIT! +2','#ffd23f')}
  foes=foes.filter(e=>e.hp>0||e===boss);
 }
 
@@ -749,9 +754,11 @@ function show(id){
  document.querySelectorAll('.k').forEach(b=>b.classList.remove('down'));
 }
 function play(id){audio();heroId=id;reset();state='play';show(null);fit()}
+function squashed(){kills++;if(inArcade){save.bugs++;store();report('bugs',save.bugs)}}
 function finish(win){
  state='end';winT=0;show('end');
  if(win&&stage>save.cleared){save.cleared=stage;store()}
+ if(win){report('clear-1-'+stage,1);if(run.fresh){report('time-1-'+stage,Math.round(run.t/6)/10);if(!run.falls)report('no-falls',1)}}
  $('next').style.display=win&&STAGES[stage+1]?'':'none';
  $('endT').textContent=win?`STAGE ${stage} CLEAR!`:'SQUASHED!';
  $('again').textContent=win?'PLAY AGAIN':checkpoint?'RETRY FROM CHECKPOINT':'RETRY';
@@ -799,6 +806,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.12','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
  ['1.11','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],
  ['1.10','Dec 30','Menu music',['An original, goofy chase tune on the menus, with an on/off button']],
  ['1.9','Dec 30','Save codes and patch notes',['Back up progress with a save code and restore it on any device','Added this patch notes page']],
@@ -816,13 +824,13 @@ $('posts').innerHTML=PATCHES.map(([v,d,t,l],i)=>`<div class="post"><b>v${v}: ${t
 
 /* ---------- save codes ---------- */
 const sum=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%46656,7).toString(36);
-function makeCode(){const body=btoa(JSON.stringify({c:save.coins,h:save.up,t:save.team,s:save.cleared}));return 'BB1.'+sum(body)+'.'+body}
+function makeCode(){const body=btoa(JSON.stringify({c:save.coins,h:save.up,t:save.team,s:save.cleared,b:save.bugs}));return 'BB1.'+sum(body)+'.'+body}
 function readCode(text){
  const[tag,check,body]=text.replace(/\s+/g,'').split('.');if(tag!=='BB1'||!body||sum(body)!==check)return false;
  let d;try{d=JSON.parse(atob(body))}catch(e){return false}
  const clean=(o,max)=>Object.fromEntries(Object.keys(UPS).map(k=>[k,Math.max(0,Math.min(max,o?.[k]|0))]));
- save.coins=Math.max(0,d.c|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));save.team=clean(d.t,5);save.cleared=Math.max(0,Math.min(2,d.s|0));
- store();return true;
+ save.coins=Math.max(0,d.c|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));save.team=clean(d.t,5);save.cleared=Math.max(0,Math.min(2,d.s|0));if('b' in d)save.bugs=Math.max(0,d.b|0); // older codes have no bug count, so keep ours
+ store();reportSaved();return true;
 }
 let menuFrom='title',armed=false;
 const openMenu=(id,b)=>{menuFrom=b.closest('.scr').id;show(id)};
@@ -882,18 +890,16 @@ function stepCut(){
 addEventListener('pointerup',endCut);addEventListener('keydown',endCut);
 function loop(t){
  acc+=Math.min(100,t-last);last=t;
- while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='play'){update();for(const k in press)delete press[k];
+ while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='play'){if(!winT)run.t++;update();for(const k in press)delete press[k];
   for(let i=0;i<3;i++){const b=$('k'+(i+1)).firstElementChild;b.style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%'}}}
  if(P&&state!=='title'&&state!=='select'){if(state!=='play'&&state!=='cut')shake=0;draw()}
  requestAnimationFrame(loop);
 }
 fit();portraits();
-/* ---------- arcade: only when opened from a cabinet ---------- */
-if(parent!==window){
- const tell=type=>parent.postMessage({type,game:'basement-brawlers'},location.origin);
+if(inArcade){
  document.body.classList.add('arcade');
  document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>tell('exit'));
- tell('ready');
+ tell('ready');reportSaved();
 }
 function boot(d){
  requestAnimationFrame(loop);

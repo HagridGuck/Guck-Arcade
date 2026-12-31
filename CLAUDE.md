@@ -27,12 +27,13 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - `save.js`: the save file `guck-arcade-save` and save codes starting `GA1.`. To change the format, raise `SAVE_VERSION` and add a `MIGRATE` step.
 - `mascot.js`: draws Fredriks. `room.js`: draws the room. `main.js`: walking, menus, opening and closing games.
 - Art style: the hub is smooth, detailed cartoon art drawn in code. The mini games stay 16-bit pixel art.
-- A game runs in an iframe and sends `{type, game}` to the hub: `ready` once loaded, `exit` to leave.
+- A game runs in an iframe and sends `{type, game}` to the hub: `ready` once loaded, `exit` to leave, and `report` with an `id` and a `value` when something happens. The hub checks it against `CHALLENGES` in `data.js` and pays once.
+- Change the save only through `Save.change(...)`, so two open tabs cannot overwrite each other.
 - When you change a file in `arcade/`, raise its `?v=` number in `index.html`. When you change a game, raise the `?v=` in its `url`. Otherwise phones may keep the old copy.
 
 ## Existing game: games/basement-brawlers/index.html
-- One self-contained file, working today at v1.11. Stages 1-1 and 1-2 are built.
-- Saves to localStorage: `bb-save` (coins, hero and team upgrades, stages cleared) and `bb-music`.
+- One self-contained file, working today at v1.12. Stages 1-1 and 1-2 are built.
+- Saves to localStorage: `bb-save` (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`.
 - Has save codes starting `BB1.`. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.
 - Its coins are separate from arcade tokens.

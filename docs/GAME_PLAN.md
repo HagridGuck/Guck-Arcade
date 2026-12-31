@@ -6,7 +6,7 @@
 A browser game, iPhone first, set in an arcade. The arcade is the main hub, and its machines are playable mini games.
 The loop: play games, earn tokens, open packs, spin the wheel, and grow and decorate my arcade.
 
-**Built so far:** the walk-around arcade (build step 1) and Basement Brawlers, still in progress. Earning tokens, packs, the wheel and the shop do not exist yet.
+**Built so far:** the walk-around arcade (build step 1), challenges that pay tokens (step 2) and Basement Brawlers, still in progress. Packs, the wheel and the shop do not exist yet.
 
 ## Decided
 
@@ -66,8 +66,8 @@ games/basement-brawlers/    first cabinet
 games/<next-game>/          later cabinets
 ```
 - The hub opens a cabinet in a full-screen iframe on the same site, so each game stays separate.
-- A game sends the hub a message such as `{type:'challenge', game:'basement-brawlers', id:'clear-1-1'}`.
-- The hub checks the sender and the ID, pays each one-time challenge once, and saves.
+- A game reports what happened, such as `{type:'report', game:'basement-brawlers', id:'bugs', value:63}`.
+- The hub checks the sender, the ID and the number, pays each one-time challenge once, and saves.
 - Each game also needs an "exit to arcade" message.
 - Include a hub save code, because phone browsers can clear saved data.
 
@@ -75,7 +75,7 @@ games/<next-game>/          later cabinets
 One step at a time. The owner approves a plan before each step is built.
 
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
-2. Basement Brawlers challenges that pay tokens. Suggested first five: clear 1-1, clear 1-2, clear 1-1 under a time limit, clear a stage without falling in a pit, defeat 100 bugs in total.
+2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (5), clear 1-2 (5), clear a stage without falling in a pit (10), defeat 100 bugs in total (10), clear 1-1 in under 2 minutes (15). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. Card packs, a collection book and a display case.
 4. Prize wheel, decorations and the shop.
 5. A small second game in a different genre, to prove new cabinets plug in easily.
