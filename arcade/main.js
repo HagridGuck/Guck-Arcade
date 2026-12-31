@@ -60,7 +60,7 @@ function update(dt) {
     if (walked > 120) $('hint').classList.add('gone');
   }
   const was = near;
-  near = SPOTS.find(k => Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
+  near = SPOTS.find(k => k.around ? Math.abs(me.x - k.x) < 185 && me.y > k.y - 100 && me.y < k.y + 80 : Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
   if (near !== was) {
     $('play').hidden = !near || near.soon; $('soon').hidden = !near || !near.soon; labelPlay();
   }
@@ -140,9 +140,9 @@ function labelPlay() {
   if (!near || near.soon) return;
   $('playVerb').textContent = near.verb || 'PLAY'; $('playName').textContent = near.name;
   const all = listFor(near.id), day = near.url && Daily.current().goals.filter(g => g.game === near.id);
-  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
+  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : near.id === 'case' ? `${Display.cards().length} of ${DISPLAY.spots} on show · +${Display.bonus()} daily` : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
 }
-const use = k => k.url ? play(k) : Packs.open();
+const use = k => k.url ? play(k) : k.id === 'case' ? (openMenu(), Case.show()) : Packs.open();
 $('play').onclick = () => { if (dragged) dragged = false; else if (near && !near.soon) use(near); };
 $('leave').onclick = leave;
 
@@ -151,7 +151,7 @@ let armed = 0;
 const disarm = () => { armed = 0; $('load').textContent = 'Load code'; };
 function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; }
 function openMenu() { if (menuOpen) return; letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
-function closeMenu() { menuOpen = false; $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
+function closeMenu() { menuOpen = false; labelPlay(); $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
 function portrait() {
   const cv = $('portrait'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.translate(cv.width / 2, cv.height - 14); c.scale(3.1, 3.1); drawMascot(c, 'down', 0, 1);
@@ -160,6 +160,8 @@ const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleStri
 $('menuBtn').onclick = openMenu;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
+const soundLabel = () => $('sound').textContent = 'Sound: ' + (Sound.on ? 'On' : 'Off');
+$('sound').onclick = () => { Sound.toggle(); soundLabel(); }; soundLabel();
 $('toBook').onclick = () => Book.show();
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
@@ -187,7 +189,7 @@ $('load').onclick = () => {
 };
 
 /* ---------- save slots ---------- */
-const refresh = () => { showTokens(); labelPlay(); };
+const refresh = () => { showTokens(); labelPlay(); Room.redraw('case'); };
 function showSlots(asking = 0) {
   $('noSave').hidden = Save.working();
   $('slotList').innerHTML = [1, 2, 3].map(n => {
@@ -213,4 +215,5 @@ $('slotList').onclick = e => {
 };
 $('posts').innerHTML = PATCHES.map(([v, d, t, l], i) => `<article><b>v${v}: ${t}</b><small>${d}${i ? '' : ' · Latest'}</small><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
 
-showTokens(); fit(); requestAnimationFrame(frame);
+showTokens(); fit();
+addEventListener('DOMContentLoaded', () => requestAnimationFrame(frame)); // once every file above has loaded

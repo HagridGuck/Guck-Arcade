@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.3">
+<link rel="stylesheet" href="arcade/style.css?v=1.4">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -30,6 +30,7 @@
     <button id="toBook" class="quiet">Card collection</button>
     <button id="toNotes" class="quiet">Patch notes</button>
     <button id="toSlots" class="quiet">Save slots</button>
+    <button id="sound" class="quiet"></button>
   </section>
   <section id="challenges" hidden>
     <h1>Challenges</h1>
@@ -44,6 +45,16 @@
     <button id="sellAll" class="quiet"></button>
     <p id="bookNote" class="small mid"></p>
     <button data-main>Back</button>
+  </section>
+  <section id="case" hidden>
+    <h1>Display case</h1>
+    <p id="caseBonus" class="mid big"></p>
+    <div id="caseSpots"></div>
+    <p class="small mid">Each rare adds 1 and each ultra adds 2, up to 5 a day.</p>
+    <button id="caseBest">Show my best cards</button>
+    <p id="caseHelp" class="mid"></p>
+    <div id="caseMine"></div>
+    <button data-close class="quiet">Back to the arcade</button>
   </section>
   <section id="one" hidden>
     <div id="oneCard"></div>
@@ -110,14 +121,16 @@
 
 <div id="toast" role="status"><div><small id="toastHead"></small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=1.3"></script>
-<script src="arcade/save.js?v=1.3"></script>
-<script src="arcade/backup.js?v=1.3"></script>
-<script src="arcade/mascot.js?v=1.3"></script>
-<script src="arcade/cards.js?v=1.3"></script>
-<script src="arcade/room.js?v=1.3"></script>
-<script src="arcade/earn.js?v=1.3"></script>
-<script src="arcade/main.js?v=1.3"></script>
-<script src="arcade/packs.js?v=1.3"></script>
+<script src="arcade/data.js?v=1.4"></script>
+<script src="arcade/save.js?v=1.4"></script>
+<script src="arcade/backup.js?v=1.4"></script>
+<script src="arcade/sound.js?v=1.4"></script>
+<script src="arcade/mascot.js?v=1.4"></script>
+<script src="arcade/cards.js?v=1.4"></script>
+<script src="arcade/room.js?v=1.4"></script>
+<script src="arcade/earn.js?v=1.4"></script>
+<script src="arcade/main.js?v=1.4"></script>
+<script src="arcade/slice.js?v=1.4"></script>
+<script src="arcade/packs.js?v=1.4"></script>
 </body>
 </html>
