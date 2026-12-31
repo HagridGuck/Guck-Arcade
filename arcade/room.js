@@ -93,7 +93,7 @@ const Room = (() => {
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 52px ${FONT}`; c.lineJoin = 'round';
     c.shadowColor = '#ff2f92'; c.shadowBlur = 26 * blurK; c.strokeStyle = '#ff2f92'; c.lineWidth = 7; c.strokeText('GUCK ARCADE', 550, 53, 416); c.shadowBlur = 8 * blurK; c.fillStyle = '#fff0f8'; c.fillText('GUCK ARCADE', 550, 53, 416); c.restore();
     // posters
-    poster(c, 372, 146, 58, 76, '#ffd23f', () => { c.fillStyle = '#3a1a08'; c.font = `900 13px ${FONT}`; c.fillText('PLAY', 0, -22); c.fillText('TILL YOU', 0, -4, 50); c.fillText('MOLT', 0, 14); });
+    poster(c, 372, 146, 58, 76, '#ffd23f', () => { c.fillStyle = '#3a1a08'; c.font = `900 17px ${FONT}`; c.fillText('FEED', 0, -20); c.fillText('ME', 0, 0); c.fillText('MORE', 0, 20); });
     poster(c, 694, 146, 74, 92, '#e9dfc4', () => { c.save(); c.beginPath(); c.rect(-29, -32, 58, 52); c.fillStyle = '#4f8fa0'; c.fill(); c.clip(); c.translate(0, 84); c.scale(.78, .78); drawMascot(c, 'down', 0, 1); c.restore(); c.fillStyle = '#3a3020'; c.font = `900 8px ${FONT}`; c.fillText('EMPLOYEE OF', 0, 28); c.fillText('THE MONTH', 0, 37); });
     // floor edge, side walls, doormat
     c.fillStyle = grad(c, 0, wall, 0, wall + 60, '#000a', '#0000'); c.fillRect(0, wall, w, 60);

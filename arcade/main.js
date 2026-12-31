@@ -58,7 +58,7 @@ function update(dt) {
   near = CABINETS.find(k => Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
   if (near !== was) {
     $('play').hidden = !(near && near.url); $('soon').hidden = !near || !!near.url;
-    if (near && near.url) $('playName').textContent = near.name;
+    if (near && near.url) labelPlay();
   }
 }
 
@@ -104,7 +104,7 @@ function frame(t) {
 }
 function keep() {
   const x = Math.round(me.x), y = Math.round(me.y);
-  if (Save.data.x !== x || Save.data.y !== y) { Save.data.x = x; Save.data.y = y; Save.store(); }
+  if (Save.data.x !== x || Save.data.y !== y) { Save.change(d => { d.x = x; d.y = y; }); showTokens(); }
 }
 addEventListener('pagehide', keep); addEventListener('blur', letGo);
 document.addEventListener('visibilitychange', () => { letGo(); if (document.hidden) keep(); });
@@ -121,14 +121,49 @@ function play(k) {
 }
 function leave() {
   if (!playing) return;
-  me.dir = 'down'; game.remove(); game = playing = null; $('cabinet').hidden = true; window.focus(); fit();
+  me.dir = 'down'; game.remove(); game = playing = null; $('cabinet').hidden = true; window.focus(); fit(); labelPlay();
 }
 addEventListener('message', e => {
   // only listen to the game that is open right now, from our own site
   if (!playing || e.origin !== location.origin || e.source !== game.contentWindow || !e.data || e.data.game !== playing.id) return;
   if (e.data.type === 'ready') { $('loading').hidden = true; game.focus(); }
+  if (e.data.type === 'report') report(playing.id, e.data.id, e.data.value);
   if (e.data.type === 'exit') leave();
 });
+
+/* ---------- challenges: games report numbers, only the arcade pays ---------- */
+const listFor = game => CHALLENGES[game] || [], paid = (game, c) => Save.data.paid[game + '/' + c.id] === true;
+function report(game, id, value) {
+  const c = listFor(game).find(c => c.id === id), key = game + '/' + id;
+  if (!c || !Number.isFinite(value) || value < 0) return;
+  let won = false;
+  Save.change(d => {
+    d.best[key] = c.under && Number.isFinite(d.best[key]) ? Math.min(d.best[key], value) : value;
+    if (d.paid[key] !== true && (c.under ? value < c.under : value >= c.goal)) { d.paid[key] = won = true; d.tokens += c.tokens; }
+  });
+  showTokens();
+  if (won) { toasts.push(c); if (toasts.length === 1) toast(); }
+}
+const toasts = [];
+function toast() {
+  const c = toasts[0], t = $('toast'); if (!c) return;
+  $('toastText').textContent = c.text; $('toastPay').textContent = '+' + c.tokens; t.classList.add('on');
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => { toasts.shift(); toast(); }, 350); }, 2600);
+}
+function labelPlay() {
+  if (!near || !near.url) return;
+  const all = listFor(near.id);
+  $('playName').textContent = near.name; $('playDone').textContent = all.length ? `${all.filter(c => paid(near.id, c)).length} of ${all.length} challenges` : '';
+}
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function showChallenges() {
+  $('goals').innerHTML = CABINETS.filter(k => k.url && listFor(k.id).length).map(k => `<h2>${k.name}</h2>` + listFor(k.id).map(c => {
+    const done = paid(k.id, c), n = Save.data.best[k.id + '/' + c.id], has = Number.isFinite(n);
+    const small = [!done && c.note, c.goal > 1 && !done && `${Math.min(c.goal, has ? n : 0)}/${c.goal}`, c.under && has && `Best time ${clock(n)}`].filter(Boolean).join('. ');
+    return `<article class="${done ? 'done' : ''}"><div><b>${c.text}</b>${small ? `<small>${small}</small>` : ''}${c.goal > 1 && !done ? `<progress max="${c.goal}" value="${has ? n : 0}"></progress>` : ''}</div><span>${done ? 'Done' : '+' + c.tokens}</span></article>`;
+  }).join('')).join('');
+  page('challenges');
+}
 $('play').onclick = () => { if (dragged) dragged = false; else if (near && near.url) play(near); };
 $('leave').onclick = leave;
 
@@ -146,6 +181,7 @@ const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleStri
 $('menuBtn').onclick = openMenu;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
+$('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
 $('toCode').onclick = () => { page('code'); $('mine').value = Save.code(); $('paste').value = $('msg').textContent = ''; $('copy').textContent = 'Copy code'; disarm(); };
 $('copy').onclick = async () => {
@@ -159,7 +195,7 @@ $('load').onclick = () => {
   if (/^BB1\./.test(text)) { $('msg').textContent = 'That is a Basement Brawlers code. Load it from the menu inside that game.'; return; }
   if (!armed) { armed = true; $('load').textContent = 'Tap again to replace'; return; }
   disarm();
-  if (Save.load(text)) { showTokens(); $('mine').value = Save.code(); $('msg').textContent = 'Progress restored!'; }
+  if (Save.load(text)) { showTokens(); labelPlay(); $('mine').value = Save.code(); $('msg').textContent = 'Progress restored!'; }
   else $('msg').textContent = 'That code is incomplete or mistyped. Nothing was changed.';
 };
 $('posts').innerHTML = PATCHES.map(([v, d, t, l], i) => `<article><b>v${v}: ${t}</b><small>${d}${i ? '' : ' · Latest'}</small><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
