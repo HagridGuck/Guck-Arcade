@@ -4,7 +4,7 @@ const Sound = (() => {
   let ac, noise, tearing, on = true;
   try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
   function wake() {
-    if (!on) return;
+    if (!on && !Music.on) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {}
   }
   const ready = () => on && ac && ac.state === 'running';
@@ -25,9 +25,30 @@ const Sound = (() => {
     const t = ac.currentTime, s = hiss(), f = ac.createBiquadFilter(), v = ac.createGain(); f.type = 'highpass'; f.frequency.value = 1800; v.gain.setValueAtTime(.35, t); v.gain.exponentialRampToValueAtTime(.001, t + .16); s.connect(f).connect(v).connect(ac.destination); s.start(t); s.stop(t + .18);
     const o = ac.createOscillator(), w = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(55, t + .14); w.gain.setValueAtTime(.3, t); w.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(w).connect(ac.destination); o.start(t); o.stop(t + .2);
   }
+  /* ---- the cutscene ---- */
+  function puff(at, len, type, from, to, vol) { // one shaped breath of noise
+    const t = ac.currentTime + at, s = hiss(), f = ac.createBiquadFilter(), v = ac.createGain(); f.type = type; f.Q.value = 1; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+    v.gain.setValueAtTime(.001, t); v.gain.exponentialRampToValueAtTime(vol, t + len * .25); v.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(v).connect(ac.destination); s.start(t); s.stop(t + len + .02);
+  }
+  function note(at, len, type, from, to, vol) {
+    const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+  }
+  const SCENE = {
+    crunch() { for (const at of [0, .09, .3, .38, .62]) puff(at, .07, 'bandpass', 2600, 1200, .5); },
+    yell() { note(0, .5, 'sawtooth', 520, 90, .16); note(0, .7, 'square', 370, 62, .09); note(0, .35, 'triangle', 120, 40, .5); puff(0, .3, 'bandpass', 1800, 500, .3); },
+    sigh() { puff(0, 1.15, 'bandpass', 1500, 380, .3); note(.05, .9, 'triangle', 235, 130, .07); },
+    chime() { note(0, .7, 'sine', 988, 986, .22); note(.2, 1.1, 'sine', 784, 782, .22); }
+  };
+  // Waits for the sound to switch on, but not for long: a late sound is worse than none.
+  function scene(id) {
+    if (!on || !ac) return; if (ready()) return SCENE[id](); // no ac means nobody has tapped yet
+    const asked = Date.now(); ac.resume().then(() => { if (ready() && Date.now() - asked < 400) SCENE[id](); }).catch(() => {});
+  }
   function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) wake(); else quiet(); return on; }
-  for (const n of ['click', 'touchend', 'keydown']) addEventListener(n, wake);
-  return { tear, quiet, snap, toggle, get on() { return on; } };
+  for (const n of ['click', 'touchend', 'keydown']) addEventListener(n, wake, true); // before the button's own action, so its sound is ready
+  document.addEventListener('visibilitychange', () => { try { if (ac) document.hidden ? ac.suspend() : ac.resume(); } catch (e) {} });
+  return { tear, quiet, snap, scene, wake, toggle, get ctx() { return ac; }, get on() { return on; } };
 })();
 
 /* A buzz you can feel. Android vibrates. iPhone browsers have no vibration control, but flipping a

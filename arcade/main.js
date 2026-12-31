@@ -102,7 +102,7 @@ let last = 0, saveIn = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t - last) / 1000); last = t;
-  if (playing) return;
+  if (playing || Intro.open) return;
   time += dt; update(dt); draw();
   if ((saveIn -= dt) < 0) { saveIn = 2; keep(); }
 }
@@ -162,6 +162,10 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
 const soundLabel = () => $('sound').textContent = 'Sound: ' + (Sound.on ? 'On' : 'Off');
 $('sound').onclick = () => { Sound.toggle(); soundLabel(); }; soundLabel();
+const musicLabel = () => $('music').textContent = 'Music: ' + (Music.on ? 'On' : 'Off');
+$('music').onclick = () => { Music.toggle(); musicLabel(); }; musicLabel();
+Music.wanted = () => !playing && !Intro.quiet;
+$('toIntro').onclick = () => { closeMenu(); Intro.play(openMenu); };
 $('toBook').onclick = () => Book.show();
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
@@ -207,13 +211,16 @@ function showSlots(asking = 0) {
 let askedAt = 0;
 $('slotList').onclick = e => {
   const { act, n } = e.target.dataset, slot = +n; if (!act) return;
-  if (act === 'use') { keep(); Save.use(slot); place(); refresh(); closeMenu(); return; }
+  if (act === 'use') { keep(); Save.use(slot); place(); refresh(); closeMenu(); welcome(); return; }
   if (act === 'ask') askedAt = Date.now();
   if (act === 'erase' && Date.now() - askedAt < 700) return; // an accidental double tap must never erase
-  if (act === 'erase') { Save.erase(slot); if (slot === Save.slot) { place(); refresh(); } }
+  if (act === 'erase') { Save.erase(slot); if (slot === Save.slot) { place(); refresh(); closeMenu(); welcome(); return; } }
   showSlots(act === 'ask' ? slot : 0);
 };
 $('posts').innerHTML = PATCHES.map(([v, d, t, l], i) => `<article><b>v${v}: ${t}</b><small>${d}${i ? '' : ' · Latest'}</small><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
 
+// A new save opens with the cutscene. It counts as seen once finished or skipped.
+function welcome() { if (!Save.data.intro && !Save.peek(Save.slot).newer) Intro.play(() => Save.change(d => { d.intro = true; })); }
+
 showTokens(); fit();
-addEventListener('DOMContentLoaded', () => requestAnimationFrame(frame)); // once every file above has loaded
+addEventListener('DOMContentLoaded', () => { requestAnimationFrame(frame); welcome(); }); // once every file above has loaded

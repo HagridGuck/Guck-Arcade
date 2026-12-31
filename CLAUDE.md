@@ -29,6 +29,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Each cabinet's `saveKey` in `data.js` names its save. The hub opens the game with `?slot=N`, and the game adds `-2` or `-3` to its key, exactly like the arcade.
 - `earn.js`: challenges, daily challenges, the stage clear token, the display case bonus and the pop-up message. `packs.js`: pack odds, buying, opening, the collection book, selling and the display case screen. `cards.js`: every card picture, listed by card id.
 - `slice.js`: cutting a pack open by dragging. `sound.js`: arcade sounds, the on/off setting (`guck-arcade-sound`) and vibration. iPhone browsers cannot vibrate on demand.
+- `intro.js`: the opening cutscene, shown once per new save (`intro` in the save) and from the menu. `music.js`: the background tune, written as notes in `TRACKS`, with its own setting (`guck-arcade-music`). It is quiet while a cabinet is open, since games have their own music.
 - To add a card: add it to `CARDS` in `data.js` with the next `n`, and a picture with the same id in `cards.js`. To add a set: add it to `SETS`. The pack machine and book only show the first set for now, so a second set needs a way to choose.
 - `mascot.js`: draws Fredriks. `room.js`: draws the room. `main.js`: walking, menus, opening and closing games.
 - Art style: the hub is smooth, detailed cartoon art drawn in code. The mini games stay 16-bit pixel art.
