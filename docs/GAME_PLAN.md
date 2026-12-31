@@ -67,10 +67,13 @@ Chosen by the owner:
 
 Proposed details:
 - Three daily challenges at 10 tokens each, plus 10 for finishing all three: 40 a day, or two packs (the owner asked for two). 1 token per stage clear, played from the cabinet.
-- Pack of 5 cards for 20 tokens, with the odds and prices above. An ultra by the 30th pack at the latest.
+- Goal: a player who finishes their dailies and sells spares completes the first set in about 4 days, because the game is small for now. Slow it down later as the game grows.
+- Pack of 5 cards for 20 tokens. These replace the suggested odds and prices above: common 60% (sells for 1), uncommon 25% (2), rare 12% (6), ultra 3% (25). An ultra by the 8th pack without one at the latest.
+- Rares and ultras are always ones the player is missing, until they own them all.
+- Simulated: about 14 packs for the full set, 4 days typically, 80% done within 4 days. A pack sells back for about 14 of its 20 tokens, so selling cannot be farmed.
 - Set: 8 common, 6 uncommon, 4 rare (the four heroes), 2 ultra (Fredriks, and all four heroes together).
 - Display case holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day.
-- About 45 packs for the full set, the two ultras, and two updates are agreed.
+- The two ultras and the split into two updates are agreed.
 - More cards over time: each new mini game gets its own set and its own pack, so older sets do not get harder to finish. Cards can also be added to an existing set. The save and backup code must allow for this from the start.
 - Two updates: 3A is earning, packs, collection book and selling. 3B is the display case and its bonus.
 - Trading cards for wheel spins or store upgrades waits for step 4.
