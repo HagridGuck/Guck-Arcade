@@ -1,6 +1,6 @@
-/* The arcade's save file. Rules: never lose progress, and never guess.
+/* The arcade's save file, in three slots. Rules: never lose progress, and never guess.
    To change the format: raise SAVE_VERSION and add a step to MIGRATE that upgrades the version before it. */
-const SAVE_KEY = 'guck-arcade-save', SAVE_VERSION = 2;
+const SAVE_KEY = 'guck-arcade-save', SLOT_KEY = 'guck-arcade-slot', SAVE_VERSION = 2;
 const MIGRATE = {
   1: old => ({ ...old, paid: {}, best: {} }) // challenges paid, and the latest number reported for each
 };
@@ -8,55 +8,67 @@ const MIGRATE = {
 const Save = (() => {
   const whole = n => Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.floor(n))) : 0;
   const fresh = () => ({ v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, x: null, y: null });
+  const table = t => t && typeof t === 'object' && !Array.isArray(t) ? t : {};
+  const parse = raw => { try { return JSON.parse(raw); } catch (e) { return null; } };
+  const isNewer = d => !!d && d.v > SAVE_VERSION;
 
   // Returns a usable save, or null if this is not one we understand.
   function upgrade(d) {
     if (!d || typeof d !== 'object' || !Number.isInteger(d.v) || d.v < 1 || d.v > SAVE_VERSION) return null;
     while (d.v < SAVE_VERSION) d = { ...MIGRATE[d.v](d), v: d.v + 1 };
-    const table = t => t && typeof t === 'object' && !Array.isArray(t) ? t : {};
     return { ...fresh(), ...d, tokens: whole(d.tokens), paid: table(d.paid), best: table(d.best) };
   }
 
-  let data = fresh(), locked = false;
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) {
-      let d = null; try { d = JSON.parse(raw); } catch (e) {}
-      const ok = upgrade(d);
+  // Slot 1 keeps the names used before slots existed, so older progress is simply slot 1.
+  const inSlot = (key, n) => n === 1 ? key : key + '-' + n;
+  const gameKeys = n => CABINETS.filter(k => k.saveKey).map(k => inSlot(k.saveKey, n));
+
+  let slot = 1, data = fresh(), locked = false, working = true;
+  function open(n) {
+    slot = n; data = fresh(); locked = false;
+    try {
+      const raw = localStorage.getItem(inSlot(SAVE_KEY, n));
+      if (!raw) return;
+      const d = parse(raw), ok = upgrade(d);
       if (ok) data = ok;
-      else if (d && d.v > SAVE_VERSION) locked = true; // made by a newer version: leave it alone
-      else localStorage.setItem(SAVE_KEY + '-damaged', raw); // keep a copy instead of throwing it away
-    }
-  } catch (e) {}
+      else if (isNewer(d)) locked = true; // made by a newer version: leave it alone
+      else localStorage.setItem(inSlot(SAVE_KEY, n) + '-damaged', raw); // keep a copy instead of throwing it away
+    } catch (e) { working = false; }
+  }
+  try { slot = [1, 2, 3].find(n => String(n) === localStorage.getItem(SLOT_KEY)) || 1; } catch (e) {}
+  open(slot);
 
   function store() {
     if (locked) return false;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(inSlot(SAVE_KEY, slot), JSON.stringify(data)); return working = true; } catch (e) { return working = false; }
   }
-
   // Always change the save through here. It starts from what is on the device,
   // so a second tab left open can never overwrite newer tokens with old ones.
   function change(edit) {
     try {
-      const d = JSON.parse(localStorage.getItem(SAVE_KEY)), ok = upgrade(d);
-      if (ok) data = ok; else if (d && d.v > SAVE_VERSION) locked = true;
+      const d = parse(localStorage.getItem(inSlot(SAVE_KEY, slot))), ok = upgrade(d);
+      if (ok) data = ok; else if (isNewer(d)) locked = true;
     } catch (e) {}
     edit(data);
     return store();
   }
-
-  const sum = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 46656, 7).toString(36);
-  function code() {
-    const body = btoa(JSON.stringify({ ...data, x: null, y: null }));
-    return 'GA1.' + sum(body) + '.' + body;
+  function use(n) { open(n); try { localStorage.setItem(SLOT_KEY, n); } catch (e) {} store(); }
+  // What a slot holds, without opening it.
+  function peek(n) {
+    try {
+      const raw = localStorage.getItem(inSlot(SAVE_KEY, n)), d = parse(raw);
+      return { data: upgrade(d) || fresh(), newer: isNewer(d), empty: !raw && !gameKeys(n).some(k => localStorage.getItem(k)) };
+    } catch (e) { return { data: n === slot ? data : fresh(), newer: false, empty: n !== slot }; }
   }
-  function load(text) {
-    const [tag, check, body] = text.replace(/\s+/g, '').split('.');
-    if (tag !== 'GA1' || !body || sum(body) !== check) return false;
-    let d; try { d = upgrade(JSON.parse(atob(body))); } catch (e) { return false; }
-    if (!d) return false;
-    data = { ...d, x: data.x, y: data.y }; locked = false;
-    return store();
+  function erase(n) {
+    try { for (const k of [inSlot(SAVE_KEY, n), ...gameKeys(n)]) localStorage.removeItem(k); } catch (e) {}
+    if (n === slot) { open(n); store(); }
   }
-  return { get data() { return data; }, change, code, load };
+  // A game's own save in the slot being played. Only for backup codes.
+  const readGame = key => { try { return parse(localStorage.getItem(inSlot(key, slot))); } catch (e) { return null; } };
+  function writeGame(key, d) {
+    try { if (d) localStorage.setItem(inSlot(key, slot), JSON.stringify(d)); else localStorage.removeItem(inSlot(key, slot)); return true; }
+    catch (e) { return working = false; }
+  }
+  return { get data() { return data; }, get slot() { return slot; }, working: () => working, change, use, peek, erase, upgrade, readGame, writeGame };
 })();

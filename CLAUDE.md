@@ -24,7 +24,9 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 
 ## The arcade hub: index.html and arcade/
 - `data.js`: cabinets, room layout and patch notes. Prices, rewards and odds go here too. To add a cabinet, give one of the coming-soon entries a `url`.
-- `save.js`: the save file `guck-arcade-save` and save codes starting `GA1.`. To change the format, raise `SAVE_VERSION` and add a `MIGRATE` step.
+- `save.js`: three save slots. Slot 1 is `guck-arcade-save`, slots 2 and 3 add `-2` and `-3`. To change the format, raise `SAVE_VERSION` and add a `MIGRATE` step.
+- `backup.js`: backup codes starting `GA2`, which cover a slot's arcade and game progress. When you add something to a save, add it here too: put new values at the end of a section, or add a new section number. Never change what is already there. Old `GA1.` and `BB1.` codes must keep loading.
+- Each cabinet's `saveKey` in `data.js` names its save. The hub opens the game with `?slot=N`, and the game adds `-2` or `-3` to its key, exactly like the arcade.
 - `mascot.js`: draws Fredriks. `room.js`: draws the room. `main.js`: walking, menus, opening and closing games.
 - Art style: the hub is smooth, detailed cartoon art drawn in code. The mini games stay 16-bit pixel art.
 - A game runs in an iframe and sends `{type, game}` to the hub: `ready` once loaded, `exit` to leave, and `report` with an `id` and a `value` when something happens. The hub checks it against `CHALLENGES` in `data.js` and pays once.
@@ -32,9 +34,9 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - When you change a file in `arcade/`, raise its `?v=` number in `index.html`. When you change a game, raise the `?v=` in its `url`. Otherwise phones may keep the old copy.
 
 ## Existing game: games/basement-brawlers/index.html
-- One self-contained file, working today at v1.12. Stages 1-1 and 1-2 are built.
-- Saves to localStorage: `bb-save` (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`.
-- Has save codes starting `BB1.`. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
+- One self-contained file, working today at v1.13. Stages 1-1 and 1-2 are built.
+- Saves to localStorage: `bb-save`, or `bb-save-2` and `bb-save-3` for the other slots (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`.
+- Has save codes starting `BB1.`, shown only when played outside the arcade. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.
 - Its coins are separate from arcade tokens.
 - `window.claude?.hot` calls are leftovers from where it was first hosted and do nothing elsewhere.

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.1">
+<link rel="stylesheet" href="arcade/style.css?v=1.2">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -28,7 +28,7 @@
     <button data-close>Back to the arcade</button>
     <button id="toGoals" class="quiet">Challenges</button>
     <button id="toNotes" class="quiet">Patch notes</button>
-    <button id="toCode" class="quiet">Save code</button>
+    <button id="toSlots" class="quiet">Save slots</button>
   </section>
   <section id="challenges" hidden>
     <h1>Challenges</h1>
@@ -40,17 +40,24 @@
     <h1>Patch notes</h1><div id="posts"></div>
     <button data-main>Back</button>
   </section>
+  <section id="slots" hidden>
+    <h1>Save slots</h1>
+    <p>Each slot is a separate game. It saves by itself while you play.</p>
+    <p id="noSave" class="warn" hidden>This browser is not saving your progress. Check that you are not in a Private tab.</p>
+    <div id="slotList"></div>
+    <button id="toCode" class="quiet">Backup code</button>
+    <button data-main>Back</button>
+  </section>
   <section id="code" hidden>
-    <h1>Save code</h1>
-    <p>Your arcade saves by itself on this device. This code is a backup, so keep a copy in your Notes app.</p>
-    <textarea id="mine" readonly rows="3" aria-label="Your save code"></textarea>
+    <h1>Backup code</h1>
+    <p>This code holds everything in <b class="slotName"></b>. Keep a copy in your Notes app in case your phone clears its saved data. Get a fresh one after you play.</p>
+    <textarea id="mine" readonly rows="3" aria-label="Your backup code"></textarea>
     <button id="copy">Copy code</button>
-    <p>Restoring? Paste a code here. It replaces the arcade progress on this device.</p>
-    <textarea id="paste" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="GA1..." aria-label="Paste a save code"></textarea>
+    <p>Restoring? Paste a code here. Old arcade and Basement Brawlers codes work too.</p>
+    <textarea id="paste" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="GA2-..." aria-label="Paste a backup code"></textarea>
     <button id="load">Load code</button>
     <p id="msg" role="status"></p>
-    <p class="small">Basement Brawlers has its own save code, in the menu inside that game.</p>
-    <button data-main class="quiet">Back</button>
+    <button id="codeBack" class="quiet">Back</button>
   </section>
 </div>
 
@@ -60,10 +67,11 @@
 
 <div id="toast" role="status"><div><small>Challenge complete!</small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=1.1"></script>
-<script src="arcade/save.js?v=1.1"></script>
-<script src="arcade/mascot.js?v=1.1"></script>
-<script src="arcade/room.js?v=1.1"></script>
-<script src="arcade/main.js?v=1.1"></script>
+<script src="arcade/data.js?v=1.2"></script>
+<script src="arcade/save.js?v=1.2"></script>
+<script src="arcade/backup.js?v=1.2"></script>
+<script src="arcade/mascot.js?v=1.2"></script>
+<script src="arcade/room.js?v=1.2"></script>
+<script src="arcade/main.js?v=1.2"></script>
 </body>
 </html>

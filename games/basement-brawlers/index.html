@@ -51,7 +51,7 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monospace;background:#2a2138;color:#fff;border:2px solid #665a7a;border-radius:8px;padding:8px;resize:none}
 .scr textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}
 #posts{flex:none;width:100%;max-width:520px;text-align:left}.post{background:#221a30;border:2px solid #665a7a;border-radius:8px;padding:8px 10px;margin:8px 0}.post b{color:#ffd23f}.post ul{margin:6px 0 0;padding-left:18px}
-[data-exit]{display:none;background:#2a2138}.arcade [data-exit]{display:inline-block}
+[data-exit]{display:none;background:#2a2138}.arcade [data-exit]{display:inline-block}.arcade [data-code]{display:none}
 </style>
 </head>
 <body>
@@ -379,14 +379,16 @@ function drawCoin(x,y){const w=Math.abs(Math.cos(tick/12+x))*7+1;R('#6a3c00',x-w
 
 /* ---------- save & upgrades ---------- */
 const UPS={dmg:['Damage','+5% damage'],spd:['Move Speed','+5% run speed'],atk:['Attack Speed','+5% faster attacks'],hp:['Max Health','+5% health'],cd:['Cooldowns','5% faster skills'],jump:['Jump','+5% jump power']};
+// the arcade says which save slot is in use. Slot 1, and playing outside the arcade, uses plain 'bb-save'
+const inArcade=parent!==window,slot=inArcade&&/[?&]slot=([23])(&|$)/.exec(location.search),SAVE_KEY='bb-save'+(slot?'-'+slot[1]:'');
 let save={coins:0,up:{},team:{},cleared:0,bugs:0};
-try{const d=JSON.parse(localStorage.getItem('bb-save'));if(d){save.coins=d.coins|0;save.team={...d.team};save.cleared=d.cleared|0;save.bugs=Math.max(0,d.bugs|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))}}catch(e){}
-const store=()=>{try{localStorage.setItem('bb-save',JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared,bugs:save.bugs}))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d){save.coins=d.coins|0;save.team={...d.team};save.cleared=d.cleared|0;save.bugs=Math.max(0,d.bugs|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))}}catch(e){}
+const store=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared,bugs:save.bugs}))}catch(e){}};
 const lvl=(k,h=heroId)=>(h==='team'?save.team:save.up[h])?.[k]|0,mult=k=>1+.05*(lvl(k)+lvl(k,'team')),
  cost=(k,h)=>(h==='team'?2:1)*(20+15*lvl(k,h)),maxLv=h=>h==='team'?5:10;
 
 /* ---------- arcade: only when opened from a cabinet. The game reports what happened, the arcade decides what it pays ---------- */
-const inArcade=parent!==window,tell=(type,more)=>{if(inArcade)parent.postMessage({type,game:'basement-brawlers',...more},location.origin)},
+const tell=(type,more)=>{if(inArcade)parent.postMessage({type,game:'basement-brawlers',...more},location.origin)},
  report=(id,value)=>tell('report',{id,value}),
  reportSaved=()=>{for(let s=1;s<=save.cleared;s++)report('clear-1-'+s,1);report('bugs',save.bugs)};
 
@@ -806,6 +808,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
  ['1.12','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
  ['1.11','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],
  ['1.10','Dec 30','Menu music',['An original, goofy chase tune on the menus, with an on/off button']],

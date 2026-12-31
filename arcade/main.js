@@ -8,7 +8,11 @@ let view = { w: 0, h: 0, k: 1, dpr: 1 }, near = null, playing = null, menuOpen =
 const FOOT = { w: 27, d: 11 };
 const blocked = (x, y) => x < FOOT.w + 8 || x > ROOM.w - FOOT.w - 8 || y < ROOM.wall + 24 || y > ROOM.h - 22 ||
   Room.solids.some(s => x + FOOT.w > s.x0 && x - FOOT.w < s.x1 && y + 4 > s.y0 && y - FOOT.d < s.y1);
-if (Number.isFinite(Save.data.x) && Number.isFinite(Save.data.y) && !blocked(Save.data.x, Save.data.y)) { me.x = Save.data.x; me.y = Save.data.y; me.dir = 'down'; }
+function place() { // stand where this save slot left off
+  const { x, y } = Save.data, ok = Number.isFinite(x) && Number.isFinite(y) && !blocked(x, y);
+  me.x = ok ? x : ROOM.start.x; me.y = ok ? y : ROOM.start.y; me.dir = ok ? 'down' : 'up'; me.walk = 0;
+}
+place();
 
 const keys = new Set(), KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 addEventListener('keydown', e => {
@@ -116,7 +120,7 @@ function play(k) {
   if (playing) return;
   letGo(); keep(); playing = k;
   $('loadName').textContent = k.name; $('loading').hidden = false; $('cabinet').hidden = false;
-  game = document.createElement('iframe'); game.title = k.name; game.allow = 'autoplay; clipboard-write'; game.src = k.url;
+  game = document.createElement('iframe'); game.title = k.name; game.allow = 'autoplay; clipboard-write'; game.src = k.url + '&slot=' + Save.slot;
   $('cabinet').prepend(game);
 }
 function leave() {
@@ -168,8 +172,8 @@ $('play').onclick = () => { if (dragged) dragged = false; else if (near && near.
 $('leave').onclick = leave;
 
 /* ---------- menu ---------- */
-let armed = false;
-const disarm = () => { armed = false; $('load').textContent = 'Load code'; };
+let armed = 0;
+const disarm = () => { armed = 0; $('load').textContent = 'Load code'; };
 function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; }
 function openMenu() { letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
 function closeMenu() { menuOpen = false; $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
@@ -183,7 +187,8 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
-$('toCode').onclick = () => { page('code'); $('mine').value = Save.code(); $('paste').value = $('msg').textContent = ''; $('copy').textContent = 'Copy code'; disarm(); };
+$('toSlots').onclick = $('codeBack').onclick = () => showSlots();
+$('toCode').onclick = () => { page('code'); for (const b of document.querySelectorAll('.slotName')) b.textContent = 'slot ' + Save.slot; $('mine').value = Backup.make(); $('paste').value = $('msg').textContent = ''; $('copy').textContent = 'Copy code'; disarm(); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('mine').value); $('copy').textContent = 'Copied!'; }
   catch (e) { $('mine').select(); $('msg').textContent = 'Could not copy automatically. Press and hold the code, then tap Select All and Copy.'; }
@@ -192,11 +197,43 @@ $('paste').oninput = () => { disarm(); $('msg').textContent = ''; };
 $('load').onclick = () => {
   const text = $('paste').value.trim();
   if (!text) { $('msg').textContent = 'Paste a code first.'; return; }
-  if (/^BB1\./.test(text)) { $('msg').textContent = 'That is a Basement Brawlers code. Load it from the menu inside that game.'; return; }
-  if (!armed) { armed = true; $('load').textContent = 'Tap again to replace'; return; }
+  const kind = Backup.check(text);
+  if (!kind) { disarm(); $('msg').textContent = 'That code is incomplete or mistyped. Nothing was changed.'; return; }
+  if (!armed) {
+    armed = Date.now(); $('load').textContent = 'Tap again to replace';
+    $('msg').textContent = `This replaces ${{ all: 'everything', arcade: 'the arcade progress', game: 'the Basement Brawlers progress' }[kind]} in slot ${Save.slot}.`; return;
+  }
+  if (Date.now() - armed < 500) return; // ignore an accidental double tap
   disarm();
-  if (Save.load(text)) { showTokens(); labelPlay(); $('mine').value = Save.code(); $('msg').textContent = 'Progress restored!'; }
-  else $('msg').textContent = 'That code is incomplete or mistyped. Nothing was changed.';
+  const ok = Backup.load(text); refresh();
+  if (ok) $('mine').value = Backup.make();
+  $('msg').textContent = ok ? 'Progress restored!' : 'This browser could not save it. Your code is still good, so keep it safe.';
+};
+
+/* ---------- save slots ---------- */
+const refresh = () => { showTokens(); labelPlay(); };
+function showSlots(asking = 0) {
+  $('noSave').hidden = Save.working();
+  $('slotList').innerHTML = [1, 2, 3].map(n => {
+    const s = Save.peek(n), on = n === Save.slot;
+    const all = CABINETS.filter(k => k.url).flatMap(k => listFor(k.id).map(c => k.id + '/' + c.id));
+    const about = s.newer ? 'Made by a newer version. Close and reopen this page to update.' : s.empty ? 'Empty' :
+      `${s.data.tokens.toLocaleString('en-US')} token${s.data.tokens === 1 ? '' : 's'} · ${all.filter(k => s.data.paid[k] === true).length} of ${all.length} challenges`;
+    const btn = (act, text, cls) => `<button data-act="${act}" data-n="${n}" class="${cls}">${text}</button>`;
+    const row = asking === n ? btn('erase', 'Yes, erase', 'danger') + btn('keep', 'Keep it', '') :
+      s.newer ? '' : (on ? '' : btn('use', s.empty ? 'New game' : 'Play', '')) + (s.empty ? '' : btn('ask', on ? 'Start over' : 'Delete', 'quiet'));
+    return `<article class="${on ? 'on' : ''}"><b>Slot ${n}${on ? '<em>Playing now</em>' : ''}</b><small>${asking === n ? 'Erase the arcade and game progress in this slot? This cannot be undone.' : about}</small>${row ? `<div>${row}</div>` : ''}</article>`;
+  }).join('');
+  page('slots');
+}
+let askedAt = 0;
+$('slotList').onclick = e => {
+  const { act, n } = e.target.dataset, slot = +n; if (!act) return;
+  if (act === 'use') { keep(); Save.use(slot); place(); refresh(); closeMenu(); return; }
+  if (act === 'ask') askedAt = Date.now();
+  if (act === 'erase' && Date.now() - askedAt < 700) return; // an accidental double tap must never erase
+  if (act === 'erase') { Save.erase(slot); if (slot === Save.slot) { place(); refresh(); } }
+  showSlots(act === 'ask' ? slot : 0);
 };
 $('posts').innerHTML = PATCHES.map(([v, d, t, l], i) => `<article><b>v${v}: ${t}</b><small>${d}${i ? '' : ' · Latest'}</small><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
 
