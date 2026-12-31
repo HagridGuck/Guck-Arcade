@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('room'), ctx = canvas.getContext('2d');
 const me = { x: ROOM.start.x, y: ROOM.start.y, dir: 'up', walk: 0 };
+const SPOTS = [...CABINETS.map(k => ({ ...k, soon: !k.url })), ...STATIONS];
 let view = { w: 0, h: 0, k: 1, dpr: 1 }, near = null, playing = null, menuOpen = false, time = 0, walked = 0;
 
 /* ---------- walking ---------- */
@@ -17,10 +18,10 @@ place();
 const keys = new Set(), KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 addEventListener('keydown', e => {
   if (playing) return;
-  if (e.code === 'Escape' && menuOpen) return closeMenu();
+  if (e.code === 'Escape' && !$('menu').hidden) return closeMenu();
   if (menuOpen) return;
   if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
-  if ((e.code === 'Enter' || e.code === 'Space') && near && near.url && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); play(near); }
+  if ((e.code === 'Enter' || e.code === 'Space') && near && !near.soon && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); use(near); }
 });
 addEventListener('keyup', e => keys.delete(KEY[e.code]));
 
@@ -59,10 +60,9 @@ function update(dt) {
     if (walked > 120) $('hint').classList.add('gone');
   }
   const was = near;
-  near = CABINETS.find(k => Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
+  near = SPOTS.find(k => Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
   if (near !== was) {
-    $('play').hidden = !(near && near.url); $('soon').hidden = !near || !!near.url;
-    if (near && near.url) labelPlay();
+    $('play').hidden = !near || near.soon; $('soon').hidden = !near || !near.soon; labelPlay();
   }
 }
 
@@ -132,50 +132,25 @@ addEventListener('message', e => {
   if (!playing || e.origin !== location.origin || e.source !== game.contentWindow || !e.data || e.data.game !== playing.id) return;
   if (e.data.type === 'ready') { $('loading').hidden = true; game.focus(); }
   if (e.data.type === 'report') report(playing.id, e.data.id, e.data.value);
+  if (e.data.type === 'event') happened(playing.id, e.data.id, e.data.value);
   if (e.data.type === 'exit') leave();
 });
 
-/* ---------- challenges: games report numbers, only the arcade pays ---------- */
-const listFor = game => CHALLENGES[game] || [], paid = (game, c) => Save.data.paid[game + '/' + c.id] === true;
-function report(game, id, value) {
-  const c = listFor(game).find(c => c.id === id), key = game + '/' + id;
-  if (!c || !Number.isFinite(value) || value < 0) return;
-  let won = false;
-  Save.change(d => {
-    d.best[key] = c.under && Number.isFinite(d.best[key]) ? Math.min(d.best[key], value) : value;
-    if (d.paid[key] !== true && (c.under ? value < c.under : value >= c.goal)) { d.paid[key] = won = true; d.tokens += c.tokens; }
-  });
-  showTokens();
-  if (won) { toasts.push(c); if (toasts.length === 1) toast(); }
-}
-const toasts = [];
-function toast() {
-  const c = toasts[0], t = $('toast'); if (!c) return;
-  $('toastText').textContent = c.text; $('toastPay').textContent = '+' + c.tokens; t.classList.add('on');
-  setTimeout(() => { t.classList.remove('on'); setTimeout(() => { toasts.shift(); toast(); }, 350); }, 2600);
-}
 function labelPlay() {
-  if (!near || !near.url) return;
-  const all = listFor(near.id);
-  $('playName').textContent = near.name; $('playDone').textContent = all.length ? `${all.filter(c => paid(near.id, c)).length} of ${all.length} challenges` : '';
+  if (!near || near.soon) return;
+  $('playVerb').textContent = near.verb || 'PLAY'; $('playName').textContent = near.name;
+  const all = listFor(near.id), day = near.url && Daily.current().goals.filter(g => g.game === near.id);
+  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
 }
-const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function showChallenges() {
-  $('goals').innerHTML = CABINETS.filter(k => k.url && listFor(k.id).length).map(k => `<h2>${k.name}</h2>` + listFor(k.id).map(c => {
-    const done = paid(k.id, c), n = Save.data.best[k.id + '/' + c.id], has = Number.isFinite(n);
-    const small = [!done && c.note, c.goal > 1 && !done && `${Math.min(c.goal, has ? n : 0)}/${c.goal}`, c.under && has && `Best time ${clock(n)}`].filter(Boolean).join('. ');
-    return `<article class="${done ? 'done' : ''}"><div><b>${c.text}</b>${small ? `<small>${small}</small>` : ''}${c.goal > 1 && !done ? `<progress max="${c.goal}" value="${has ? n : 0}"></progress>` : ''}</div><span>${done ? 'Done' : '+' + c.tokens}</span></article>`;
-  }).join('')).join('');
-  page('challenges');
-}
-$('play').onclick = () => { if (dragged) dragged = false; else if (near && near.url) play(near); };
+const use = k => k.url ? play(k) : Packs.open();
+$('play').onclick = () => { if (dragged) dragged = false; else if (near && !near.soon) use(near); };
 $('leave').onclick = leave;
 
 /* ---------- menu ---------- */
 let armed = 0;
 const disarm = () => { armed = 0; $('load').textContent = 'Load code'; };
 function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; }
-function openMenu() { letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
+function openMenu() { if (menuOpen) return; letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
 function closeMenu() { menuOpen = false; $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
 function portrait() {
   const cv = $('portrait'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
@@ -185,6 +160,7 @@ const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleStri
 $('menuBtn').onclick = openMenu;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
+$('toBook').onclick = () => Book.show();
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
 $('toSlots').onclick = $('codeBack').onclick = () => showSlots();
@@ -218,7 +194,7 @@ function showSlots(asking = 0) {
     const s = Save.peek(n), on = n === Save.slot;
     const all = CABINETS.filter(k => k.url).flatMap(k => listFor(k.id).map(c => k.id + '/' + c.id));
     const about = s.newer ? 'Made by a newer version. Close and reopen this page to update.' : s.empty ? 'Empty' :
-      `${s.data.tokens.toLocaleString('en-US')} token${s.data.tokens === 1 ? '' : 's'} · ${all.filter(k => s.data.paid[k] === true).length} of ${all.length} challenges`;
+      `${s.data.tokens.toLocaleString('en-US')} token${s.data.tokens === 1 ? '' : 's'} · ${CARDS.filter(k => s.data.cards[k.id]).length} of ${CARDS.length} cards · ${all.filter(k => s.data.paid[k] === true).length} of ${all.length} challenges`;
     const btn = (act, text, cls) => `<button data-act="${act}" data-n="${n}" class="${cls}">${text}</button>`;
     const row = asking === n ? btn('erase', 'Yes, erase', 'danger') + btn('keep', 'Keep it', '') :
       s.newer ? '' : (on ? '' : btn('use', s.empty ? 'New game' : 'Play', '')) + (s.empty ? '' : btn('ask', on ? 'Start over' : 'Delete', 'quiet'));

@@ -389,7 +389,7 @@ const lvl=(k,h=heroId)=>(h==='team'?save.team:save.up[h])?.[k]|0,mult=k=>1+.05*(
 
 /* ---------- arcade: only when opened from a cabinet. The game reports what happened, the arcade decides what it pays ---------- */
 const tell=(type,more)=>{if(inArcade)parent.postMessage({type,game:'basement-brawlers',...more},location.origin)},
- report=(id,value)=>tell('report',{id,value}),
+ report=(id,value)=>tell('report',{id,value}),happen=(id,value=1)=>tell('event',{id,value}),
  reportSaved=()=>{for(let s=1;s<=save.cleared;s++)report('clear-1-'+s,1);report('bugs',save.bugs)};
 
 /* ---------- state ---------- */
@@ -453,9 +453,9 @@ function boom(x,y,r,dmg){
 }
 
 function drop(x,y,n){for(let i=0;i<n;i++)items.push({kind:'coin',x,y,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,t:0})}
-function gain(n){save.coins+=n;got+=n;store();beep(990,.06,'square',.03,500)}
+function gain(n){save.coins+=n;got+=n;store();happen('coin',n);beep(990,.06,'square',.03,500)}
 function smash(b){
- if(b[3])return;b[3]=true;b[4]=8;const[x,y,k]=b;burst(x+9,y,'#ffd850',14,3);beep(300,.12,'square',.06,500);shake=5;
+ if(b[3])return;b[3]=true;b[4]=8;happen('box');const[x,y,k]=b;burst(x+9,y,'#ffd850',14,3);beep(300,.12,'square',.06,500);shake=5;
  if(k==='coins')drop(x+9,y-6,5);else items.push({kind:k,x:x+9,y:y-10,vx:.7,vy:-3,t:0});
  for(const e of foes)if(e.hp>0&&Math.abs(e.x-x-9)<20&&Math.abs(e.y-y)<6)damage(e,20,0,-4,30);
 }
@@ -756,11 +756,11 @@ function show(id){
  document.querySelectorAll('.k').forEach(b=>b.classList.remove('down'));
 }
 function play(id){audio();heroId=id;reset();state='play';show(null);fit()}
-function squashed(){kills++;if(inArcade){save.bugs++;store();report('bugs',save.bugs)}}
+function squashed(){kills++;if(inArcade){save.bugs++;store();report('bugs',save.bugs);happen('bug')}}
 function finish(win){
  state='end';winT=0;show('end');
  if(win&&stage>save.cleared){save.cleared=stage;store()}
- if(win){report('clear-1-'+stage,1);if(run.fresh){report('time-1-'+stage,Math.round(run.t/6)/10);if(!run.falls)report('no-falls',1)}}
+ if(win){report('clear-1-'+stage,1);if(run.fresh){report('time-1-'+stage,Math.round(run.t/6)/10);if(!run.falls){report('no-falls',1);happen('no-falls')}}happen('clear');happen('clear-'+heroId)}
  $('next').style.display=win&&STAGES[stage+1]?'':'none';
  $('endT').textContent=win?`STAGE ${stage} CLEAR!`:'SQUASHED!';
  $('again').textContent=win?'PLAY AGAIN':checkpoint?'RETRY FROM CHECKPOINT':'RETRY';
@@ -808,6 +808,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
  ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
  ['1.12','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
  ['1.11','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],

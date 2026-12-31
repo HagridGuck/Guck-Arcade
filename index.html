@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.2">
+<link rel="stylesheet" href="arcade/style.css?v=1.3">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -18,7 +18,7 @@
 <div id="foot">
   <p id="hint">Drag anywhere to walk</p>
   <p id="soon" hidden>This cabinet is coming soon</p>
-  <button id="play" hidden><b>PLAY</b><span id="playName"></span><span id="playDone"></span></button>
+  <button id="play" hidden><b id="playVerb">PLAY</b><span id="playName"></span><span id="playDone"></span></button>
 </div>
 
 <div id="menu" hidden>
@@ -27,14 +27,29 @@
     <h1>Guck Arcade</h1>
     <button data-close>Back to the arcade</button>
     <button id="toGoals" class="quiet">Challenges</button>
+    <button id="toBook" class="quiet">Card collection</button>
     <button id="toNotes" class="quiet">Patch notes</button>
     <button id="toSlots" class="quiet">Save slots</button>
   </section>
   <section id="challenges" hidden>
     <h1>Challenges</h1>
-    <p>Each one pays tokens once. Play from the cabinet for it to count.</p>
+    <p>Play from the cabinet for these to count. Every stage clear also pays 1 token.</p>
     <div id="goals"></div>
     <button data-main>Back</button>
+  </section>
+  <section id="book" hidden>
+    <h1>Card collection</h1>
+    <p id="bookCount" class="mid"></p>
+    <div id="bookGrid"></div>
+    <button id="sellAll" class="quiet"></button>
+    <p id="bookNote" class="small mid"></p>
+    <button data-main>Back</button>
+  </section>
+  <section id="one" hidden>
+    <div id="oneCard"></div>
+    <p id="oneText" class="mid"></p>
+    <button id="sellOne" class="quiet"></button>
+    <button id="oneBack">Back</button>
   </section>
   <section id="notes" hidden>
     <h1>Patch notes</h1><div id="posts"></div>
@@ -61,17 +76,48 @@
   </section>
 </div>
 
+<div id="packs" hidden>
+  <section id="packShop">
+    <div id="packPic"></div>
+    <div class="side-by">
+      <h1>Card packs</h1>
+      <p id="packTokens" class="mid big"></p>
+      <button id="buy"></button>
+      <p id="packHave" class="mid"></p>
+      <p id="odds"></p>
+      <button id="packBook" class="quiet">Card collection</button>
+      <button data-packs-close class="quiet">Back to the arcade</button>
+    </div>
+  </section>
+  <section id="packOpen" hidden>
+    <div id="packStage"></div>
+    <p id="tip" class="mid big" role="status"></p>
+    <button id="skip" class="quiet">Show all</button>
+  </section>
+  <section id="packDone" hidden>
+    <h1>Your cards</h1>
+    <p id="doneText" class="mid"></p>
+    <div id="pulled"></div>
+    <button id="again"></button>
+    <button id="doneBook" class="quiet">Card collection</button>
+    <button data-packs-close class="quiet">Back to the arcade</button>
+  </section>
+</div>
+
 <div id="cabinet" hidden>
   <div id="loading"><p>Starting <span id="loadName"></span>...</p><button id="leave" class="quiet">Back to the arcade</button></div>
 </div>
 
-<div id="toast" role="status"><div><small>Challenge complete!</small><b id="toastText"></b></div><span id="toastPay"></span></div>
+<div id="toast" role="status"><div><small id="toastHead"></small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=1.2"></script>
-<script src="arcade/save.js?v=1.2"></script>
-<script src="arcade/backup.js?v=1.2"></script>
-<script src="arcade/mascot.js?v=1.2"></script>
-<script src="arcade/room.js?v=1.2"></script>
-<script src="arcade/main.js?v=1.2"></script>
+<script src="arcade/data.js?v=1.3"></script>
+<script src="arcade/save.js?v=1.3"></script>
+<script src="arcade/backup.js?v=1.3"></script>
+<script src="arcade/mascot.js?v=1.3"></script>
+<script src="arcade/cards.js?v=1.3"></script>
+<script src="arcade/room.js?v=1.3"></script>
+<script src="arcade/earn.js?v=1.3"></script>
+<script src="arcade/main.js?v=1.3"></script>
+<script src="arcade/packs.js?v=1.3"></script>
 </body>
 </html>
