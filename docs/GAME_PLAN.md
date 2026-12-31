@@ -38,6 +38,7 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 **Always**
 - Progress must survive updates.
+- Three save slots, each holding the arcade and every mini game. A short backup code per slot protects against the phone clearing its browser storage.
 - Keep in-game patch notes.
 
 ## Suggested
@@ -69,7 +70,7 @@ games/<next-game>/          later cabinets
 - A game reports what happened, such as `{type:'report', game:'basement-brawlers', id:'bugs', value:63}`.
 - The hub checks the sender, the ID and the number, pays each one-time challenge once, and saves.
 - Each game also needs an "exit to arcade" message.
-- Include a hub save code, because phone browsers can clear saved data.
+- Backup codes stay, because phone browsers can clear saved data and all three slots at once.
 
 ## Build order
 One step at a time. The owner approves a plan before each step is built.
