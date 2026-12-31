@@ -11,6 +11,7 @@ const Room = (() => {
   const props = [
     { x: 76, y: 338, w: 108, d: 44, draw: vending }, { x: 1032, y: 338, w: 64, d: 34, draw: plant },
     { x: 60, y: 1010, w: 64, d: 34, draw: plant }, { x: 1040, y: 1010, w: 64, d: 34, draw: plant },
+    { x: STATIONS[0].x, y: STATIONS[0].y, w: 132, d: 62, glow: '#7a5bff', draw: machine },
     ...CABINETS.map(k => ({ x: k.x, y: k.y, w: 132, d: 62, cab: k, draw: c => cabinet(c, k) }))
   ];
   const solids = props.map(p => ({ x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.d, y1: p.y + 6 }));
@@ -46,6 +47,17 @@ const Room = (() => {
     for (const x of [-13, 13]) { box(c, x - 8, -57, 16, 18, 2, '#17141d', '#6a6478', 1); box(c, x - 1.2, -53, 2.4, 9, 1, on ? '#ffcf4a' : '#3d374b'); }
     box(c, -9, -33, 18, 11, 2, '#0d0b12', '#6a6478', 1);
     box(c, -64, -8, 128, 8, 1, '#0d0a13');
+  }
+  function machine(c) {
+    shadow(c, 100); const INK = '#0c0913'; c.lineJoin = 'round';
+    box(c, -64, -206, 128, 204, 14, grad(c, -64, 0, 64, 0, '#3b1a86', '#7e4bf0', '#3b1a86'), INK, 4); box(c, -58, -200, 116, 192, 10, '#0000', '#ffd23f', 2);
+    box(c, -58, -216, 116, 36, 8, grad(c, 0, -216, 0, -180, '#fff3b0', '#ffc53a', '#e08a1c'), INK, 3); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 17px ${FONT}`; c.lineWidth = 4; c.strokeStyle = '#4a1d00'; c.strokeText('CARD PACKS', 0, -197, 104); c.fillStyle = '#fff'; c.fillText('CARD PACKS', 0, -197, 104);
+    box(c, -50, -172, 100, 94, 6, grad(c, 0, -172, 0, -78, '#2c1a5c', '#120b28'), INK, 3);
+    const pic = CardArt.pack(SETS[0], 1), card = CardArt.back(1); for (const [x, r, p] of [[-26, -.16, card], [26, .16, card], [0, 0, pic]]) { c.save(); c.translate(x, -125); c.rotate(r); c.drawImage(p, -28, -39, 56, 78); c.restore(); }
+    c.fillStyle = '#ffffff1c'; c.beginPath(); c.moveTo(-10, -170); c.lineTo(20, -170); c.lineTo(-20, -80); c.lineTo(-48, -80); c.fill();
+    box(c, -50, -70, 62, 34, 6, '#120b28', INK, 2.5); box(c, -44, -62, 50, 20, 4, '#000', '#ffd23f', 1.5);
+    box(c, 22, -70, 28, 34, 5, grad(c, 0, -70, 0, -36, '#ffe07a', '#d8901c'), INK, 2.5); box(c, 34, -63, 4, 14, 2, '#3a1d00'); c.beginPath(); c.arc(36, -43, 3.5, 0, 7); c.fillStyle = '#ff2f92'; c.fill();
+    box(c, -50, -28, 100, 14, 4, '#2a1262'); box(c, -64, -8, 128, 8, 2, INK);
   }
   function vending(c) {
     shadow(c, 80); box(c, -52, -190, 104, 188, 6, grad(c, -52, 0, 52, 0, '#0f4a5c', '#1c8ba0', '#0f4a5c'), '#0c0913', 4);
@@ -99,7 +111,7 @@ const Room = (() => {
     c.fillStyle = grad(c, 0, wall, 0, wall + 60, '#000a', '#0000'); c.fillRect(0, wall, w, 60);
     box(c, 430, 968, 240, 74, 8, grad(c, 0, 968, 0, 1042, '#5b1733', '#3d0e22'), '#ffc53a', 4); c.fillStyle = '#ffc53a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 30px ${FONT}`; c.fillText('WELCOME', 550, 1007);
     // coloured light spilling on the floor
-    glow(c, 550, 430, 280, 150, '#ff8a3c', .42); glow(c, 550, 60, 420, 150, '#ff2f92', .28); glow(c, 76, 390, 150, 90, '#2fc4e0', .4);
+    glow(c, 550, 430, 280, 150, '#ff8a3c', .42); glow(c, 550, 60, 420, 150, '#ff2f92', .28); glow(c, 76, 390, 150, 90, '#2fc4e0', .4); glow(c, 838, 410, 200, 110, '#9a6bff', .45);
     glow(c, 0, 760, 330, 330, '#7b3cff', .3); glow(c, w, 700, 330, 330, '#ff2f92', .22); glow(c, 550, 760, 380, 240, '#5a6cff', .22);
     const v = c.createRadialGradient(w / 2, h / 2, 380, w / 2, h / 2, 860); v.addColorStop(0, '#0000'); v.addColorStop(1, '#05020ccc'); c.fillStyle = v; c.fillRect(0, 0, w, h);
   }
@@ -117,6 +129,7 @@ const Room = (() => {
   }
   function drawProp(c, p, time) {
     c.drawImage(p.pic, p.x - 100, p.y - 235, 200, 250);
+    if (p.glow) glow(c, p.x, p.y - 125, 100, 90, p.glow, .3 + Math.sin(time * 2.4) * .07);
     const k = p.cab; if (!k || !k.url) return;
     const img = screens[k.id], x = p.x - 47, y = p.y - 165;
     if (img && img.complete && img.naturalWidth) {

@@ -25,7 +25,7 @@ const Backup = (() => {
   }
   const typoCheck = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = (h ^ h >>> 20) & 0xfffff; return [15, 10, 5, 0].map(s => LETTERS[h >> s & 31]).join(''); };
 
-  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times ---- */
+  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times, 4 cards, 5 packs since an ultra, 6 today's dailies ---- */
   function make() {
     const d = Save.data, w = writer(), list = everyChallenge();
     w.section(1, s => {
@@ -41,6 +41,11 @@ const Backup = (() => {
       s.size(b.bugs);
     });
     w.section(3, s => { for (const c of list) if (c.under && d.best[c.key] > 0) s.put(c.n, 8).size(Math.round(d.best[c.key] * 10)); });
+    const top = Math.max(0, ...CARDS.filter(k => d.cards[k.id]).map(k => k.n));
+    w.section(4, s => { for (let n = 1; n <= top; n++) { const k = CARDS.find(k => k.n === n), own = k ? d.cards[k.id] || 0 : 0; s.put(own ? 1 : 0, 1); if (own) { s.put(own > 1 ? 1 : 0, 1); if (own > 1) s.size(own); } } });
+    w.section(5, s => { for (const t of SETS) if (d.dry[t.id]) s.put(t.n, 4).put(d.dry[t.id], 5); });
+    const q = d.daily; // so that loading a code cannot hand out the same day's tokens twice
+    if (q) w.section(6, s => { s.size(q.day).put(q.paid.all, 1); for (const id of q.ids) s.put(q.paid[id], 1).size(q.n[id]); });
     let text = ''; for (let i = 0; i < w.bits.length; i += 5) text += LETTERS[parseInt(w.bits.slice(i, i + 5).padEnd(5, '0'), 2)];
     return 'GA2-' + (text + typoCheck(text)).match(/.{1,4}/g).join('-');
   }
@@ -61,7 +66,7 @@ const Backup = (() => {
       if (!clean.startsWith('GA2') || clean.length < 8) return null;
       const text = clean.slice(3, -4); if (typoCheck(text) !== clean.slice(-4)) return null;
       const r = reader([...text].map(ch => LETTERS.indexOf(ch).toString(2).padStart(5, '0')).join('')), list = everyChallenge();
-      const out = { kind: 'all', arcade: { v: SAVE_VERSION, tokens: 0, paid: {}, best: {} }, game: null };
+      const out = { kind: 'all', arcade: { v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, cards: {}, dry: {}, daily: null }, game: null };
       for (let id; r.more() && (id = r.get(4));) {
         const s = r.cut(r.get(12));
         if (id === 1) { out.arcade.tokens = s.size(); const top = s.get(8); for (let n = 1; n <= top; n++) if (s.get(1)) { const c = list.find(c => c.n === n); if (c) out.arcade.paid[c.key] = true; } }
@@ -72,6 +77,12 @@ const Backup = (() => {
           g.bugs = s.size(); out.arcade.best[BB + '/bugs'] = g.bugs;
         }
         else if (id === 3) while (s.more()) { const n = s.get(8), v = s.size() / 10, c = list.find(c => c.n === n); if (c) out.arcade.best[c.key] = v; }
+        else if (id === 4) for (let n = 1; s.more(); n++) { if (!s.get(1)) continue; const own = s.get(1) ? s.size() : 1, k = CARDS.find(k => k.n === n); if (k) out.arcade.cards[k.id] = own; }
+        else if (id === 5) while (s.more()) { const n = s.get(4), v = s.get(5), t = SETS.find(t => t.n === n); if (t) out.arcade.dry[t.id] = v; }
+        else if (id === 6) {
+          const q = out.arcade.daily = Daily.fresh(s.size()); if (s.get(1)) q.paid.all = true;
+          for (const id of q.ids) { if (s.get(1)) q.paid[id] = true; const n = s.size(); if (n) q.n[id] = n; }
+        }
         else return null; // from a newer version: refuse, rather than load half of it
       }
       return out;
@@ -81,7 +92,7 @@ const Backup = (() => {
   function load(text) {
     const got = read(text); if (!got) return false;
     // the arcade goes first: if that cannot be saved, nothing else is touched
-    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; })) return false;
+    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; })) return false;
     if (got.kind === 'arcade') return true;
     return Save.writeGame('bb-save', got.game);
   }

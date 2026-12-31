@@ -1,6 +1,6 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, patch notes.
    Prices, rewards and card odds will be added to this file in later steps. */
-const ARCADE_VERSION = '1.2';
+const ARCADE_VERSION = '1.3';
 
 const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
 
@@ -10,14 +10,54 @@ const CABINETS = [
   { id: 'soon-1', x: 262, y: 350 },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 550, y: 350,
-    url: 'games/basement-brawlers/index.html?v=1.13', saveKey: 'bb-save',
+    url: 'games/basement-brawlers/index.html?v=1.14', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
-  { id: 'soon-2', x: 838, y: 350 },
   { id: 'soon-3', x: 262, y: 700 },
   { id: 'soon-4', x: 838, y: 700 }
 ];
+
+// ---------- card packs ----------
+// `chance` is for each card in a pack and must add up to 100. `sells` is in tokens.
+// Selling a whole pack must return less than the price on average, or players could farm tokens. Now: about 14 of 20.
+const RARITY = {
+  common:   { name: 'Common',   chance: 60, sells: 1,  color: '#a9b4c6', ink: '#1a1f2b', edge: ['#dfe6f0', '#8d99ad', '#c3ccda'] },
+  uncommon: { name: 'Uncommon', chance: 25, sells: 2,  color: '#5fd08a', ink: '#0c2a19', edge: ['#c6ffd6', '#2f9a58', '#8df0ae'] },
+  rare:     { name: 'Rare',     chance: 12, sells: 6,  color: '#5ab4ff', ink: '#071d36', edge: ['#d2ecff', '#2a7fe0', '#a0d6ff', '#2a5fc0'] },
+  ultra:    { name: 'Ultra',    chance: 3,  sells: 25, color: '#ffd23f', ink: '#3a2300', edge: ['#ff7ac8', '#ffd23f', '#6affc0', '#5ab4ff', '#c07aff', '#ff7ac8'] }
+};
+// A set that has gone `ultraBy` packs without an ultra gets one in that pack.
+// Cards of the `noRepeat` rarities are always ones the player is missing, until they own them all.
+const PACK = { price: 20, size: 5, ultraBy: 8, noRepeat: ['rare', 'ultra'] };
+
+// Each game gets its own set, sold in its own pack. `n` is the set's number in backup codes (next: 2, highest: 15).
+const SETS = [{ n: 1, id: 'basement-brawlers', name: 'Basement Brawlers', pack: ['#ff8a3c', '#c8321c', '#7a1420', '#e0641c'] }];
+
+// `n` is the card's number in backup codes, across every set. Give new cards the next unused number (next: 21).
+// Never change or reuse an `id` or `n` after release. Each card also needs a picture with the same id in cards.js.
+const CARDS = [
+  { n: 1, id: 'cricket', name: 'Couch Cricket', rarity: 'common', text: 'Pays no rent. Chirps at 3\u00a0AM.' },
+  { n: 2, id: 'spider', name: 'Lamp Spider', rarity: 'common', text: 'Has eight legs and zero respect for lampshades.' },
+  { n: 3, id: 'fly', name: 'Kitchen Fly', rarity: 'common', text: 'It has already touched your sandwich.' },
+  { n: 4, id: 'couch', name: 'The Couch', rarity: 'common', text: 'Something is living in it. Several somethings.' },
+  { n: 5, id: 'fridge', name: 'The Fridge', rarity: 'common', text: 'Keep out. The leftovers have formed a union.' },
+  { n: 6, id: 'pipe', name: 'Leaky Pipe', rarity: 'common', text: 'The landlord says it adds character.' },
+  { n: 7, id: 'box', name: 'Mystery Box', rarity: 'common', text: 'Best opened with your head.' },
+  { n: 8, id: 'cookie', name: 'Cookie Mine', rarity: 'common', text: 'Fresh from the oven. Do not step on it.' },
+  { n: 9, id: 'jumbo', name: 'Jumbo Cricket', rarity: 'uncommon', text: 'Skipped every day except leg day.' },
+  { n: 10, id: 'dropper', name: 'Ceiling Dropper', rarity: 'uncommon', text: 'Always look up. Always.' },
+  { n: 11, id: 'widow', name: 'The Couch Widow', rarity: 'uncommon', text: 'Queen of the cushions. Keeper of lost remotes.' },
+  { n: 12, id: 'buzz', name: 'Baron Buzz', rarity: 'uncommon', text: 'Old money. Older garbage.' },
+  { n: 13, id: 'maul', name: 'Flaming Maul', rarity: 'uncommon', text: 'Voids the security deposit in one swing.' },
+  { n: 14, id: 'pie', name: 'Cherry Bomb Pie', rarity: 'uncommon', text: 'Bake at 400. Then run.' },
+  { n: 15, id: 'james', name: 'James, God King', rarity: 'rare', text: 'No shirt. No shoes budget. No mercy.' },
+  { n: 16, id: 'jared', name: 'Jared, Rogue', rarity: 'rare', text: 'You never see him coming. You do smell him.' },
+  { n: 17, id: 'cedes', name: 'Cedes, Beast Master', rarity: 'rare', text: 'She holds on. The cat does the work.' },
+  { n: 18, id: 'coco', name: 'Coco, Arcanist', rarity: 'rare', text: 'Saves the world in pajamas.' },
+  { n: 19, id: 'fredriks', name: 'Fredriks', rarity: 'ultra', text: 'Number 1 birb. Employee of the month, by default.' },
+  { n: 20, id: 'crew', name: 'The Whole Crew', rarity: 'ultra', text: 'Four heroes. One bathroom.' }
+].map(k => ({ set: 'basement-brawlers', ...k }));
 
 // Challenges for each cabinet. Each one pays its tokens once.
 // `id` is what the game reports. It is done when the reported number reaches `goal`, or is less than `under`.
@@ -33,8 +73,42 @@ const CHALLENGES = {
   ]
 };
 
+// ---------- repeatable earning ----------
+const CLEAR_TOKENS = 1; // every stage clear
+// Three daily challenges, one from each group. `event` is what the game says happened.
+// Never change or reuse an `id` after release. Add new ones freely.
+const DAILY = {
+  each: 10, all: 10,
+  groups: [
+    [
+      { id: 'bugs-25', text: 'Defeat 25 bugs', event: 'bug', goal: 25 },
+      { id: 'boxes-6', text: 'Smash 6 mystery boxes', event: 'box', goal: 6 },
+      { id: 'bugs-40', text: 'Defeat 40 bugs', event: 'bug', goal: 40 }
+    ], [
+      { id: 'coins-50', text: 'Collect 50 coins', event: 'coin', goal: 50 },
+      { id: 'clear-2', text: 'Clear 2 stages', event: 'clear', goal: 2 },
+      { id: 'coins-80', text: 'Collect 80 coins', event: 'coin', goal: 80 }
+    ], [
+      { id: 'as-james', text: 'Clear a stage as James', event: 'clear-james', goal: 1 },
+      { id: 'as-jared', text: 'Clear a stage as Jared', event: 'clear-jared', goal: 1 },
+      { id: 'no-falls', text: 'Clear a stage without falling in a pit', event: 'no-falls', goal: 1 },
+      { id: 'as-cedes', text: 'Clear a stage as Cedes', event: 'clear-cedes', goal: 1 },
+      { id: 'as-coco', text: 'Clear a stage as Coco', event: 'clear-coco', goal: 1 }
+    ]
+  ].map(g => g.map(d => ({ game: 'basement-brawlers', ...d })))
+};
+
+// Machines you walk up to that are not games.
+const STATIONS = [{ id: 'packs', name: 'Card packs', verb: 'OPEN', x: 838, y: 350 }];
+
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.3', 'Dec 31', 'Card packs', [
+    'New card pack machine, with 20 cards to collect from Basement Brawlers and the arcade',
+    'Collection book in the menu, where you can also sell cards',
+    'Three daily challenges worth up to 40 tokens a day',
+    'Every stage clear now pays 1 token'
+  ]],
   ['1.2', 'Dec 31', 'Three save slots', [
     'Three save slots, each with its own arcade and game progress',
     'Your existing progress is in slot 1',
