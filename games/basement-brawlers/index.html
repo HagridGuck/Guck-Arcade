@@ -51,6 +51,7 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monospace;background:#2a2138;color:#fff;border:2px solid #665a7a;border-radius:8px;padding:8px;resize:none}
 .scr textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}
 #posts{flex:none;width:100%;max-width:520px;text-align:left}.post{background:#221a30;border:2px solid #665a7a;border-radius:8px;padding:8px 10px;margin:8px 0}.post b{color:#ffd23f}.post ul{margin:6px 0 0;padding-left:18px}
+[data-exit]{display:none;background:#2a2138}.arcade [data-exit]{display:inline-block}
 </style>
 </head>
 <body>
@@ -70,9 +71,9 @@ textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monos
 <p>World 1: <b>The Basement Apartment</b></p>
 <button id="start">PLAY</button>
 <div><button data-notes>PATCH NOTES</button><button data-code>SAVE CODE</button><button data-music></button></div>
-</div>
+<button data-exit>EXIT TO ARCADE</button></div>
 
-<div class="scr" id="map"><h1>SELECT A STAGE</h1><div id="worlds"></div><button data-shop>UPGRADE SHOP</button><div><button data-code>SAVE CODE</button><button data-notes>PATCH NOTES</button><button data-music></button></div></div>
+<div class="scr" id="map"><h1>SELECT A STAGE</h1><div id="worlds"></div><button data-shop>UPGRADE SHOP</button><div><button data-code>SAVE CODE</button><button data-notes>PATCH NOTES</button><button data-music></button></div><button data-exit>EXIT TO ARCADE</button></div>
 
 <div class="scr" id="select"><h1>WHO'S UP?</h1><p id="where"></p><div id="cards"></div>
 <p>Keyboard: arrows move, Space/Up jump, Z attack, X C V skills, P pause.</p><button data-shop>UPGRADE SHOP</button><button data-map>STAGE SELECT</button></div>
@@ -88,8 +89,8 @@ textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monos
 
 <div class="scr" id="notes"><h1>PATCH NOTES</h1><div id="posts"></div><button id="notesBack">BACK</button></div>
 
-<div class="scr" id="end"><h1 id="endT"></h1><p id="endP"></p><button id="next">NEXT STAGE</button><button id="again">RETRY</button><button data-shop>UPGRADES</button><button data-code>SAVE CODE</button><button id="pick">CHANGE HERO</button><button data-map>STAGE SELECT</button></div>
-<div class="scr" id="pause"><h1>PAUSED</h1><button id="resume">RESUME</button><button data-shop>UPGRADES</button><button id="quit">CHANGE HERO</button><button data-map>STAGE SELECT</button></div>
+<div class="scr" id="end"><h1 id="endT"></h1><p id="endP"></p><button id="next">NEXT STAGE</button><button id="again">RETRY</button><button data-shop>UPGRADES</button><button data-code>SAVE CODE</button><button id="pick">CHANGE HERO</button><button data-map>STAGE SELECT</button><button data-exit>EXIT TO ARCADE</button></div>
+<div class="scr" id="pause"><h1>PAUSED</h1><button id="resume">RESUME</button><button data-shop>UPGRADES</button><button id="quit">CHANGE HERO</button><button data-map>STAGE SELECT</button><button data-exit>EXIT TO ARCADE</button></div>
 </div></div>
 
 <script>
@@ -798,6 +799,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.11','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],
  ['1.10','Dec 30','Menu music',['An original, goofy chase tune on the menus, with an on/off button']],
  ['1.9','Dec 30','Save codes and patch notes',['Back up progress with a save code and restore it on any device','Added this patch notes page']],
  ['1.8','Dec 30','Hotbox and Zoomies',['Hotbox smoke now dazes enemies','Hotbox and Zoomies stop at ledges']],
@@ -886,6 +888,13 @@ function loop(t){
  requestAnimationFrame(loop);
 }
 fit();portraits();
+/* ---------- arcade: only when opened from a cabinet ---------- */
+if(parent!==window){
+ const tell=type=>parent.postMessage({type,game:'basement-brawlers'},location.origin);
+ document.body.classList.add('arcade');
+ document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>tell('exit'));
+ tell('ready');
+}
 function boot(d){
  requestAnimationFrame(loop);
  if(d&&d.hero&&HEROES[d.hero]){heroId=d.hero;toMap()}

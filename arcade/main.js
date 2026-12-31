@@ -1,0 +1,167 @@
+/* Runs the arcade: walking, the camera, menus, and opening and closing games. */
+const $ = id => document.getElementById(id);
+const canvas = $('room'), ctx = canvas.getContext('2d');
+const me = { x: ROOM.start.x, y: ROOM.start.y, dir: 'up', walk: 0 };
+let view = { w: 0, h: 0, k: 1, dpr: 1 }, near = null, playing = null, menuOpen = false, time = 0, walked = 0;
+
+/* ---------- walking ---------- */
+const FOOT = { w: 27, d: 11 };
+const blocked = (x, y) => x < FOOT.w + 8 || x > ROOM.w - FOOT.w - 8 || y < ROOM.wall + 24 || y > ROOM.h - 22 ||
+  Room.solids.some(s => x + FOOT.w > s.x0 && x - FOOT.w < s.x1 && y + 4 > s.y0 && y - FOOT.d < s.y1);
+if (Number.isFinite(Save.data.x) && Number.isFinite(Save.data.y) && !blocked(Save.data.x, Save.data.y)) { me.x = Save.data.x; me.y = Save.data.y; me.dir = 'down'; }
+
+const keys = new Set(), KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
+addEventListener('keydown', e => {
+  if (playing) return;
+  if (e.code === 'Escape' && menuOpen) return closeMenu();
+  if (menuOpen) return;
+  if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
+  if ((e.code === 'Enter' || e.code === 'Space') && near && near.url && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); play(near); }
+});
+addEventListener('keyup', e => keys.delete(KEY[e.code]));
+
+let stick = null; // a thumb stick that appears wherever you touch
+canvas.addEventListener('pointerdown', e => { if (!stick) { stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; canvas.setPointerCapture(e.pointerId); } });
+function moveStick(e) {
+  if (!stick || stick.id !== e.pointerId) return;
+  const dx = e.clientX - stick.x, dy = e.clientY - stick.y, len = Math.hypot(dx, dy), R = 46;
+  if (len > R) { stick.x += dx * (1 - R / len); stick.y += dy * (1 - R / len); }
+  stick.dx = dx / Math.max(R, len); stick.dy = dy / Math.max(R, len);
+}
+canvas.addEventListener('pointermove', moveStick);
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(n, e => { if (stick && stick.id === e.pointerId) stick = null; });
+for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+// a drag that starts on the PLAY button walks too; a plain tap still plays
+let press = null, dragged = false;
+$('play').addEventListener('pointerdown', e => { press = { id: e.pointerId, x: e.clientX, y: e.clientY }; dragged = false; });
+$('play').addEventListener('pointermove', e => {
+  if (!press || stick || press.id !== e.pointerId || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 14) return;
+  stick = { ...press, dx: 0, dy: 0 }; press = null; dragged = true; canvas.setPointerCapture(e.pointerId); moveStick(e);
+});
+const letGo = () => { press = null;  stick = null; keys.clear(); };
+
+function update(dt) {
+  let dx = keys.has('r') - keys.has('l'), dy = keys.has('d') - keys.has('u');
+  if (stick) { dx = stick.dx; dy = stick.dy; }
+  let len = Math.hypot(dx, dy);
+  if (len > 1) { dx /= len; dy /= len; len = 1; }
+  if (menuOpen || len < .18) { me.walk = 0; }
+  else {
+    const step = ROOM.speed * dt, nx = me.x + dx * step, ny = me.y + dy * step * .85;
+    if (!blocked(nx, me.y)) me.x = nx;
+    if (!blocked(me.x, ny)) me.y = ny;
+    me.dir = Math.abs(dx) > Math.abs(dy) * 1.1 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    me.walk += dt * 10 * len; walked += step * len;
+    if (walked > 120) $('hint').classList.add('gone');
+  }
+  const was = near;
+  near = CABINETS.find(k => Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
+  if (near !== was) {
+    $('play').hidden = !(near && near.url); $('soon').hidden = !near || !!near.url;
+    if (near && near.url) $('playName').textContent = near.name;
+  }
+}
+
+/* ---------- drawing ---------- */
+function fit() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
+  if (!w || !h) return;
+  const k = Math.max(.6, Math.min(w, h) / 560);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  if (k !== view.k || dpr !== view.dpr || !view.w) Room.prepare(k * dpr);
+  view = { w, h, k, dpr };
+}
+const camera = (at, span, room) => span >= room ? (room - span) / 2 : Math.max(0, Math.min(room - span, at - span / 2));
+function draw() {
+  const { w, h, k, dpr } = view, vw = w / k, vh = h / k;
+  const cx = camera(me.x, vw, ROOM.w), cy = camera(me.y - 80, vh, ROOM.h);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07040e'; ctx.fillRect(0, 0, w, h);
+  ctx.setTransform(k * dpr, 0, 0, k * dpr, -cx * k * dpr, -cy * k * dpr);
+  Room.drawStill(ctx);
+  let done = false;
+  const mascot = () => {
+    done = true; ctx.save(); ctx.translate(me.x, me.y);
+    ctx.save(); ctx.scale(1, .28); const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 52); g.addColorStop(0, '#000b'); g.addColorStop(1, '#0000'); ctx.fillStyle = g; ctx.fillRect(-60, -60, 120, 120); ctx.restore();
+    drawMascot(ctx, me.dir, me.walk, time); ctx.restore();
+  };
+  for (const p of sorted) { if (!done && p.y > me.y) mascot(); Room.drawProp(ctx, p, time); }
+  if (!done) mascot();
+  if (stick) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(stick.x, stick.y, 46, 0, 7); ctx.fillStyle = '#ffffff1c'; ctx.fill(); ctx.strokeStyle = '#ffffff66'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(stick.x + stick.dx * 46, stick.y + stick.dy * 46, 21, 0, 7); ctx.fillStyle = '#ffffff88'; ctx.fill();
+  }
+}
+const sorted = [...Room.props].sort((a, b) => a.y - b.y);
+
+let last = 0, saveIn = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (playing) return;
+  time += dt; update(dt); draw();
+  if ((saveIn -= dt) < 0) { saveIn = 2; keep(); }
+}
+function keep() {
+  const x = Math.round(me.x), y = Math.round(me.y);
+  if (Save.data.x !== x || Save.data.y !== y) { Save.data.x = x; Save.data.y = y; Save.store(); }
+}
+addEventListener('pagehide', keep); addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', () => { letGo(); if (document.hidden) keep(); });
+addEventListener('resize', fit);
+
+/* ---------- playing a cabinet ---------- */
+let game = null;
+function play(k) {
+  if (playing) return;
+  letGo(); keep(); playing = k;
+  $('loadName').textContent = k.name; $('loading').hidden = false; $('cabinet').hidden = false;
+  game = document.createElement('iframe'); game.title = k.name; game.allow = 'autoplay; clipboard-write'; game.src = k.url;
+  $('cabinet').prepend(game);
+}
+function leave() {
+  if (!playing) return;
+  me.dir = 'down'; game.remove(); game = playing = null; $('cabinet').hidden = true; window.focus(); fit();
+}
+addEventListener('message', e => {
+  // only listen to the game that is open right now, from our own site
+  if (!playing || e.origin !== location.origin || e.source !== game.contentWindow || !e.data || e.data.game !== playing.id) return;
+  if (e.data.type === 'ready') { $('loading').hidden = true; game.focus(); }
+  if (e.data.type === 'exit') leave();
+});
+$('play').onclick = () => { if (dragged) dragged = false; else if (near && near.url) play(near); };
+$('leave').onclick = leave;
+
+/* ---------- menu ---------- */
+let armed = false;
+const disarm = () => { armed = false; $('load').textContent = 'Load code'; };
+function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; }
+function openMenu() { letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
+function closeMenu() { menuOpen = false; $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
+function portrait() {
+  const cv = $('portrait'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  c.translate(cv.width / 2, cv.height - 14); c.scale(3.1, 3.1); drawMascot(c, 'down', 0, 1);
+}
+const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleString('en-US');
+$('menuBtn').onclick = openMenu;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
+document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
+$('toNotes').onclick = () => page('notes');
+$('toCode').onclick = () => { page('code'); $('mine').value = Save.code(); $('paste').value = $('msg').textContent = ''; $('copy').textContent = 'Copy code'; disarm(); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('mine').value); $('copy').textContent = 'Copied!'; }
+  catch (e) { $('mine').select(); $('msg').textContent = 'Could not copy automatically. Press and hold the code, then tap Select All and Copy.'; }
+};
+$('paste').oninput = () => { disarm(); $('msg').textContent = ''; };
+$('load').onclick = () => {
+  const text = $('paste').value.trim();
+  if (!text) { $('msg').textContent = 'Paste a code first.'; return; }
+  if (/^BB1\./.test(text)) { $('msg').textContent = 'That is a Basement Brawlers code. Load it from the menu inside that game.'; return; }
+  if (!armed) { armed = true; $('load').textContent = 'Tap again to replace'; return; }
+  disarm();
+  if (Save.load(text)) { showTokens(); $('mine').value = Save.code(); $('msg').textContent = 'Progress restored!'; }
+  else $('msg').textContent = 'That code is incomplete or mistyped. Nothing was changed.';
+};
+$('posts').innerHTML = PATCHES.map(([v, d, t, l], i) => `<article><b>v${v}: ${t}</b><small>${d}${i ? '' : ' · Latest'}</small><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
+
+showTokens(); fit(); requestAnimationFrame(frame);

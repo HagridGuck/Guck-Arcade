@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guck Arcade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07040e">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="arcade/style.css?v=1.0">
+</head>
+<body>
+<canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
+
+<div id="hud">
+  <div id="bank" aria-label="Tokens"><i>G</i><span id="tokens">0</span></div>
+  <button id="menuBtn">Menu</button>
+</div>
+<div id="foot">
+  <p id="hint">Drag anywhere to walk</p>
+  <p id="soon" hidden>This cabinet is coming soon</p>
+  <button id="play" hidden><b>PLAY</b><span id="playName"></span></button>
+</div>
+
+<div id="menu" hidden>
+  <section id="main">
+    <canvas id="portrait" width="420" height="510"></canvas>
+    <h1>Guck Arcade</h1>
+    <button data-close>Back to the arcade</button>
+    <button id="toNotes" class="quiet">Patch notes</button>
+    <button id="toCode" class="quiet">Save code</button>
+  </section>
+  <section id="notes" hidden>
+    <h1>Patch notes</h1><div id="posts"></div>
+    <button data-main>Back</button>
+  </section>
+  <section id="code" hidden>
+    <h1>Save code</h1>
+    <p>Your arcade saves by itself on this device. This code is a backup, so keep a copy in your Notes app.</p>
+    <textarea id="mine" readonly rows="3" aria-label="Your save code"></textarea>
+    <button id="copy">Copy code</button>
+    <p>Restoring? Paste a code here. It replaces the arcade progress on this device.</p>
+    <textarea id="paste" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="GA1..." aria-label="Paste a save code"></textarea>
+    <button id="load">Load code</button>
+    <p id="msg" role="status"></p>
+    <p class="small">Basement Brawlers has its own save code, in the menu inside that game.</p>
+    <button data-main class="quiet">Back</button>
+  </section>
+</div>
+
+<div id="cabinet" hidden>
+  <div id="loading"><p>Starting <span id="loadName"></span>...</p><button id="leave" class="quiet">Back to the arcade</button></div>
+</div>
+
+<script src="arcade/data.js?v=1.0"></script>
+<script src="arcade/save.js?v=1.0"></script>
+<script src="arcade/mascot.js?v=1.0"></script>
+<script src="arcade/room.js?v=1.0"></script>
+<script src="arcade/main.js?v=1.0"></script>
+</body>
+</html>

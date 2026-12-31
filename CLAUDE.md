@@ -1,4 +1,4 @@
-# Arcade game (working title)
+# Guck Arcade
 
 A browser game where the player runs around an arcade hub. Each cabinet is a separate mini game.
 Challenges in the mini games pay tokens, spent on card packs, a prize wheel and the arcade itself.
@@ -21,8 +21,16 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Commit to Git after each working step, with a plain-English message.
 - Before saying a step is done, run it in a browser at phone size and check for console errors.
 
+## The arcade hub: index.html and arcade/
+- `data.js`: cabinets, room layout and patch notes. Prices, rewards and odds go here too. To add a cabinet, give one of the coming-soon entries a `url`.
+- `save.js`: the save file `guck-arcade-save` and save codes starting `GA1.`. To change the format, raise `SAVE_VERSION` and add a `MIGRATE` step.
+- `mascot.js`: draws Fredriks. `room.js`: draws the room. `main.js`: walking, menus, opening and closing games.
+- Art style: the hub is smooth, detailed cartoon art drawn in code. The mini games stay 16-bit pixel art.
+- A game runs in an iframe and sends `{type, game}` to the hub: `ready` once loaded, `exit` to leave.
+- When you change a file in `arcade/`, raise its `?v=` number in `index.html`. When you change a game, raise the `?v=` in its `url`. Otherwise phones may keep the old copy.
+
 ## Existing game: games/basement-brawlers/index.html
-- One self-contained file, working today at v1.10. Stages 1-1 and 1-2 are built.
+- One self-contained file, working today at v1.11. Stages 1-1 and 1-2 are built.
 - Saves to localStorage: `bb-save` (coins, hero and team upgrades, stages cleared) and `bb-music`.
 - Has save codes starting `BB1.`. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.

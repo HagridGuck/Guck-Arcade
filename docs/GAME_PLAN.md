@@ -6,9 +6,18 @@
 A browser game, iPhone first, set in an arcade. The arcade is the main hub, and its machines are playable mini games.
 The loop: play games, earn tokens, open packs, spin the wheel, and grow and decorate my arcade.
 
-**Built so far:** only Basement Brawlers, still in progress. The arcade, tokens, packs, wheel and shop do not exist yet.
+**Built so far:** the walk-around arcade (build step 1) and Basement Brawlers, still in progress. Earning tokens, packs, the wheel and the shop do not exist yet.
 
 ## Decided
+
+**The arcade**
+- It is called Guck Arcade. The player walks around it, seen from above.
+- It is played at https://hagridguck.github.io/Guck-Arcade/ (GitHub Pages).
+- The arcade has smooth, more detailed art. The mini games stay in the 16-bit pixel style.
+
+**Mascot**
+- Fredriks, who works at the arcade. The player walks around as him. He is not a character in the mini games.
+- Based on the owner's Dungeons & Dragons character: a very fat, sulky owlin (owl person) with tired yellow eyes, a big bare belly, a stained and torn "number 1 birb" shirt that is too small, and bandaged forearms.
 
 **Cabinets**
 - Every cabinet is a completely different game with its own genre, characters and simple graphics.
@@ -65,7 +74,7 @@ games/<next-game>/          later cabinets
 ## Build order
 One step at a time. The owner approves a plan before each step is built.
 
-1. Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
+1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
 2. Basement Brawlers challenges that pay tokens. Suggested first five: clear 1-1, clear 1-2, clear 1-1 under a time limit, clear a stage without falling in a pit, defeat 100 bugs in total.
 3. Card packs, a collection book and a display case.
 4. Prize wheel, decorations and the shop.
@@ -75,12 +84,7 @@ Bedroom and bathroom stages for Basement Brawlers can be built between any of th
 
 ## Open questions
 
-Needed before build step 1:
-- Does the player walk around the arcade, or tap cabinets on one screen?
-- What web address will the game be played at? Saves belong to one address, so moving later means moving progress with a save code.
-- What is the arcade called?
-
-Can wait:
+- What is the mascot's full name in the game?
 - What genre is the second cabinet?
 - Do displayed cards only look good, or do they also do something, such as attract paying customers?
 
