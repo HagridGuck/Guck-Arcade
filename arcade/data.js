@@ -1,6 +1,6 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, patch notes.
    Prices, rewards and card odds will be added to this file in later steps. */
-const ARCADE_VERSION = '1.4';
+const ARCADE_VERSION = '1.5';
 
 const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
 
@@ -109,6 +109,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.5', 'Dec 31', 'How Fredriks got the job', [
+    'New opening cutscene for new saves. It tells the story and explains how the arcade works',
+    'Watch it again any time with Watch the intro in the menu',
+    'Upbeat background music in the arcade, with its own on/off button'
+  ]],
   ['1.4', 'Dec 31', 'Slice and show off', [
     'Drag across the top of a pack to slice it open yourself. Tapping still works',
     'New display case in the arcade. Show off 5 cards',

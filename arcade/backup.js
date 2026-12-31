@@ -94,7 +94,7 @@ const Backup = (() => {
   function load(text) {
     const got = read(text); if (!got) return false;
     // the arcade goes first: if that cannot be saved, nothing else is touched
-    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; d.shown = got.arcade.shown; })) return false;
+    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; d.shown = got.arcade.shown; d.intro = true; })) return false;
     if (got.kind === 'arcade') return true;
     return Save.writeGame('bb-save', got.game);
   }

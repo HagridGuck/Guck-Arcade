@@ -59,6 +59,10 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 Trading cards for wheel spins or store upgrades waits for step 4.
 
+## Opening cutscene and music (built, v1.5)
+- Four slides for every new save: Fredriks snacking in the dark, Mom yelling, applying at the arcade, and his first shift with the rules of the game. **Watch the intro** in the menu replays it.
+- One upbeat background tune, with its own on/off button. **Idea for later:** more music tracks to unlock.
+
 ## Suggested technical shape
 ```
 index.html                  the arcade hub
