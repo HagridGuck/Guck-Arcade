@@ -84,7 +84,6 @@ Bedroom and bathroom stages for Basement Brawlers can be built between any of th
 
 ## Open questions
 
-- What is the mascot's full name in the game?
 - What genre is the second cabinet?
 - Do displayed cards only look good, or do they also do something, such as attract paying customers?
 

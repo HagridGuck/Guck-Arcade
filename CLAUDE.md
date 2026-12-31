@@ -7,6 +7,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 ## About the owner
 - New to coding. Explain in plain language, say exactly where to click or what to type, and define new terms.
 - Wants to build one step at a time and try each step before moving on.
+- Change requests go on the list in `docs/NEXT_PATCH.md`. Do not build them until the owner says it is time to deploy the next patch.
 
 ## Rules
 - iPhone in the browser comes first: touch controls, safe areas, portrait and landscape. Keyboard also works.
