@@ -59,6 +59,20 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 A 20-token pack sells back for about 14 on average. Keep this below the pack price, including the guarantee, or players can earn endless tokens by selling.
 
+## Step 3 draft: card packs (not approved yet, do not build)
+Chosen by the owner:
+- Earning: daily challenges and a token for every stage clear.
+- First set of 20: Basement Brawlers plus Fredriks. Smooth cartoon art that matches the arcade.
+- Displayed cards give a small bonus.
+
+Proposed details:
+- Three daily challenges at 5 tokens each, plus 5 for finishing all three. 1 token per stage clear, played from the cabinet.
+- Pack of 5 cards for 20 tokens, with the odds and prices above. An ultra by the 30th pack at the latest.
+- Set: 8 common, 6 uncommon, 4 rare (the four heroes), 2 ultra (Fredriks, and all four heroes together).
+- Display case holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day.
+- Two updates: 3A is earning, packs, collection book and selling. 3B is the display case and its bonus.
+- Trading cards for wheel spins or store upgrades waits for step 4.
+
 ## Suggested technical shape
 ```
 index.html                  the arcade hub
