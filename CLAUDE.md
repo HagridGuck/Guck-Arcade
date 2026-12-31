@@ -1,0 +1,31 @@
+# Arcade game (working title)
+
+A browser game where the player runs around an arcade hub. Each cabinet is a separate mini game.
+Challenges in the mini games pay tokens, spent on card packs, a prize wheel and the arcade itself.
+Read `docs/GAME_PLAN.md` before planning or building a feature.
+
+## About the owner
+- New to coding. Explain in plain language, say exactly where to click or what to type, and define new terms.
+- Wants to build one step at a time and try each step before moving on.
+
+## Rules
+- iPhone in the browser comes first: touch controls, safe areas, portrait and landscape. Keyboard also works.
+- Plain HTML, CSS and JavaScript. No framework or build step unless the owner agrees.
+- Each game lives alone in `games/<name>/`. Games never import each other's code.
+- A game never changes the token balance. It reports a completed challenge and the arcade pays out.
+- Keep prices, rewards and odds in one data file so they are easy to tune.
+- Never lose player progress. Version the save format and migrate old saves when it changes.
+- Tokens are earned by playing only. No real-money purchases.
+- All characters, cards and art are original.
+- Every player-facing update adds a patch notes entry, newest first.
+- Commit to Git after each working step, with a plain-English message.
+- Before saying a step is done, run it in a browser at phone size and check for console errors.
+
+## Existing game: games/basement-brawlers/index.html
+- One self-contained file, working today at v1.10. Stages 1-1 and 1-2 are built.
+- Saves to localStorage: `bb-save` (coins, hero and team upgrades, stages cleared) and `bb-music`.
+- Has save codes starting `BB1.`. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
+- Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.
+- Its coins are separate from arcade tokens.
+- `window.claude?.hot` calls are leftovers from where it was first hosted and do nothing elsewhere.
+- Do not rewrite or split this file unless asked. Make small changes.
