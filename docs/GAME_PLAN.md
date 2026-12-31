@@ -66,10 +66,12 @@ Chosen by the owner:
 - Displayed cards give a small bonus.
 
 Proposed details:
-- Three daily challenges at 5 tokens each, plus 5 for finishing all three. 1 token per stage clear, played from the cabinet.
+- Three daily challenges at 10 tokens each, plus 10 for finishing all three: 40 a day, or two packs (the owner asked for two). 1 token per stage clear, played from the cabinet.
 - Pack of 5 cards for 20 tokens, with the odds and prices above. An ultra by the 30th pack at the latest.
 - Set: 8 common, 6 uncommon, 4 rare (the four heroes), 2 ultra (Fredriks, and all four heroes together).
 - Display case holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day.
+- About 45 packs for the full set, the two ultras, and two updates are agreed.
+- More cards over time: each new mini game gets its own set and its own pack, so older sets do not get harder to finish. Cards can also be added to an existing set. The save and backup code must allow for this from the start.
 - Two updates: 3A is earning, packs, collection book and selling. 3B is the display case and its bonus.
 - Trading cards for wheel spins or store upgrades waits for step 4.
 
