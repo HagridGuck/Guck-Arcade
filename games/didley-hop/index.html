@@ -165,39 +165,40 @@ function sketch(g, pts, seed, color = PENCIL, width = 2, jit = 1.4) {
 }
 const ring = (x, y, rx, ry, n = 10) => Array.from({ length: n + 2 }, (_, i) => [x + Math.cos(i / n * 6.283) * rx, y + Math.sin(i / n * 6.283) * ry]);
 
-/* Didley, traced from the owner's drawing (docs/reference/didley.png), in that picture's own units. */
-const DIDLEY = (() => {
-  const P = d => new Path2D(d);
-  return {
-    legs: P('M140 455C100 478 92 590 128 632C170 665 212 645 216 606C226 652 296 665 320 622C340 590 330 560 350 538'),
-    arms: P('M268 412C300 380 392 384 390 455C388 490 352 500 318 490M352 440C390 422 408 470 392 525C378 565 335 575 312 548'),
-    body: P('M106 250C104 300 118 350 128 398L138 448M224 326C250 322 232 360 250 385C270 410 292 425 262 437C230 446 180 442 140 455'),
-    mouth: P('M220 140C262 96 350 106 345 172C340 226 296 232 262 238C238 244 214 270 195 288M292 238C345 224 362 262 352 296C340 345 272 328 224 324'),
-    head: P('M100 250C70 190 16 110 32 72C48 20 100 16 116 62C126 104 140 170 150 222M112 60C124 18 186 14 198 66C208 112 212 170 216 212M102 250C140 240 180 228 220 212')
-  };
-})();
+/* Didley, traced from the owner's drawing (docs/reference/didley.png), in that picture's units times two.
+   Every line starts on another line, and poses only move him as a whole, so no part can come loose. */
+const DIDLEY = [
+  'M188 515C118 420 55 300 60 180C62 60 200 40 228 130C250 230 280 350 300 478', // left eye loop
+  'M228 130C240 45 340 30 390 85C435 140 430 290 432 420', // right eye loop
+  'M188 515C260 492 350 462 432 420', // bottom of the head
+  'M188 515C195 650 222 780 228 930', // back
+  'M458 265C500 205 650 220 690 340C710 440 640 470 560 478C480 490 425 520 390 570', // top of the mouth
+  'M625 470C700 465 728 520 718 575C700 660 590 668 465 657', // bottom of the mouth
+  'M465 657C480 740 540 830 575 895C500 925 330 915 228 930', // front and bottom of the body
+  'M565 825C610 750 715 750 765 820C800 880 800 925 765 935C720 950 665 940 625 942', // top arm
+  'M765 935C825 945 815 1020 770 1045C730 1070 670 1060 632 1055', // bottom arm
+  'M228 930C185 990 180 1110 235 1210C300 1320 430 1325 475 1240', // back leg
+  'M460 1045C425 1100 440 1180 475 1240C515 1325 630 1315 668 1245C705 1175 690 1100 632 1055' // front leg
+].map(d => new Path2D(d));
 // (x, y) is the middle of his feet. `pose` is jump, fall or hit.
 function drawDidley(g, x, y, size, { pose = 'jump', face = 1, squash = 0, spin = 0 } = {}) {
-  const s = size / 650;
-  g.save(); g.translate(x, y - size / 2); g.rotate(spin); g.scale(face * s * (1 + squash * .25), s * (1 - squash * .25)); g.translate(-205, -340);
+  const s = size / 1300, tall = (pose === 'jump' ? 1.04 : pose === 'fall' ? .96 : 1) - squash * .22;
+  g.save(); g.translate(x, y); g.rotate(spin + (pose === 'hit' ? -.18 * face : 0));
+  g.scale(face * s * (1 + squash * .22), s * tall); g.translate(-430, -1315);
   g.lineCap = g.lineJoin = 'round';
-  const legs = pose === 'jump' ? 1.08 : pose === 'fall' ? .9 : 1, arms = pose === 'jump' ? -.06 : pose === 'fall' ? -.3 : .35;
-  const parts = [[DIDLEY.legs, 0, 220, 450, legs], [DIDLEY.body], [DIDLEY.mouth, pose === 'hit' ? .12 : 0, 210, 240],
-    [DIDLEY.arms, arms, 262, 420], [DIDLEY.head, pose === 'hit' ? -.08 : 0, 150, 240]];
-  // every white edge goes down first, so no part rubs out the ink of another
-  for (const [color, w] of [['#fffdf3', 54], ['#3a332b', 27], ['#7a6f6266', 8]]) for (const [path, angle = 0, px = 0, py = 0, sy = 1] of parts) {
-    g.save(); g.translate(px, py); g.rotate(angle); g.scale(1, sy); g.translate(-px, -py);
-    g.strokeStyle = color; g.lineWidth = w; g.stroke(path); g.restore();
+  // every white edge goes down first, so no line rubs out the ink of another
+  for (const [color, w] of [['#fffdf3', 92], ['#3a332b', 48], ['#7a6f6266', 14]]) {
+    g.strokeStyle = color; g.lineWidth = w; for (const path of DIDLEY) g.stroke(path);
   }
-  const eyes = [[100, 178, 118, 216], [174, 160, 184, 202]], feet = [[166, 498, 176, 545], [262, 492, 266, 522]];
+  const eyes = [[215, 358, 250, 445], [352, 325, 372, 420]], toes = [[330, 990, 352, 1095], [518, 992, 532, 1045]];
   g.strokeStyle = INK;
   for (const [x0, y0, x1, y1] of eyes) {
-    g.lineWidth = pose === 'hit' ? 16 : 36; g.beginPath();
-    if (pose === 'hit') { g.moveTo(x0 - 14, y0); g.lineTo(x1 + 14, y1); g.moveTo(x1 + 14, y0); g.lineTo(x0 - 14, y1); }
-    else { const down = pose === 'fall' ? 16 : 0; g.moveTo(x0, y0 + down); g.lineTo(x1, y1 + down); }
+    g.lineWidth = pose === 'hit' ? 26 : 56; g.beginPath();
+    if (pose === 'hit') { g.moveTo(x0 - 26, y0); g.lineTo(x1 + 26, y1); g.moveTo(x1 + 26, y0); g.lineTo(x0 - 26, y1); }
+    else { const down = pose === 'fall' ? 24 : 0; g.moveTo(x0, y0 + down); g.lineTo(x1, y1 + down); }
     g.stroke();
   }
-  g.lineWidth = 30; g.beginPath(); for (const [x0, y0, x1, y1] of feet) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke();
+  g.lineWidth = 50; g.beginPath(); for (const [x0, y0, x1, y1] of toes) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke();
   g.restore();
 }
 
