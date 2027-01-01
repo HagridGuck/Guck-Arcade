@@ -263,6 +263,27 @@ function paintFly(f,big){
  if(big){poly([[8,-29],[10,-37],[13,-32],[16,-39],[19,-32],[23,-36],[21,-28]],RAMP.gold)}
  wing(2,-27,f?-.1:.55);
 }
+const SLUDGE=['#3a2a0c','#6e5a1e','#a8923a'],MOLD=['#0c100c','#222a22','#4a5a44'];
+// a lumpy septic blob with dripping feet
+function paintSeptic(f){
+ const k=f?3:0;
+ oval(-12,-4,7,4,SLUDGE);oval(12,-4+(f?-2:0),7,4,SLUDGE);
+ oval(0,-15-k/2,19+k,14-k/2,SLUDGE);oval(-6,-28-k,11,10,SLUDGE);oval(8,-25-k,9,8,SLUDGE);
+ limb(13,-18,25,-12-k*2,5,SLUDGE);limb(-16,-17,-24,-7+k,4,SLUDGE);
+ eye(5,-29-k);eye(13,-26-k);
+ poly([[3,-19],[18,-17],[13,-10],[6,-11]],['#1a0a04','#2a1206','#40200c'],false);px(6,-19,3,3,'#e8e0a0');px(13,-18,3,3,'#e8e0a0');
+ for(const[x,y]of[[-12,-18],[-3,-9],[-9,-31]])px(x,y-k/2,3,3,'#b8d840');
+ px(24,-9-k*2,2,4,'#a8923a');
+}
+// a fuzzy black mold clump
+function paintMold(f){
+ const k=f?2:0;
+ for(const[x,y,r]of[[-14,-9,9],[13,-9,9],[0,-12,13],[-10,-22-k,10],[10,-23+k,10],[0,-31,11],[-17,-18,6],[17,-19,6]])oval(x,y,r,r*.9,MOLD);
+ for(let i=0;i<26;i++){const q=i*2.4,d=17+(i*7+k)%7;px(Math.cos(q)*d,-20+Math.sin(q)*d*.85,2,2,i%4?'#1c241c':'#7a9a6a')}
+ for(const[x,y]of[[-1,-27],[10,-25]]){px(x-1,y-1,6,5,'#d8f060');px(x+2,y,2,3,INK)}
+ px(2,-16,12,3,'#5a7a3a');for(const x of[3,8,12])px(x,-16,1,2,'#e8f0c0');
+ for(const[x,y]of[[-12,-30],[18,-32-k],[-20,-26+k]])px(x,y,3,3,'#8aa878');
+}
 function paintSpider(f,r){
  for(const d of[-1,1])for(let n=0;n<4;n++){const o=(n+(d>0)+f)%2?2:-2,hx=d*5,kx=d*(13+n*4),ky=-27+n*4+o,fx=d*(17+n*5);limb(hx,-13,kx,ky,2.6,r);limb(kx,ky,fx,-1+Math.min(o,0),2,r)}
  oval(-7,-16,13,11,r);oval(7,-13,9,8,r);poly([[-10,-24],[-4,-18],[-10,-12],[-15,-18]],r===RAMP.boss?RAMP.red:RAMP.hair);
@@ -313,6 +334,8 @@ const STAGES={
    [4520,148,54,'toilet'],[4590,108,70,'shelf'],[4730,108,70,'shelf'],[4815,148,54,'toilet']],
   boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122]],
   cricket:[],spider:[],dropper:[],jumbo:[],fly:[],
+  septic:[320,430,700,760,1040,1160,1520,1680,1900,2200,2330,2590,2820,3170,3320,3420,3700,3920,4040,4330],
+  mold:[620,820,1220,1570,1980,2260,2470,2780,3240,3600,3850,4200,4400],moldrop:[450,1000,1740,2140,2520,3400,3700,4170],bigseptic:[1120,2380,3300,4300],
   coins:[[260,126,5],[502,112,3],[882,108,4],[1105,88,3],[1305,104,3],[1402,84,3],[1805,116,4],[2044,112,4],[2665,116,4],[2955,100,3],[3030,80,3],[3505,116,3],[3785,112,3],[4105,116,3]]}
 };
 function loadStage(n){stage=n;const d=STAGES[n];PITS=d.pits;PLATS=d.plats;BOXES=d.boxes;CHECK=d.check;ARENA=d.arena;LEVEL=d.len}
@@ -434,7 +457,7 @@ let P,foes,shots,fx,texts,items,traps,cam,tick=0,state='title',heroId='james',sh
 const keys={},press={};
 
 function foe(type,x,y){
- const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},boss:{hp:520,w:56,h:36,dmg:16}}[type];
+ const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},septic:{hp:45,w:30,h:24,dmg:11},bigseptic:{hp:110,w:42,h:34,dmg:15},mold:{hp:55,w:28,h:30,dmg:10},moldrop:{hp:35,w:24,h:24,dmg:10},boss:{hp:520,w:56,h:36,dmg:16}}[type];
  const hp=Math.round(s.hp*TOUGH[stage].hp);
  return {type,x,y,vx:0,vy:0,f:-1,...s,hp,max:hp,stun:0,hurt:0,cd:60+Math.random()*60,anchor:y,ground:false,act:''};
 }
@@ -447,6 +470,8 @@ function reset(){
  for(const t of['cricket','spider','jumbo'])d[t].forEach(x=>foes.push(foe(t,x,FLOOR)));
  d.dropper.forEach(x=>foes.push(foe('dropper',x,40)));
  d.fly.forEach((x,i)=>foes.push(foe('fly',x,104+i%3*14)));
+ for(const t of['septic','bigseptic','mold'])d[t]?.forEach(x=>foes.push(foe(t,x,FLOOR)));
+ d.moldrop?.forEach(x=>foes.push(foe('moldrop',x,40)));
  plats=PLATS;boxes=BOXES.map(([x,y],i)=>[x,y,['coins','coins','heart','coins','star','coins','power','speed'][i%8],false,0]);
  coins=[];const row=(x,y,n)=>{for(let i=0;i<n;i++)coins.push([x+i*14,y])};
  d.coins.forEach(c=>row(...c));
@@ -465,12 +490,12 @@ function damage(e,dmg,kx=2,ky=-2,stun=14){
  if(e.hp<=0)return;
  dmg=Math.round(dmg*(HEROES[heroId].pow||1)*mult('dmg')*(P.buff>0?1.5:1)*(.9+Math.random()*.2));
  e.hp-=dmg;e.hurt=8;
- if(e!==boss){e.vx=kx;e.vy=ky;e.stun=Math.max(e.stun,stun);e.ground=false;if(e.type==='dropper')e.type='spider'}
+ if(e!==boss){e.vx=kx;e.vy=ky;e.stun=Math.max(e.stun,stun);e.ground=false;if(e.type==='dropper')e.type='spider';if(e.type==='moldrop')e.type='mold'}
  else e.stun=Math.max(e.stun,stun>50?50:0);
  combo++;comboT=100;say(e.x,e.y-e.h-4,dmg,'#ffd23f');burst(e.x,e.y-e.h/2,'#fff',5);
  beep(180,.06,'square',.05,-100);
- if(e.hp<=0){squashed();burst(e.x,e.y-e.h/2,e.type==='cricket'||e.type==='jumbo'?'#8c5':e.type.includes('fly')?'#9cd':'#a6f',16,4);beep(520,.12,'square',.04,-400);
-  drop(e.x,e.y-12,e===boss?25:e.type==='jumbo'?5:1+(Math.random()<.4));
+ if(e.hp<=0){squashed();burst(e.x,e.y-e.h/2,e.type.includes('septic')?'#a8923a':e.type.includes('mold')||e.type==='moldrop'?'#3a4a38':e.type==='cricket'||e.type==='jumbo'?'#8c5':e.type.includes('fly')?'#9cd':'#a6f',16,4);beep(520,.12,'square',.04,-400);
+  drop(e.x,e.y-12,e===boss?25:e.type==='jumbo'||e.type==='bigseptic'?5:1+(Math.random()<.4));
   if(e===boss){shake=30;burst(e.x,e.y-18,'#ffd23f',60,7);winT=80}
   else if(Math.random()<.1)items.push({kind:'heart',x:e.x,y:e.y-8,vx:0,vy:-3,t:0})}
 }
@@ -627,7 +652,7 @@ function updateFoes(){
   if(Math.abs(e.x-P.x)>W&&e!==boss)continue;
   const dx=P.x-e.x;
   if(e.type==='fly'||e.type==='bossfly'){updateFly(e,dx)}
-  else if(e.stun>0){e.stun--;if(e.type!=='dropper'){physics(e);if(e!==boss)e.vx*=.93}}
+  else if(e.stun>0){e.stun--;if(e.type!=='dropper'&&e.type!=='moldrop'){physics(e);if(e!==boss)e.vx*=.93}}
   else if(e.type==='cricket'||e.type==='jumbo'){
    if(e.ground){e.vx=0;e.f=Math.sign(dx)||1;if(--e.cd<=0){e.vy=e.type==='jumbo'?-6:-4.6;e.vx=e.f*(e.type==='jumbo'?1.5:1.8);if(overPit(e.x+e.vx*30))e.vx=0;e.cd=40+Math.random()*50;e.ground=false;if(Math.abs(dx)<200)beep(2400,.04,'triangle',.015)}}
    physics(e);
@@ -635,7 +660,19 @@ function updateFoes(){
    e.f=Math.sign(dx)||1;e.vx=Math.abs(dx)<190&&!overPit(e.x+e.f*14)?e.f*.8:0;
    if(e.ground&&--e.cd<=0){e.cd=150;if(Math.abs(dx)<170&&Math.abs(dx)>40)shots.push({kind:'web',foe:1,x:e.x,y:e.y-7,vx:e.f*2.2,vy:0,g:0,life:80,dmg:7,r:4})}
    physics(e);
-  }else if(e.type==='dropper'){
+  }else if(e.type==='septic'||e.type==='bigseptic'){
+   // oozes closer, lunges when near, and lobs sludge from range
+   if(e.ground){e.f=Math.sign(dx)||1;e.vx=Math.abs(dx)<200&&!overPit(e.x+e.f*16)?e.f*(e.type==='septic'?.7:.45):0;
+    if(--e.cd<=0&&Math.abs(dx)<190){e.cd=100+Math.random()*60;
+     if(Math.abs(dx)<70&&!overPit(e.x+e.f*70)){e.vy=-4;e.vx=e.f*2.4;e.ground=false}
+     else shots.push({kind:'sludge',foe:1,x:e.x,y:e.y-e.h+6,vx:Math.max(-3,Math.min(3,dx/52)),vy:-2.2,g:.085,life:140,dmg:9,r:5})}}
+   physics(e);
+  }else if(e.type==='mold'){
+   // slow creep, puffs drifting clouds of spores
+   e.f=Math.sign(dx)||1;e.vx=Math.abs(dx)<220&&Math.abs(dx)>20&&!overPit(e.x+e.f*16)?e.f*.45:0;
+   if(e.ground&&--e.cd<=0){e.cd=140+Math.random()*50;if(Math.abs(dx)<150)shots.push({kind:'spore',foe:1,x:e.x+e.f*10,y:e.y-14,vx:e.f*1.1,vy:0,g:0,life:110,dmg:8,r:6})}
+   physics(e);
+  }else if(e.type==='dropper'||e.type==='moldrop'){
    const goal=Math.abs(dx)<60?FLOOR-4:e.anchor;e.y+=Math.sign(goal-e.y)*(goal>e.y?1.8:.7);
   }else{ // Couch Widow mini boss
    e.f=Math.sign(dx)||1;const rage=e.hp<e.max/2;
@@ -708,9 +745,12 @@ function update(){
 function drawFoe(e){
  const x=e.x-cam;if(x<-60||x>W+60)return;
  if(e.type==='dropper')R('#ddd9',x,0,.5,e.y-10);
+ if(e.type==='moldrop'){R('#1c241c',x-.5,0,1.5,e.y-20);R('#1c241c',x-9,0,18,5)}
  const f=(tick/7+e.x/9|0)&1;let c,k=1;
  if(e.type==='cricket'||e.type==='jumbo'){c=sprite('cr'+(e.ground?0:1),90,70,44,54,()=>paintCricket(e.ground?0:1));k=e.type==='jumbo'?1.45:1}
  else if(e.type==='fly'||e.type==='bossfly'){const w=(tick/3|0)&1,b=e.type==='bossfly';c=sprite((b?'bf':'fl')+w,90,70,44,54,()=>paintFly(w,b));k=b?2.4:1}
+ else if(e.type==='septic'||e.type==='bigseptic'){const w=e.ground?(tick/10+e.x/30|0)&1:1;c=sprite('se'+w,90,70,44,54,()=>paintSeptic(w));k=e.type==='bigseptic'?1.45:1}
+ else if(e.type==='mold'||e.type==='moldrop'){c=sprite('mo'+f,90,70,44,54,()=>paintMold(f))}
  else{const b=e.type==='boss';c=sprite((b?'bo':'sp')+f,90,70,44,54,()=>paintSpider(f,b?RAMP.boss:RAMP.spid));k=b?2.4:.95}
  if(e.hurt>4)g.filter='brightness(3)';
  blit(c,44,54,x,e.y,e.f,k);g.filter='none';
@@ -724,6 +764,8 @@ function drawShot(s){
  const x=s.x-cam,y=s.y,d=s.vx<0?-1:1;
  if(s.kind==='grease'){R('#3a2a08',x-6,y-6,12,12);R('#b89a28',x-5,y-5,10,10);R('#f4e070',x-3,y-3,3,3)}
  else if(s.kind==='cig')joint(x,y,d,1);
+ else if(s.kind==='sludge'){R('#1c1404',x-6,y-5,12,11);R('#6e5a1e',x-5,y-4,10,9);R('#b8d840',x-3,y-3,3,3);R('#6e5a1e',x-9*d,y-2,4,4)}
+ else if(s.kind==='spore'){for(let i=0;i<9;i++){const q=tick/12+i*.7,r=i%3*3+1;R(i%3?'#222a22':'#7a9a6a',x+Math.cos(q)*r-2,y+Math.sin(q*1.3)*r-2,4,4)}}
  else if(s.kind==='bigcig')joint(x,y,d,2.8);
  else if(s.kind==='pie'){R('#4a2408',x-8,y-4,16,9);R('#d89a4a',x-7,y,14,4);R('#c92a44',x-5,y-3,10,3);R('#f0c070',x-7,y-1,14,1);R('#f89',x-3,y-3,3,1)}
  else if(s.kind==='cookie'){R('#4a2408',x-5,y-5,11,11);R('#d89a50',x-4,y-4,9,9);R('#f0c078',x-3,y-3,4,2);R('#4a2a12',x-2,y,2,2);R('#4a2a12',x+2,y+1,2,2)}
