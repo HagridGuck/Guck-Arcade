@@ -136,11 +136,11 @@ const Wheel = (() => {
     el('wheelTokens').textContent = `You have ${tokensText(spin ? spin.got.before : t)}`;
     el('wheelMore').disabled = el('wheelClose').disabled = !!spin;
   }
-  function odds() {
+  function prizes() { // what can be won. Never the chances: the owner wants those kept secret
     const left = missing(Save.data).length;
-    el('wheelOdds').replaceChildren(...Object.values(WHEEL.prizes).map(p => {
-      const li = document.createElement('li'), dot = document.createElement('i'), pct = document.createElement('b'), n = pays(p, left); dot.style.background = p.color; pct.textContent = p.chance + '%';
-      li.append(dot, n ? (p.name ? `${p.name} (${n})` : `${n} tokens`) : p.packs ? 'Card pack' : 'Decoration', pct); return li;
+    el('wheelPrizes').replaceChildren(...Object.values(WHEEL.prizes).map(p => {
+      const li = document.createElement('li'), dot = document.createElement('i'), n = pays(p, left); dot.style.background = p.color;
+      li.append(dot, n ? (p.name ? `${p.name} (${n})` : `${n} tokens`) : p.packs ? 'Card pack' : 'Decoration'); return li;
     }));
   }
   let more = null; // what the left button does: open a free pack, or the Decorations page
@@ -156,7 +156,7 @@ const Wheel = (() => {
     after(false); say('Round it goes...'); label();
   }
   function done() {
-    const g = spin.got; spin = null; showTokens(); label(); odds(); after(!!g.packs); Room.redraw('wheel');
+    const g = spin.got; spin = null; showTokens(); label(); prizes(); after(!!g.packs); Room.redraw('wheel');
     if (g.decor) { say(`${g.decor.name}! Look for it in your arcade.`); prize(Decor.pic(g.decor, 190)); unstick(); }
     else if (g.packs) { say('You won a free card pack! It is waiting at the card pack machine.'); prize(CardArt.pack(SETS[0], 2), 'tall'); }
     else say(g.slice.id === 'jackpot' ? `JACKPOT! ${g.tokens} tokens!` : `You won ${tokensText(g.tokens)}.`);
@@ -167,7 +167,7 @@ const Wheel = (() => {
   function hidePrize() { el('wheelWon').hidden = true; el('wheelBox').classList.remove('big'); if (missing(Save.data).length !== painted) paint(); }
 
   function show() {
-    if (open) return; letGo(); keep(); menuOpen = open = true; el('wheel').hidden = false; el('wheel').scrollTop = 0; hidePrize(); fit(); odds(); after(false); label();
+    if (open) return; letGo(); keep(); menuOpen = open = true; el('wheel').hidden = false; el('wheel').scrollTop = 0; hidePrize(); fit(); prizes(); after(false); label();
     say(Save.data.tokens < WHEEL.price ? 'Finish challenges to earn more tokens.' : 'Swipe the wheel to spin it'); last = performance.now(); lastPeg = pegsPassed(); requestAnimationFrame(frame);
   }
   function close() { if (!open || spin) return; open = menuOpen = false; drag = null; el('wheel').hidden = true; refresh(); if (document.activeElement) document.activeElement.blur(); }
