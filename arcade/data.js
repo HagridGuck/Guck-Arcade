@@ -1,12 +1,17 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.9';
+const ARCADE_VERSION = '2.0';
 
 const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 300 };
 
 // x is the middle of the cabinet, y is where it touches the floor.
 // A cabinet with a `url` can be played. The others are "coming soon" spots.
 const CABINETS = [
-  { id: 'soon-1', x: 440, y: 350 },
+  {
+    id: 'didley-hop', name: 'Didley Hop', x: 440, y: 350,
+    url: 'games/didley-hop/index.html?v=1.1', saveKey: 'didley-save',
+    marquee: ['DIDLEY', 'HOP'], screens: 'arcade/img/didley-hop.png', frames: 3,
+    color: '#2f6f8f', dark: '#123445', trim: '#ffe94d'
+  },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
     url: 'games/basement-brawlers/index.html?v=1.14', saveKey: 'bb-save',
@@ -60,7 +65,7 @@ const CARDS = [
 
 // Challenges for each cabinet. Each one pays its tokens once.
 // `id` is what the game reports. It is done when the reported number reaches `goal`, or is less than `under`.
-// `n` is its number inside backup codes. Give each new challenge the next unused number, across all games (next: 6).
+// `n` is its number inside backup codes. Give each new challenge the next unused number, across all games (next: 11).
 // Never change or reuse an `id` or `n` after release, because saves and backup codes remember which ones were paid.
 const CHALLENGES = {
   'basement-brawlers': [
@@ -69,6 +74,13 @@ const CHALLENGES = {
     { n: 3, id: 'no-falls', text: 'Clear a stage without falling in a pit', note: 'In one run, not from a checkpoint', goal: 1, tokens: 7 },
     { n: 4, id: 'bugs', text: 'Defeat 100 bugs in total', goal: 100, tokens: 7 },
     { n: 5, id: 'time-1-1', text: 'Clear stage 1-1 in under 2 minutes', note: 'In one run, not from a checkpoint', under: 120, tokens: 10 }
+  ],
+  'didley-hop': [
+    { n: 6, id: 'climb-100', text: 'Climb 100 lines', note: 'In one run', goal: 100, tokens: 3 },
+    { n: 7, id: 'climb-300', text: 'Climb 300 lines', note: 'In one run', goal: 300, tokens: 3 },
+    { n: 8, id: 'climb-600', text: 'Climb 600 lines', note: 'In one run', goal: 600, tokens: 7 },
+    { n: 9, id: 'bonks', text: 'Bonk 50 monsters in total', goal: 50, tokens: 7 },
+    { n: 10, id: 'climb-1000', text: 'Climb 1,000 lines', note: 'In one run', goal: 1000, tokens: 10 }
   ]
 };
 
@@ -82,17 +94,21 @@ const DAILY = {
     [
       { id: 'bugs-25', text: 'Defeat 25 bugs', event: 'bug', goal: 25 },
       { id: 'boxes-6', text: 'Smash 6 mystery boxes', event: 'box', goal: 6 },
-      { id: 'bugs-40', text: 'Defeat 40 bugs', event: 'bug', goal: 40 }
+      { id: 'bugs-40', text: 'Defeat 40 bugs', event: 'bug', goal: 40 },
+      { id: 'didley-bonks-8', game: 'didley-hop', text: 'Bonk 8 monsters in Didley Hop', event: 'bonk', goal: 8 },
+      { id: 'didley-power-4', game: 'didley-hop', text: 'Grab 4 power-ups in Didley Hop', event: 'power', goal: 4 }
     ], [
       { id: 'coins-50', text: 'Collect 50 coins', event: 'coin', goal: 50 },
       { id: 'clear-2', text: 'Clear 2 stages', event: 'clear', goal: 2 },
-      { id: 'coins-80', text: 'Collect 80 coins', event: 'coin', goal: 80 }
+      { id: 'coins-80', text: 'Collect 80 coins', event: 'coin', goal: 80 },
+      { id: 'didley-lines-400', game: 'didley-hop', text: 'Climb 400 lines in Didley Hop', event: 'line', goal: 400 }
     ], [
       { id: 'as-james', text: 'Clear a stage as James', event: 'clear-james', goal: 1 },
       { id: 'as-jared', text: 'Clear a stage as Jared', event: 'clear-jared', goal: 1 },
       { id: 'no-falls', text: 'Clear a stage without falling in a pit', event: 'no-falls', goal: 1 },
       { id: 'as-cedes', text: 'Clear a stage as Cedes', event: 'clear-cedes', goal: 1 },
-      { id: 'as-coco', text: 'Clear a stage as Coco', event: 'clear-coco', goal: 1 }
+      { id: 'as-coco', text: 'Clear a stage as Coco', event: 'clear-coco', goal: 1 },
+      { id: 'didley-run-200', game: 'didley-hop', text: 'Climb 200 lines in one Didley Hop run', event: 'run-200', goal: 1 }
     ]
   ].map(g => g.map(d => ({ game: 'basement-brawlers', ...d })))
 };
@@ -155,6 +171,12 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['2.0', 'Jan 1', 'Didley Hop', [
+    'New cabinet: Didley Hop. Bounce up a sheet of notebook paper for as long as you can',
+    'Tilt your phone to steer, or hold the left or right side of the screen. Arrow keys and controllers work inside the game too',
+    'Five new challenges and some new daily challenges pay tokens',
+    'Save slots and backup codes keep your Didley Hop progress too'
+  ]],
   ['1.9', 'Jan 1', 'Rags to riches', [
     'Four new outfits on the prize wheel: Down on his luck, Booty shorts biker, High life tuxedo and Shadow form',
     'Shadow form is rare, and it moves'

@@ -25,7 +25,7 @@ const Backup = (() => {
   }
   const typoCheck = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = (h ^ h >>> 20) & 0xfffff; return [15, 10, 5, 0].map(s => LETTERS[h >> s & 31]).join(''); };
 
-  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times, 4 cards, 5 packs since an ultra, 6 today's dailies, 7 display case, 8 free packs and decorations, 9 outfits ---- */
+  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times, 4 cards, 5 packs since an ultra, 6 today's dailies, 7 display case, 8 free packs and decorations, 9 outfits, 10 Didley Hop ---- */
   function make() {
     const d = Save.data, w = writer(), list = everyChallenge();
     w.section(1, s => {
@@ -51,6 +51,8 @@ const Backup = (() => {
     if (won || d.freePacks) w.section(8, s => { s.size(d.freePacks); for (let n = 1; n <= won; n++) { const k = DECOR.find(k => k.n === n), has = k && k.id in d.decor; s.put(has ? 1 : 0, 1); if (has) s.put(d.decor[k.id] ? 1 : 0, 1); } });
     const worn = Math.max(0, ...OUTFITS.filter(k => d.outfits[k.id]).map(k => k.n));
     if (worn) w.section(9, s => { s.put(OUTFITS.find(k => k.id === d.wearing)?.n || 0, 8).put(worn, 8); for (let n = 1; n <= worn; n++) s.put(OUTFITS.some(k => k.n === n && d.outfits[k.id]) ? 1 : 0, 1); });
+    const h = Save.readGame('didley-save');
+    if (h) w.section(10, s => { s.size(h.best).size(h.bonks).size(h.lines).size(h.power); });
     let text = ''; for (let i = 0; i < w.bits.length; i += 5) text += LETTERS[parseInt(w.bits.slice(i, i + 5).padEnd(5, '0'), 2)];
     return 'GA2-' + (text + typoCheck(text)).match(/.{1,4}/g).join('-');
   }
@@ -91,6 +93,11 @@ const Backup = (() => {
         else if (id === 7) while (s.more()) { const n = s.get(8), k = CARDS.find(k => k.n === n); if (k) out.arcade.shown.push(k.id); }
         else if (id === 8) { out.arcade.freePacks = s.size(); for (let n = 1; s.more(); n++) { if (!s.get(1)) continue; const on = s.get(1) === 1, k = DECOR.find(k => k.n === n); if (k) out.arcade.decor[k.id] = on; } }
         else if (id === 9) { const on = s.get(8), top = s.get(8); for (let n = 1; n <= top; n++) { const k = OUTFITS.find(k => k.n === n); if (s.get(1) && k) { out.arcade.outfits[k.id] = true; if (n === on) out.arcade.wearing = k.id; } } }
+        else if (id === 10) {
+          const g = out.didley = { v: 1, best: s.size(), bonks: s.size(), lines: s.size(), power: s.size() };
+          out.arcade.best['didley-hop/bonks'] = g.bonks;
+          for (const c of list) if (c.key.startsWith('didley-hop/climb-')) out.arcade.best[c.key] = g.best;
+        }
         else return null; // from a newer version: refuse, rather than load half of it
       }
       return out;
@@ -102,6 +109,8 @@ const Backup = (() => {
     // the arcade goes first: if that cannot be saved, nothing else is touched
     if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; d.shown = got.arcade.shown; d.decor = got.arcade.decor; d.freePacks = got.arcade.freePacks; d.outfits = got.arcade.outfits; d.wearing = got.arcade.wearing; d.intro = true; })) return false;
     if (got.kind === 'arcade') return true;
+    // codes made before Didley Hop have no section 10, and leave its progress alone
+    if (got.didley && !Save.writeGame('didley-save', got.didley)) return false;
     return Save.writeGame('bb-save', got.game);
   }
   return { make, check, load };

@@ -129,7 +129,7 @@ function play(k) {
   if (playing) return;
   letGo(); keep(); playing = k;
   $('loadName').textContent = k.name; $('loading').hidden = false; $('cabinet').hidden = false;
-  game = document.createElement('iframe'); game.title = k.name; game.allow = 'autoplay; clipboard-write'; game.src = k.url + '&slot=' + Save.slot;
+  game = document.createElement('iframe'); game.title = k.name; game.allow = 'autoplay; clipboard-write; accelerometer; gyroscope'; game.src = k.url + '&slot=' + Save.slot;
   $('cabinet').prepend(game);
 }
 function leave() {
