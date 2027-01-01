@@ -8,7 +8,7 @@ const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 30
 const CABINETS = [
   {
     id: 'didley-hop', name: 'Didley Hop', x: 440, y: 350,
-    url: 'games/didley-hop/index.html?v=1.0', saveKey: 'didley-save',
+    url: 'games/didley-hop/index.html?v=1.1', saveKey: 'didley-save',
     marquee: ['DIDLEY', 'HOP'], screens: 'arcade/img/didley-hop.png', frames: 3,
     color: '#2f6f8f', dark: '#123445', trim: '#ffe94d'
   },
@@ -173,7 +173,7 @@ const STATIONS = [
 const PATCHES = [
   ['2.0', 'Jan 1', 'Didley Hop', [
     'New cabinet: Didley Hop. Bounce up a sheet of notebook paper for as long as you can',
-    'Tilt your phone to steer, or hold the left or right side of the screen',
+    'Tilt your phone to steer, or hold the left or right side of the screen. Arrow keys and controllers work inside the game too',
     'Five new challenges and some new daily challenges pay tokens',
     'Save slots and backup codes keep your Didley Hop progress too'
   ]],

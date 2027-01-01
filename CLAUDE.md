@@ -42,7 +42,8 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 ## Second game: games/didley-hop/index.html
 - One self-contained file. Endless upward hopper drawn like notebook paper (the exception to the pixel art style). Height is counted in "lines".
 - Didley is traced from the owner's drawing, `docs/reference/didley.png`.
-- Saves to localStorage: `didley-save` (`-2`, `-3` for other slots): best, bonks, lines, power. Tilt on/off is `didley-tilt`.
+- Saves to localStorage: `didley-save` (`-2`, `-3` for other slots): best, bonks, lines, power. Tilt on/off is `didley-tilt`. An unreadable save is copied to the same name plus `-damaged`.
+- Steering: tilt, holding a side, arrow keys or A/D, and controllers (`readPad`). Only this game reads controllers. The hub and Basement Brawlers do not.
 - Raise the `?v=` in its `url` in `data.js` after changing it.
 
 ## Existing game: games/basement-brawlers/index.html

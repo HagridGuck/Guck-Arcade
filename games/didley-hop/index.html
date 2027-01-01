@@ -8,11 +8,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#f6f1e1;color:#2b2620;font:18px/1.35 'Bradley Hand','Chalkboard SE','Comic Sans MS','Comic Neue',cursive;font-weight:700}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top);display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none}
+#hud{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top);display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none}
 #score{background:#fffdf3e6;border:2px solid #2b2620;border-radius:12px 4px 14px 5px;padding:2px 12px;font-size:22px}
 #score small{display:block;font-size:13px;color:#6a6055}
 button{font:inherit;color:#2b2620;background:#fffdf3;border:2.5px solid #2b2620;border-radius:16px 5px 18px 6px;padding:10px 20px;box-shadow:2px 3px 0 #2b262055;cursor:pointer;touch-action:manipulation}
 button:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #2b262055}
+button:focus-visible{outline:3px solid #2f5fae;outline-offset:3px}
 #pause{pointer-events:auto;padding:6px 16px}
 .screen{position:fixed;inset:0;display:flex;overflow-y:auto;padding:12px env(safe-area-inset-right) 12px env(safe-area-inset-left);touch-action:pan-y}
 .screen[hidden],#hud[hidden]{display:none}
@@ -34,7 +35,7 @@ p{margin:0}
 <div class="screen" id="start"><div class="note">
 <h1><span>Didley Hop</span></h1>
 <canvas id="face" width="220" height="240"></canvas>
-<p id="how">Tilt your phone, or hold the left or right side of the screen. Arrow keys work too.</p>
+<p id="how">Tilt your phone, or hold the left or right side of the screen. Arrow keys and controllers work too.</p>
 <p id="record"></p>
 <button class="big" data-play>Hop!</button>
 <button class="small" data-tilt></button>
@@ -68,17 +69,29 @@ const tell = (type, more) => { if (inArcade) parent.postMessage({ type, game: 'd
 const report = (id, value) => tell('report', { id, value }), happen = (id, value = 1) => value > 0 && tell('event', { id, value: Math.min(1000, value) });
 
 const whole = n => Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.floor(n))) : 0;
+const COUNTS = ['best', 'bonks', 'lines', 'power'];
 function load() {
-  let d; try { d = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
+  let d, raw = null;
+  try { raw = localStorage.getItem(SAVE); d = JSON.parse(raw); }
+  catch (e) { try { if (raw) localStorage.setItem(SAVE + '-damaged', raw); } catch (e) {} } // keep a copy instead of throwing it away
   d = d && typeof d === 'object' ? d : {};
-  return { v: 1, best: whole(d.best), bonks: whole(d.bonks), lines: whole(d.lines), power: whole(d.power) };
+  d = { ...d, v: Math.max(1, whole(d.v)) }; // anything a newer version added stays in the save
+  for (const k of COUNTS) d[k] = whole(d[k]);
+  return d;
 }
-let save = load();
+let save = load(), unsaved = false;
 // Starts from what is on the device, so a second tab cannot overwrite newer progress.
-function store(edit) { save = load(); edit(save); try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} }
+// If the last save failed, this page knows more than the device does, so keep the higher numbers.
+function refresh() {
+  const d = load();
+  if (unsaved) for (const k of COUNTS) d[k] = Math.max(d[k], save[k]);
+  save = d;
+}
+function store(edit) { refresh(); edit(save); try { localStorage.setItem(SAVE, JSON.stringify(save)); unsaved = false; } catch (e) { unsaved = true; } }
 
 const CLIMBS = ['climb-100', 'climb-300', 'climb-600', 'climb-1000'];
-const reportClimb = lines => CLIMBS.forEach(id => report(id, lines));
+// Always the best run, so a weak run never turns the progress bars back.
+const reportClimb = () => CLIMBS.forEach(id => report(id, save.best));
 
 /* ---------- sound: its own noises, following the arcade's on/off setting ---------- */
 let ac;
@@ -103,7 +116,7 @@ const SFX = {
 };
 for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, wake, true);
 
-/* ---------- steering: tilt, holding a side, or arrow keys ---------- */
+/* ---------- steering: tilt, holding a side, arrow keys or a controller ---------- */
 let tiltWanted = true, tiltNow = 0, tiltSeen = false, tiltRefused = false, listening = false;
 try { tiltWanted = localStorage.getItem(TILT_KEY) !== 'off'; } catch (e) {}
 const held = new Map(), keys = new Set();
@@ -111,7 +124,10 @@ const held = new Map(), keys = new Set();
 function onTilt(e) {
   if (e.gamma === null || e.beta === null) return;
   const a = typeof window.orientation === 'number' ? window.orientation : screen.orientation?.angle || 0;
-  const side = a === 90 ? e.beta : a === -90 || a === 270 ? -e.beta : a === 180 ? -e.gamma : e.gamma;
+  // How far the right side of the screen points down. Worked out from gravity, because the raw angles
+  // jump from one side to the other when the phone is held upright.
+  const rad = Math.PI / 180, across = Math.cos(e.beta * rad) * Math.sin(e.gamma * rad), along = Math.sin(e.beta * rad);
+  const side = Math.asin(a === 90 ? along : a === -90 || a === 270 ? -along : a === 180 ? -across : across) / rad;
   tiltSeen = true;
   tiltNow = Math.abs(side) < 2 ? 0 : Math.max(-1, Math.min(1, side / 18));
 }
@@ -131,20 +147,51 @@ function steer() {
   let dir = 0;
   for (const x of held.values()) dir = x < innerWidth / 2 ? -1 : 1; // the newest finger wins
   if (keys.has('left') !== keys.has('right')) dir = keys.has('left') ? -1 : 1;
-  return dir || (tiltWanted && tiltSeen ? tiltNow : 0);
+  return dir || padDir || (tiltWanted && tiltSeen ? tiltNow : 0);
 }
 const cv = $('game'), c = cv.getContext('2d');
-cv.addEventListener('pointerdown', e => { e.preventDefault(); held.set(e.pointerId, e.clientX); });
+cv.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); held.set(e.pointerId, e.clientX); });
 cv.addEventListener('pointermove', e => { if (held.has(e.pointerId)) held.set(e.pointerId, e.clientX); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => held.delete(e.pointerId));
+addEventListener('contextmenu', e => e.preventDefault()); // a right click must not leave the steering stuck
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 addEventListener('keydown', e => {
   if (KEYS[e.code]) { keys.add(KEYS[e.code]); e.preventDefault(); }
   if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') setState('paused');
   else if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'paused') setState('play');
+  else if (state !== 'play' && !e.repeat) {
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { choose(e.code === 'ArrowDown' ? 1 : -1); e.preventDefault(); }
+    else if ((e.code === 'Enter' || e.code === 'Space') && !chosen()) { press(); e.preventDefault(); } // a chosen button presses itself
+  }
 });
 addEventListener('keyup', e => keys.delete(KEYS[e.code]));
 addEventListener('blur', () => { keys.clear(); held.clear(); });
+
+/* ---------- picking a button without touching it, and controllers ---------- */
+const buttons = () => [...document.querySelectorAll('.screen:not([hidden]) button:not([hidden])')];
+const chosen = () => buttons().find(b => b === document.activeElement);
+function choose(by) { const all = buttons(), at = all.indexOf(chosen()); all[at < 0 ? (by > 0 ? 0 : all.length - 1) : (at + by + all.length) % all.length]?.focus({ focusVisible: true }); }
+const press = () => (chosen() || buttons()[0])?.click(); // the big button comes first on every screen
+
+// Left stick or D-pad steers and moves through the buttons, A presses, Start pauses.
+let padDir = 0, padWas = null, padUsed = false;
+function readPad() {
+  let pads = []; try { pads = [...navigator.getGamepads()].filter(g => g && g.connected && g.mapping === 'standard'); } catch (e) {}
+  if (!pads.length) { // unplugged or out of battery in the middle of a run
+    padDir = 0; padWas = null;
+    if (padUsed) { padUsed = false; if (state === 'play') setState('paused'); }
+    return;
+  }
+  const on = i => pads.some(g => g.buttons[i]?.pressed), axis = i => pads.reduce((best, g) => Math.abs(g.axes[i] || 0) > Math.abs(best) ? g.axes[i] : best, 0);
+  const x = axis(0), y = axis(1);
+  padDir = on(14) !== on(15) ? (on(14) ? -1 : 1) : Math.abs(x) < .2 ? 0 : Math.max(-1, Math.min(1, x * 1.1));
+  const now = { a: on(0), start: on(9), up: on(12) || y < -.6, down: on(13) || y > .6 }, was = padWas || now; // a button already held when the game opens does not count
+  padWas = now;
+  const hit = k => now[k] && !was[k];
+  if (padDir || Object.values(now).some(Boolean)) padUsed = true;
+  if (hit('start')) { if (state === 'play') setState('paused'); else buttons()[0]?.click(); }
+  else if (state !== 'play') { if (hit('a')) press(); else if (hit('down')) choose(1); else if (hit('up')) choose(-1); }
+}
 
 /* ---------- drawing by hand: wobbly lines that stay the same from frame to frame ---------- */
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -248,10 +295,10 @@ function doodle(kind, x, y, seed) {
 
 /* ---------- the world ---------- */
 const GRAV = 1500, HOP = 720, SIZE = 86, PW = 74;
-let p, plats, foes, items, bits, cam, top_, lines, sent, bonks, grabbed, run200, newBest, deadFor, time = 0, nextY, state = 'start';
+let p, plats, foes, items, bits, cam, top_, lines, sent, bonks, grabbed, run200, newBest, runBest = 0, deadFor, time = 0, nextY, state = 'start';
 
 function reset() {
-  save = load();
+  refresh(); runBest = save.best;
   p = { x: W / 2, y: 40, vx: 0, vy: HOP, face: 1, squash: 0, fly: 0, dead: false, spin: 0 };
   plats = [{ x: W / 2, y: 20, type: 'line', w: 150, seed: 3 }]; foes = []; items = []; bits = [];
   cam = 0; top_ = 40; lines = 0; sent = { lines: 0, bonks: 0, power: 0 }; bonks = 0; grabbed = 0; run200 = false; newBest = false; deadFor = 0; nextY = 20;
@@ -340,7 +387,7 @@ function sendNow() {
   if (!climbed && !hit && !got) return;
   sent = { lines, bonks, power: grabbed };
   store(s => { s.best = Math.max(s.best, lines); s.lines += climbed; s.bonks += hit; s.power += got; });
-  reportClimb(lines); report('bonks', save.bonks);
+  reportClimb(); report('bonks', save.bonks);
   happen('line', climbed); happen('bonk', hit); happen('power', got);
 }
 function finish() {
@@ -436,8 +483,8 @@ function draw() {
   c.textAlign = 'center'; c.font = `700 24px 'Bradley Hand','Chalkboard SE','Comic Sans MS',cursive`;
   for (const b of bits) { c.globalAlpha = Math.min(1, (.9 - b.t) * 3); c.lineWidth = 5; c.strokeStyle = '#fffdf3'; c.strokeText(b.text, left + b.x, Y(b.y) - b.t * 30); c.fillStyle = RED; c.fillText(b.text, left + b.x, Y(b.y) - b.t * 30); }
   c.globalAlpha = 1;
-  // a pen mark at your best height
-  if (save.best > 10) { const y = Y(save.best * LINE); if (y > 0 && y < viewH) { sketch(c, [[left, y], [left + W / 2, y], [left + W, y]], 21, '#c2413b88', 1.5); c.fillStyle = RED; c.textAlign = 'right'; c.font = `700 14px 'Bradley Hand','Chalkboard SE',cursive`; c.fillText('your best', left + W - 6, y - 5); } }
+  // a pen mark at your best height before this run
+  if (runBest > 10) { const y = Y(runBest * LINE); if (y > 0 && y < viewH) { sketch(c, [[left, y], [left + W / 2, y], [left + W, y]], 21, '#c2413b88', 1.5); c.fillStyle = RED; c.textAlign = 'right'; c.font = `700 14px 'Bradley Hand','Chalkboard SE',cursive`; c.fillText('your best', left + W - 6, y - 5); } }
   c.restore();
 }
 
@@ -460,12 +507,13 @@ for (const b of document.querySelectorAll('[data-tilt]')) b.onclick = () => {
 };
 for (const b of document.querySelectorAll('[data-exit]')) { b.hidden = !inArcade; b.onclick = () => { if (p && state !== 'start') sendNow(); tell('exit'); }; }
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') { sendNow(); setState('paused'); } });
-addEventListener('pagehide', () => { if (p && !p.dead) sendNow(); });
+addEventListener('pagehide', () => { if (p) sendNow(); });
 addEventListener('resize', fit);
 
 let last = 0, idle = 0;
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  readPad();
   if (state !== 'paused') time += dt;
   if (state === 'play') for (let left_ = dt; left_ > 0 && state === 'play'; left_ -= 1 / 120) step(Math.min(left_, 1 / 120));
   if (state === 'start') { idle += dt; const f = $('face').getContext('2d'), y = Math.abs(Math.sin(idle * 3.2)); f.clearRect(0, 0, 220, 240); drawDidley(f, 110, 232 - y * 40, 180, { pose: y > .3 ? 'jump' : 'fall', squash: y < .15 ? .6 : 0 }); }
@@ -476,7 +524,7 @@ function frame(t) {
 fit(); reset(); labels();
 $('record').textContent = save.best ? `Your best: ${save.best} lines` : '';
 // Anything earned before (or restored from a backup code) is reported again, so it gets paid.
-if (save.best) reportClimb(save.best);
+if (save.best) reportClimb();
 if (save.bonks) report('bonks', save.bonks);
 tell('ready');
 requestAnimationFrame(frame);
