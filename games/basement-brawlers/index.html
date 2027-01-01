@@ -302,12 +302,23 @@ const STAGES={
   cricket:[310,460,700,830,1040,1150,1230,1660,1780,1940,2200,2480,2560,2700,2800,3180,3290,3370,3560,3640,3850,4080],
   spider:[600,1000,1560,1740,2150,2450,2780,3250,3600,4040],dropper:[430,870,1190,1700,2010,2390,2860,3150,3520,3880],jumbo:[1120,1680,2520,3300,4100],
   fly:[380,620,840,1060,1400,1620,1900,2140,2440,2660,3020,3220,3400,3660,3900,4120],
-  coins:[[260,124,5],[522,110,3],[902,108,4],[1090,104,3],[1325,104,3],[1420,86,3],[1960,96,4],[2064,112,4],[2630,116,3],[2935,100,3],[3010,82,3],[3455,116,3],[3705,112,3],[3945,116,3]]}
+  coins:[[260,124,5],[522,110,3],[902,108,4],[1090,104,3],[1325,104,3],[1420,86,3],[1960,96,4],[2064,112,4],[2630,116,3],[2935,100,3],[3010,82,3],[3455,116,3],[3705,112,3],[3945,116,3]]},
+ 3:{name:'The Bathroom',boss:'FINAL BOSS: THE PORCELAIN TERROR',bossType:'poop',check:2500,arena:4500,len:4884,
+  pits:[[500,56],[880,60],[1280,176],[1800,60],[2040,64],[2660,64],[2920,204],[3500,60],[3780,64],[4100,60]],
+  plats:[[240,142,90,'sink'],[370,104,56,'shelf'],[640,152,54,'toilet'],[760,112,56,'shelf'],[960,140,100,'tub'],[1100,104,56,'shelf'],[1170,148,90,'sink'],
+   [1300,146,42,'move',22,.03],[1394,122,42,'move',24,.026],[1600,140,110,'tub'],[1730,100,56,'shelf'],[1950,152,54,'toilet'],[2180,140,80,'sink'],
+   [2420,140,100,'tub'],[2560,102,56,'shelf'],[2750,152,54,'toilet'],[2950,146,42,'move',24,.03],[3024,118,42,'move',30,.025],[3064,152,30,'move',26,.034],
+   [3220,140,100,'tub'],[3360,100,56,'shelf'],[3620,152,54,'toilet'],[3860,142,90,'sink'],[3990,108,56,'shelf'],[4260,140,90,'sink'],
+   // boss room: a toilet and towel shelves to escape the big one
+   [4520,148,54,'toilet'],[4590,108,70,'shelf'],[4730,108,70,'shelf'],[4815,148,54,'toilet']],
+  boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122]],
+  cricket:[],spider:[],dropper:[],jumbo:[],fly:[],
+  coins:[[260,126,5],[502,112,3],[882,108,4],[1105,88,3],[1305,104,3],[1402,84,3],[1805,116,4],[2044,112,4],[2665,116,4],[2955,100,3],[3030,80,3],[3505,116,3],[3785,112,3],[4105,116,3]]}
 };
 function loadStage(n){stage=n;const d=STAGES[n];PITS=d.pits;PLATS=d.plats;BOXES=d.boxes;CHECK=d.check;ARENA=d.arena;LEVEL=d.len}
 loadStage(1);
 // stage 2 enemies hit harder and last longer; stage 1 is unchanged
-const TOUGH={1:{hp:1,dmg:1},2:{hp:1.35,dmg:1.25}};
+const TOUGH={1:{hp:1,dmg:1},2:{hp:1.35,dmg:1.25},3:{hp:1.75,dmg:1.5}};
 let plats,boxes,coins;
 function platX(p){return p[3]==='move'?p[0]+Math.sin(tick*p[5])*p[4]:p[0]}
 
@@ -340,7 +351,28 @@ function drawKitchen(cam){
   R('#5a7a30',x,H-9,w,9);for(let k=4;k<w-4;k+=14)R('#a0c050',x+k+Math.sin(tick/20+k)*3,H-9,6,1.5);
   for(const e of[x-3,x+w]){R('#e8e0c8',e,FLOOR,3,4);R('#8a8478',e,FLOOR+4,3,22)}}
 }
+// white tile walls and floor
+function drawBathroom(cam){
+ R('#eef3f4',0,0,W,FLOOR);
+ for(let x=-((cam*.4)%16);x<W;x+=16){R('#c4d0d4',x,0,1,FLOOR);R('#fff',x+1,0,1,FLOOR)}
+ for(let y=8;y<FLOOR;y+=16){R('#c4d0d4',0,y,W,1);R('#fff',0,y+1,W,1)}
+ for(let i=0;i<20;i++){const x=i*170-cam*.6+50,k=i%4;if(x<-80||x>W+10)continue;
+  if(k===0){R('#667880',x-1,57,46,56);R(grad(58,112,'#c8ecf4','#7aa8bc'),x+2,60,40,50);R('#ffffffb0',x+8,64,4,30);R('#ffffffb0',x+15,64,2,20);R('#8a9aa0',x+6,120,32,3)}
+  else if(k===1){R('#8a9aa0',x,88,44,2);R('#2a6a8a',x+5,89,16,36);R('#4a9ab8',x+6,89,14,34);R('#eee',x+6,112,14,3);R('#a83c60',x+25,89,14,28);R('#d05a80',x+26,89,12,26)}
+  else if(k===2){R('#8a9aa0',x-8,44,72,2);for(let j=0;j<6;j++){R(j%2?'#5ab0a8':'#7accc0',x-6+j*11,46,11,104);R('#ffffff50',x-4+j*11,46,2,104)}for(let j=0;j<7;j++)R('#556',x-7+j*11.5,43,3,4)}
+  else{R('#667880',x-1,61,38,32);R(grad(62,92,'#10183c','#44548c'),x+2,64,32,26);R('#fff6c0',x+22,68,6,6);R('#667880',x+17,64,2,26);R('#8a9aa0',x+46,120,14,3);R('#999',x+47,122,12,14);R('#ddd',x+48,123,10,12)}}
+ // green mildew creeping up from the skirting
+ R('#78909a',0,FLOOR-6,W,6);R('#c8d8dc',0,FLOOR-6,W,1);
+ for(let i=0;i<40;i++){const x=i*131-cam+20;if(x<-12||x>W)continue;R('#3a5a3a66',x,FLOOR-10-(i%3)*2,9+i%4*2,5);R('#1c2c1c88',x+3,FLOOR-8-(i%3)*2,3,3)}
+ R(grad(FLOOR,H,'#f4f6f6','#b8c4c8'),0,FLOOR,W,H-FLOOR);R('#fff',0,FLOOR,W,2);
+ for(const y of[FLOOR+11,FLOOR+22])R('#8c9ca2',0,y,W,1);
+ for(let x=-(cam%24);x<W+24;x+=24){R('#8c9ca2',x,FLOOR+2,1,9);R('#8c9ca2',x+12,FLOOR+12,1,10);R('#8c9ca2',x,FLOOR+23,1,9)}
+ for(const[p,w]of PITS){const x=p-cam;if(x>W||x+w<0)continue;R(grad(FLOOR,H,'#2a3018','#000'),x,FLOOR-6,w,H-FLOOR+6);
+  R('#5a7a20',x,H-10,w,10);for(let i=4;i<w-4;i+=14)R('#a8c83c',x+i,H-10+Math.sin(tick/10+i)*2,6,2);
+  for(const e of[x-3,x+w]){R('#c8d8dc',e,FLOOR,3,3);R('#78888e',e,FLOOR+3,3,H-FLOOR-13)}}
+}
 function drawBack(cam){
+ if(stage===3)return drawBathroom(cam);
  if(stage===2)return drawKitchen(cam);
  R(grad(0,FLOOR,'#3f3358','#8a6a7c'),0,0,W,FLOOR);
  for(let x=-(cam*.3%32);x<W;x+=32){R('#ffffff0a',x,0,12,FLOOR);R('#0000001c',x+12,0,1,FLOOR);for(let y=18;y<140;y+=24){R('#ffd9e022',x+5,y,2,2);R('#ffd9e022',x+4,y+1,4,.5)}}
@@ -365,7 +397,11 @@ function drawPlat(p,cam){
  else if(k==='tv'){R('#0c0c10',x+8,y-33,w-16,32);R(grad(y-30,y-5,'#7ae0f0','#2a5aa0'),x+11,y-30,w-22,25);R('#fff5',x+13,y-27+(tick/3%20|0),w-26,2);R('#fff3',x+14,y-29,8,22);R('#2a160a',x-1,y-1,w+2,d+1);R(grad(y,FLOOR,'#a06a38','#5a3418'),x,y,w,d);R('#e0a868',x,y,w,2);R('#3a2010',x+4,y+7,w/2-6,d-11);R('#3a2010',x+w/2+2,y+7,w/2-6,d-11);R('#ffd878',x+w/2-6,y+12,2,3);R('#ffd878',x+w/2+4,y+12,2,3)}
  else if(k==='counter'){R('#1c1410',x-1,y-1,w+2,d+1);R(grad(y,FLOOR,'#c89a68','#70502e'),x,y+7,w,d-7);R(grad(y,y+7,'#f0f0e8','#9aa0a0'),x,y,w,7);R('#fff',x,y,w,1);for(let i=4;i<w-12;i+=30){R('#5a3c20',x+i,y+11,24,d-15);R('#a87c4e',x+i+1,y+12,22,d-17);R('#eee',x+i+9,y+15,7,2)}}
  else if(k==='fridge'){R('#141a1e',x-1,y-1,w+2,d+1);R(grad(y,FLOOR,'#f4f8fa','#8c9ea8'),x,y,w,d);R('#fff',x,y,w,2);R('#6a7a82',x,y+30,w,2);R('#4a5a62',x+w-8,y+8,3,16);R('#4a5a62',x+w-8,y+38,3,26);R('#d44',x+6,y+10,6,6);R('#48c',x+16,y+16,6,6)}
+ else if(k==='sink'){R('#33464e',x-1,y-1,w+2,d+1);R(grad(y,FLOOR,'#8a6a4a','#4a3422'),x,y+8,w,d-8);for(let i=4;i<w-12;i+=28){R('#3a2818',x+i,y+12,22,d-16);R('#eee',x+i+9,y+16,4,3)}R(grad(y,y+8,'#fff','#b4c8d0'),x,y,w,8);R('#7a98a4',x+w/2-16,y+2,32,3);R('#5a6a72',x+w/2-2,y-9,4,9);R('#5a6a72',x+w/2-2,y-9,10,3);if((tick+x|0)%50<25)R('#6ad',x+w/2+6,y-5,2,3)}
+ else if(k==='toilet'){R('#33464e',x-1,y-1,w+2,9);R(grad(y,y+7,'#fff','#c0d0d8'),x,y,w,7);R('#33464e',x+7,y+8,w-14,d-8);R(grad(y+8,FLOOR,'#f0f6f8','#a8bcc4'),x+8,y+8,w-16,d-9);R('#33464e',x+w-15,y-24,16,23);R('#f4f8fa',x+w-14,y-23,14,22);R('#889aa2',x+w-11,y-19,5,2)}
+ else if(k==='tub'){R('#33464e',x-1,y-1,w+2,d-5);R(grad(y,FLOOR-6,'#fff','#a8c0ca'),x,y,w,d-7);R('#fff',x-2,y,w+4,4);R('#6ab8c8',x+4,y+5,w-8,3);for(let i=8;i<w-8;i+=13)R('#fff',x+i,y+2+Math.sin(tick/20+i),7,4);for(const i of[6,w-14]){R('#33464e',x+i,FLOOR-7,8,7);R('#d8a838',x+i+1,FLOOR-7,6,6)}}
  else if(k==='pipe'){R('#cfd8d2',x+6,0,2,y);R('#cfd8d2',x+w-8,0,2,y);R('#141a18',x-1,y-1,w+2,11);R(grad(y,y+9,'#e8a070','#7a3c20'),x,y,w,9);R('#fff6',x,y+1,w,1);for(const i of[0,w-6]){R('#141a18',x+i-1,y-2,8,13);R('#c87a48',x+i,y-1,6,11)}if((tick+x|0)%40<20)R('#8ae0d0',x+w/2,y+10,2,4)}
+ else if(k==='move'&&stage===3){R('#5a2a44',x-1,y-1,w+2,11);R(grad(y,y+9,'#ffc0dc','#c86898'),x,y,w,9);R('#fff',x+4,y+1,w-14,2);for(let i=0;i<4;i++)R('#ffffffc0',x+5+i*10,y+11+(tick/3+i*5)%9,3,3)}
  else{const m=k==='move';R('#1a0c10',x-1,y-1,w+2,9);R(grad(y,y+7,m?'#a8c0e0':'#eab070',m?'#4a5a80':'#8a5428'),x,y,w,7);R('#fff6',x,y,w,1);
   if(m){for(let i=5;i<w;i+=10)R('#ffd23f',x+i,y+3,4,2);R('#7ef8',x+6,y+9,6,3+tick%6/2);R('#7ef8',x+w-12,y+9,6,3+(tick+3)%6/2)}else for(const i of[5,w-9]){R('#3a2010',x+i,y+7,4,9);R('#3a2010',x+i+2,y+7,6,3)}}
 }
@@ -739,13 +775,14 @@ function draw(){
  }
  // HUD
  R('#000a',5,5,104,11);R(grad(7,14,'#ff7a6a','#b82438'),7,7,100*Math.max(0,P.hp)/P.max,7);
+ if(stage===3){R('#140f1ca0',3,18,130,25);R('#140f1ca0',W/2-54,3,108,19);R('#140f1ca0',W-64,3,61,15);if(combo>1)R('#140f1ca0',W-90,26,88,19)}
  g.textAlign='left';g.font='bold 9px monospace';g.fillStyle='#fff';g.fillText(HEROES[heroId].name.toUpperCase()+'  '+Math.max(0,P.hp)+'/'+P.max,6,26);
  drawCoin(11,36);g.fillStyle='#ffd23f';g.fillText('x '+save.coins,19,39);
  R('#000a',W/2-50,6,100,3);g.fillStyle='#fff';g.textAlign='center';g.fillText('1-'+stage,W/2,18);R('#6f6',W/2-50,6,Math.min(100,P.x/ARENA*100),3);
  g.textAlign='right';g.fillStyle='#fff';g.fillText('II PAUSE',W-6,14);
  if(combo>1){g.font='bold 14px monospace';g.fillStyle='#ffd23f';g.fillText(combo+' HITS!',W-8,40)}
  if(boss&&boss.hp>0){R('#000a',60,H-16,W-120,9);R('#c4f',62,H-14,(W-124)*boss.hp/boss.max,5)}
- if(tick<300&&P.x<200){g.textAlign='center';g.font='bold 10px monospace';g.fillStyle='#fff';g.fillText(stage===2?'Watch the flies. They swoop!':'Jump into ? boxes. Double jump the pits.',W/2,60)}
+ if(tick<300&&P.x<200){g.textAlign='center';g.font='bold 10px monospace';if(stage===3)R('#140f1ca0',W/2-140,49,280,16);g.fillStyle='#fff';g.fillText(['Jump into ? boxes. Double jump the pits.','Watch the flies. They swoop!','Mind the drains. Something smells.'][stage-1],W/2,60)}
 }
 
 /* ---------- screens ---------- */
@@ -764,11 +801,11 @@ function finish(win){
  $('next').style.display=win&&STAGES[stage+1]?'':'none';
  $('endT').textContent=win?`STAGE ${stage} CLEAR!`:'SQUASHED!';
  $('again').textContent=win?'PLAY AGAIN':checkpoint?'RETRY FROM CHECKPOINT':'RETRY';
- $('endP').textContent=win?`You collected ${got} coins. ${HEROES[heroId].name} squashed ${kills} pests. ${stage===1?'The Kitchen is now unlocked.':'The kitchen is yours. The bedroom is coming soon.'}`:`The bugs keep the ${stage===2?'kitchen':'living room'}, for now. You still keep your ${got} coins.`;
+ $('endP').textContent=win?`You collected ${got} coins. ${HEROES[heroId].name} squashed ${kills} pests. ${['The Kitchen is now unlocked.','The Bathroom is now unlocked.','The bathroom is yours. The bedroom is coming soon.'][stage-1]}`:`${stage===3?'The muck keeps the bathroom':`The bugs keep the ${stage===2?'kitchen':'living room'}`}, for now. You still keep your ${got} coins.`;
 }
 function toSelect(){checkpoint=0;state='select';$('where').textContent=`Stage 1-${stage}: ${STAGES[stage].name}`;show('select')}
 function toMap(){
- state='map';checkpoint=0;const soon='<span class="soon">COMING SOON</span>',names=['Living Room','Kitchen','Bedroom','Bathroom'];
+ state='map';checkpoint=0;const soon='<span class="soon">COMING SOON</span>',names=['Living Room','Kitchen','Bathroom','Bedroom'];
  $('worlds').innerHTML='<div class="world"><b>WORLD 1: Basement Apartment</b><div class="stages">'+names.map((n,i)=>{
    const id=i+1,built=!!STAGES[id],open=built&&save.cleared>=i;
    return `<button ${open?`data-stage="${id}"`:'disabled'}>1-${id} ${n}${save.cleared>=id?' ★':''}${built&&!open?'<br>🔒 Clear 1-'+i:''}${built?'':soon}</button>`}).join('')+
@@ -833,7 +870,7 @@ function readCode(text){
  const[tag,check,body]=text.replace(/\s+/g,'').split('.');if(tag!=='BB1'||!body||sum(body)!==check)return false;
  let d;try{d=JSON.parse(atob(body))}catch(e){return false}
  const clean=(o,max)=>Object.fromEntries(Object.keys(UPS).map(k=>[k,Math.max(0,Math.min(max,o?.[k]|0))]));
- save.coins=Math.max(0,d.c|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));save.team=clean(d.t,5);save.cleared=Math.max(0,Math.min(2,d.s|0));if('b' in d)save.bugs=Math.max(0,d.b|0); // older codes have no bug count, so keep ours
+ save.coins=Math.max(0,d.c|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));save.team=clean(d.t,5);save.cleared=Math.max(0,Math.min(3,d.s|0));if('b' in d)save.bugs=Math.max(0,d.b|0); // older codes have no bug count, so keep ours
  store();reportSaved();return true;
 }
 let menuFrom='title',armed=false;
