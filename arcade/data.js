@@ -1,5 +1,5 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.7';
+const ARCADE_VERSION = '1.7.1';
 
 const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 300 };
 
@@ -64,11 +64,11 @@ const CARDS = [
 // Never change or reuse an `id` or `n` after release, because saves and backup codes remember which ones were paid.
 const CHALLENGES = {
   'basement-brawlers': [
-    { n: 1, id: 'clear-1-1', text: 'Clear stage 1-1', goal: 1, tokens: 5 },
-    { n: 2, id: 'clear-1-2', text: 'Clear stage 1-2', goal: 1, tokens: 5 },
-    { n: 3, id: 'no-falls', text: 'Clear a stage without falling in a pit', note: 'In one run, not from a checkpoint', goal: 1, tokens: 10 },
-    { n: 4, id: 'bugs', text: 'Defeat 100 bugs in total', goal: 100, tokens: 10 },
-    { n: 5, id: 'time-1-1', text: 'Clear stage 1-1 in under 2 minutes', note: 'In one run, not from a checkpoint', under: 120, tokens: 15 }
+    { n: 1, id: 'clear-1-1', text: 'Clear stage 1-1', goal: 1, tokens: 3 },
+    { n: 2, id: 'clear-1-2', text: 'Clear stage 1-2', goal: 1, tokens: 3 },
+    { n: 3, id: 'no-falls', text: 'Clear a stage without falling in a pit', note: 'In one run, not from a checkpoint', goal: 1, tokens: 7 },
+    { n: 4, id: 'bugs', text: 'Defeat 100 bugs in total', goal: 100, tokens: 7 },
+    { n: 5, id: 'time-1-1', text: 'Clear stage 1-1 in under 2 minutes', note: 'In one run, not from a checkpoint', under: 120, tokens: 10 }
   ]
 };
 
@@ -77,7 +77,7 @@ const CLEAR_TOKENS = 1; // every stage clear
 // Three daily challenges, one from each group. `event` is what the game says happened.
 // Never change or reuse an `id` after release. Add new ones freely.
 const DAILY = {
-  each: 10, all: 10,
+  each: 7, all: 9,
   groups: [
     [
       { id: 'bugs-25', text: 'Defeat 25 bugs', event: 'bug', goal: 25 },
@@ -102,16 +102,17 @@ const DISPLAY = { spots: 5, max: 5, bonus: { rare: 1, ultra: 2 } };
 
 // ---------- the prize wheel ----------
 // `chance` must add up to 100, and is how wide that prize is on the wheel, so the wheel never lies.
+// The owner wants the chances kept out of the game: the wheel screen lists the prizes in this order, without numbers.
 // A spin must return less than its price on average, or players could farm tokens. Count a free pack as 14.
 // Now: about 7 of 10, and about 8 once every decoration is won.
 const WHEEL = {
   price: 10,
   prizes: {
+    jackpot: { chance: 5,  color: '#ffc53a', tokens: 50, name: 'Jackpot' },
     decor:   { chance: 52, color: '#d92f7c', allOwned: 3 }, // one the player is missing. Pays `allOwned` tokens when none are left
-    five:    { chance: 20, color: '#0d7f97', tokens: 5 },
     pack:    { chance: 13, color: '#6a3fd6', packs: 1 },
     fifteen: { chance: 10, color: '#d9641a', tokens: 15 },
-    jackpot: { chance: 5,  color: '#ffc53a', tokens: 50, name: 'Jackpot' }
+    five:    { chance: 20, color: '#0d7f97', tokens: 5 }
   },
   // Clockwise. A prize listed more than once has its chance shared between its slices.
   slices: ['decor', 'five', 'decor', 'fifteen', 'decor', 'five', 'decor', 'pack', 'jackpot']
@@ -140,6 +141,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.7.1', 'Jan 1', 'Token tune-up', [
+    'Challenges and daily challenges pay a little less, so there is more to work towards',
+    'You keep every token and prize you already have',
+    'The prize wheel now lists what you can win, without the chances'
+  ]],
   ['1.7', 'Jan 1', 'More elbow room', [
     'The arcade is much bigger, with more space between the machines and decorations',
     'Everything has a new spot. The prize wheel is still near the front door, on the left',

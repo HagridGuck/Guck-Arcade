@@ -49,9 +49,9 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 ## Step 3: card packs
 **3A is built:** earning, the pack machine, opening packs, the collection book and selling. The live numbers are in `arcade/data.js`.
-- Three daily challenges at 10 tokens each, plus 10 for finishing all three. New at midnight on the player's phone. 1 token per stage clear, played from the cabinet.
+- Three daily challenges at 7 tokens each, plus 9 for finishing all three (10 and 10 before v1.7.1). New at midnight on the player's phone. 1 token per stage clear, played from the cabinet.
 - Pack of 5 cards for 20 tokens: common 60% (sells for 1), uncommon 25% (2), rare 12% (6), ultra 3% (25). An ultra by the 8th pack at the latest. Rares and ultras are always missing ones until the player owns them all.
-- Goal: complete the first set in about 4 days (about 14 packs), because the game is small for now. Slow it down as the game grows. A pack sells back for about 14 of its 20 tokens, so selling cannot be farmed.
+- Goal: complete the first set in 5 to 6 days (about 14 packs), because the game is small for now. Slowed from 4 days in v1.7.1, because the owner found tokens too easy to earn. All 8 decorations as well takes about a week. Slow it down as the game grows. A pack sells back for about 14 of its 20 tokens, so selling cannot be farmed.
 - First set of 20: 8 common, 6 uncommon, 4 rare (the four heroes), 2 ultra (Fredriks, and all four heroes together). Smooth cartoon art.
 - More cards over time: each new mini game gets its own set and its own pack, so older sets do not get harder to finish. Cards can also be added to an existing set.
 
@@ -61,7 +61,7 @@ Trading cards for wheel spins was left out, because cards already sell for token
 
 ## Step 4: prize wheel, outfits and shop
 **4A is built (v1.6):** the prize wheel and 8 decorations. The live numbers are in `arcade/data.js`.
-- 10 tokens a spin, by swiping or tapping. Odds, set by the owner: decoration 52%, 5 tokens 20%, free card pack 13%, 15 tokens 10%, jackpot of 50 tokens 5%. Slices are drawn as wide as their real chance.
+- 10 tokens a spin, by swiping or tapping. Odds, set by the owner: decoration 52%, 5 tokens 20%, free card pack 13%, 15 tokens 10%, jackpot of 50 tokens 5%. Slices are drawn as wide as their real chance. The owner wants the chances hidden from players, so the wheel screen only lists the prizes.
 - A decoration is always one the player is missing. It takes about 16 spins to win all 8. After that the slice pays 3 tokens. A spin returns about 7 of its 10 tokens on average, or about 8 once all are won, so it cannot be farmed.
 - Decorations have set spots, and each can be turned on or off from the menu.
 - The room was made about 75% bigger in v1.7 (1500 by 1360) so the decorations do not crowd it: machines along the back wall, open floor in the middle, wheel front left, lounge front right.
@@ -91,7 +91,7 @@ games/<next-game>/          later cabinets
 One step at a time. The owner approves a plan before each step is built.
 
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
-2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (5), clear 1-2 (5), clear a stage without falling in a pit (10), defeat 100 bugs in total (10), clear 1-1 in under 2 minutes (15). Beating World 1 (10) waits for the bedroom and bathroom stages.
+2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. (Built) Card packs, a collection book and a display case.
 4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B), and the shop (4C).
 5. A small second game in a different genre, to prove new cabinets plug in easily.
