@@ -67,7 +67,7 @@ const Backup = (() => {
         const d = JSON.parse(atob(body));
         if (tag === 'GA1') { const arcade = Save.upgrade(d); return arcade && { kind: 'arcade', arcade }; }
         const pick = (o, max) => Object.fromEntries(UPGRADES.map(u => [u, clamp(o?.[u], max)]));
-        return { kind: 'game', game: { coins: clamp(d.c, 1e9), heroUp: Object.fromEntries(HEROES.map(h => [h, pick(d.h?.[h], 10)])), team: pick(d.t, 5), cleared: clamp(d.s, 2), bugs: 'b' in d ? clamp(d.b, 1e9) : clamp(Save.readGame('bb-save')?.bugs, 1e9) } };
+        return { kind: 'game', game: { coins: clamp(d.c, 1e9), heroUp: Object.fromEntries(HEROES.map(h => [h, pick(d.h?.[h], 10)])), team: pick(d.t, 5), cleared: clamp(d.s, 3), bugs: 'b' in d ? clamp(d.b, 1e9) : clamp(Save.readGame('bb-save')?.bugs, 1e9) } };
       }
       const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!clean.startsWith('GA2') || clean.length < 8) return null;

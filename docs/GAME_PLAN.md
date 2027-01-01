@@ -21,7 +21,7 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 **Cabinets**
 - Every cabinet is a completely different game with its own genre, characters and simple graphics.
-- Basement Brawlers is the first cabinet. Two stages are done, with more planned.
+- Basement Brawlers is the first cabinet. Three stages are done, with more planned.
 - Players can get more cabinets as they progress.
 
 **Tokens**
@@ -98,12 +98,12 @@ games/<next-game>/          later cabinets
 One step at a time. The owner approves a plan before each step is built.
 
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
-2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom and bathroom stages.
+2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom stage.
 3. (Built) Card packs, a collection book and a display case.
 4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B, built: 8 outfits), and the shop (4C).
 5. (Built, v2.0) Didley Hop, a second game in a different genre: an endless upward hopper starring the owner's character Didley, drawn like notebook paper.
 
-Bedroom and bathroom stages for Basement Brawlers can be built between any of these steps.
+The bedroom stage for Basement Brawlers can be built between any of these steps.
 
 ## Open questions
 
@@ -115,6 +115,6 @@ Bedroom and bathroom stages for Basement Brawlers can be built between any of th
 - Jared: frail hunchbacked rogue in a black hooded cape, throws joints.
 - Cedes: small brown-haired beast master riding a black and white cat.
 - Coco: large brown-haired arcanist in pajamas, with traps and exploding pies and cookies.
-- World 1, the basement apartment: living room (built), kitchen (built), bedroom, bathroom with a giant cricket boss.
-- Planned enemies not built yet: septic leak poop monsters and sprinkler water elementals.
-- The kitchen cutscene, with stomping from the floor above, hints at the next world.
+- World 1, the basement apartment: living room (built), kitchen (built), bathroom (built, with a moldy poop boss), bedroom (1-4, not built). The giant cricket boss once planned for the bathroom is unused.
+- Septic and black mold monsters are in the bathroom. Planned and not built yet: sprinkler water elementals.
+- The kitchen cutscene (stomping above) and the bathroom cutscene (stomping, slurred yelling, children crying) hint at the next world.
