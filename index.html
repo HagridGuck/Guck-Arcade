@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.7.1">
+<link rel="stylesheet" href="arcade/style.css?v=1.8">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -26,8 +26,8 @@
     <canvas id="portrait" width="420" height="510"></canvas>
     <h1>Guck Arcade</h1>
     <button data-close>Back to the arcade</button>
-    <button id="toGoals" class="quiet">Challenges</button>
-    <div class="pair"><button id="toBook" class="quiet">Card collection</button><button id="toDecor" class="quiet">Decorations</button></div>
+    <div class="pair"><button id="toGoals" class="quiet">Challenges</button><button id="toBook" class="quiet">Card collection</button></div>
+    <div class="pair"><button id="toWardrobe" class="quiet">Wardrobe</button><button id="toDecor" class="quiet">Decorations</button></div>
     <button id="toSlots" class="quiet">Save slots</button>
     <div class="pair"><button id="toIntro" class="quiet">Watch the intro</button><button id="toNotes" class="quiet">Patch notes</button></div>
     <div class="pair"><button id="music" class="quiet"></button><button id="sound" class="quiet"></button></div>
@@ -59,7 +59,13 @@
   <section id="decor" hidden>
     <h1>Decorations</h1>
     <p id="decorCount" class="mid"></p>
-    <div id="decorGrid"></div>
+    <div id="decorGrid" class="tiles"></div>
+    <button data-main>Back</button>
+  </section>
+  <section id="wardrobe" hidden>
+    <h1>Wardrobe</h1>
+    <p id="wardrobeCount" class="mid"></p>
+    <div id="wardrobeGrid" class="tiles"></div>
     <button data-main>Back</button>
   </section>
   <section id="one" hidden>
@@ -155,19 +161,20 @@
 
 <div id="toast" role="status"><div><small id="toastHead"></small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=1.7.1"></script>
-<script src="arcade/save.js?v=1.6"></script>
-<script src="arcade/backup.js?v=1.6"></script>
+<script src="arcade/data.js?v=1.8"></script>
+<script src="arcade/save.js?v=1.8"></script>
+<script src="arcade/backup.js?v=1.8"></script>
 <script src="arcade/sound.js?v=1.6"></script>
 <script src="arcade/music.js?v=1.6"></script>
-<script src="arcade/mascot.js?v=1.6.1"></script>
+<script src="arcade/mascot.js?v=1.8"></script>
+<script src="arcade/outfits.js?v=1.8"></script>
 <script src="arcade/cards.js?v=1.6"></script>
 <script src="arcade/room.js?v=1.7"></script>
 <script src="arcade/decor.js?v=1.7"></script>
-<script src="arcade/wheel.js?v=1.7.1"></script>
+<script src="arcade/wheel.js?v=1.8"></script>
 <script src="arcade/earn.js?v=1.6"></script>
 <script src="arcade/intro.js?v=1.6.1"></script>
-<script src="arcade/main.js?v=1.7"></script>
+<script src="arcade/main.js?v=1.8"></script>
 <script src="arcade/slice.js?v=1.6"></script>
 <script src="arcade/packs.js?v=1.6"></script>
 </body>

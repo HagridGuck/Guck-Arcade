@@ -62,12 +62,17 @@ Trading cards for wheel spins was left out, because cards already sell for token
 ## Step 4: prize wheel, outfits and shop
 **4A is built (v1.6):** the prize wheel and 8 decorations. The live numbers are in `arcade/data.js`.
 - 10 tokens a spin, by swiping or tapping. Odds, set by the owner: decoration 52%, 5 tokens 20%, free card pack 13%, 15 tokens 10%, jackpot of 50 tokens 5%. Slices are drawn as wide as their real chance. The owner wants the chances hidden from players, so the wheel screen only lists the prizes.
-- A decoration is always one the player is missing. It takes about 16 spins to win all 8. After that the slice pays 3 tokens. A spin returns about 7 of its 10 tokens on average, or about 8 once all are won, so it cannot be farmed.
+- A decoration is always one the player is missing. It took about 16 spins to win all 8 before outfits joined them. After that the slice pays 3 tokens. A spin returns about 7 of its 10 tokens on average, or about 8 once all are won, so it cannot be farmed.
 - Decorations have set spots, and each can be turned on or off from the menu.
 - The room was made about 75% bigger in v1.7 (1500 by 1360) so the decorations do not crowd it: machines along the back wall, open floor in the middle, wheel front left, lounge front right.
 - Look: an old carnival wheel Fredriks patched with duct tape. His beak is the pointer.
 
-**4B is next:** outfits for Fredriks, added to the wheel.
+**4B, batch 1 is built (v1.8):** the Wardrobe page and 4 outfits: police, firefighter, maid and bikini.
+- Outfits share the wheel's 52% slice with decorations, and the prize is always one the player is missing. About 23 spins to win all 12.
+- Full costumes, one at a time. He wears them in the arcade and on the menu. The cutscene, posters and wheel keep his own shirt.
+- The running joke: he looks unimpressed, and nothing fits over his belly.
+
+**4B, batch 2 is next (suggested):** pop culture style spoofs: space wizard with a glowing mop, galactic villain with a bucket helmet, budget superhero, wizard school dropout. Spoof the type of character only. No real names, logos or signature designs.
 **4C:** the shop, including new cabinets.
 
 ## Opening cutscene and music (built, v1.5)
@@ -93,7 +98,7 @@ One step at a time. The owner approves a plan before each step is built.
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
 2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. (Built) Card packs, a collection book and a display case.
-4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B), and the shop (4C).
+4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B, first 4 built), and the shop (4C).
 5. A small second game in a different genre, to prove new cabinets plug in easily.
 
 Bedroom and bathroom stages for Basement Brawlers can be built between any of these steps.
