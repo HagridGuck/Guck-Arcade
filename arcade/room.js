@@ -9,8 +9,8 @@ const Room = (() => {
 
   /* ---- things you walk around: x middle, y floor line, w and d are the solid part ---- */
   const props = [
-    { x: 76, y: 338, w: 108, d: 44, draw: vending }, { x: 1032, y: 338, w: 64, d: 34, draw: plant },
-    { x: 60, y: 1010, w: 64, d: 34, draw: plant }, { x: 1040, y: 1010, w: 64, d: 34, draw: plant },
+    { x: 90, y: 338, w: 108, d: 44, draw: vending }, { x: ROOM.w - 68, y: 338, w: 64, d: 34, draw: plant },
+    { x: 60, y: ROOM.h - 50, w: 64, d: 34, draw: plant }, { x: ROOM.w - 60, y: ROOM.h - 50, w: 64, d: 34, draw: plant },
     { x: STATIONS[0].x, y: STATIONS[0].y, w: 132, d: 62, glow: '#7a5bff', draw: machine },
     { id: 'case', x: STATIONS[1].x, y: STATIONS[1].y, w: 280, d: 54, wide: 330, draw: showcase },
     { id: 'wheel', x: STATIONS[2].x, y: STATIONS[2].y, w: 140, d: 44, glow: '#ff5a9c', draw: c => { shadow(c, 100); Wheel.stand(c); } },
@@ -94,12 +94,12 @@ const Room = (() => {
 
   /* ---- the still picture behind everything ---- */
   function backdrop(c, blurK) {
-    const { w, h, wall } = ROOM, rnd = seeded(77);
+    const { w, h, wall } = ROOM, rnd = seeded(77), m = w / 2; // m is the middle, where the sign hangs
     // carpet: classic arcade squiggles
     c.fillStyle = grad(c, 0, wall, 0, h, '#1a1240', '#241656', '#1b1145'); c.fillRect(0, wall, w, h - wall);
     c.save(); c.beginPath(); c.rect(0, wall, w, h - wall); c.clip(); c.lineCap = 'round'; c.lineJoin = 'round';
     const cols = ['#ff4fa3', '#23c4d8', '#ffc53a', '#7e5bef', '#4fd37a'];
-    for (let gy = 0, n = 0; gy < 12; gy++) for (let gx = 0; gx < 15; gx++, n++) {
+    for (let gy = 0, n = 0; gy < (h - wall) / 68; gy++) for (let gx = 0; gx < w / 80 + 1; gx++, n++) {
       c.save(); c.translate(gx * 80 + (gy % 2) * 40 + rnd() * 26 - 13, wall + 28 + gy * 68 + rnd() * 22 - 11); c.scale(1, .72); c.rotate(rnd() * 6.3); c.globalAlpha = .5; c.strokeStyle = c.fillStyle = cols[(gx + gy * 2) % 5]; c.lineWidth = 5;
       const t = n * 7 % 5; c.beginPath();
       if (t === 0) { c.moveTo(-18, 0); c.bezierCurveTo(-10, -18, -4, 18, 4, 0); c.bezierCurveTo(8, -14, 14, 6, 18, -4); c.stroke(); }
@@ -113,25 +113,27 @@ const Room = (() => {
     // wall
     c.fillStyle = grad(c, 0, 0, 0, wall, '#150f2b', '#33205c', '#4a2a72'); c.fillRect(0, 0, w, wall);
     c.strokeStyle = '#0d081c66'; c.lineWidth = 2; for (let y = 0, r = 0; y < 232; y += 23, r++) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); for (let x = (r % 2) * 28; x < w; x += 56) { c.moveTo(x, y); c.lineTo(x, y + 23); } c.stroke(); }
-    for (let i = 0; i < 46; i++) { const r = Math.floor(rnd() * 10); c.fillStyle = rnd() > .5 ? '#ffffff0b' : '#00000022'; c.fillRect((r % 2) * 28 + Math.floor(rnd() * 20) * 56 + 1, r * 23 + 1, 54, 21); }
+    for (let i = 0; i < w / 24; i++) { const r = Math.floor(rnd() * 10); c.fillStyle = rnd() > .5 ? '#ffffff0b' : '#00000022'; c.fillRect((r % 2) * 28 + Math.floor(rnd() * w / 56) * 56 + 1, r * 23 + 1, 54, 21); }
     c.fillStyle = grad(c, 0, 232, 0, wall, '#2b1740', '#1a0d2a'); c.fillRect(0, 232, w, wall - 232); c.fillStyle = '#6d3f8f'; c.fillRect(0, 228, w, 6); c.fillStyle = '#0e0718'; c.fillRect(0, wall - 9, w, 9);
     c.strokeStyle = '#0d061688'; for (let x = 0; x < w; x += 44) { c.beginPath(); c.moveTo(x, 236); c.lineTo(x, wall - 10); c.stroke(); }
     // neon trim
-    neon(c, () => { c.beginPath(); c.moveTo(0, 128); c.lineTo(296, 128); c.lineTo(322, 102); c.lineTo(778, 102); c.lineTo(804, 128); c.lineTo(w, 128); c.stroke(); }, '#19c7e6', 18 * blurK);
+    neon(c, () => { c.beginPath(); c.moveTo(0, 128); c.lineTo(m - 254, 128); c.lineTo(m - 228, 102); c.lineTo(m + 228, 102); c.lineTo(m + 254, 128); c.lineTo(w, 128); c.stroke(); }, '#19c7e6', 18 * blurK);
     // sign
-    box(c, 326, 14, 448, 74, 16, '#120b22', '#4b3370', 4);
+    box(c, m - 224, 14, 448, 74, 16, '#120b22', '#4b3370', 4);
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 52px ${FONT}`; c.lineJoin = 'round';
-    c.shadowColor = '#ff2f92'; c.shadowBlur = 26 * blurK; c.strokeStyle = '#ff2f92'; c.lineWidth = 7; c.strokeText('GUCK ARCADE', 550, 53, 416); c.shadowBlur = 8 * blurK; c.fillStyle = '#fff0f8'; c.fillText('GUCK ARCADE', 550, 53, 416); c.restore();
+    c.shadowColor = '#ff2f92'; c.shadowBlur = 26 * blurK; c.strokeStyle = '#ff2f92'; c.lineWidth = 7; c.strokeText('GUCK ARCADE', m, 53, 416); c.shadowBlur = 8 * blurK; c.fillStyle = '#fff0f8'; c.fillText('GUCK ARCADE', m, 53, 416); c.restore();
     // posters
-    poster(c, 372, 146, 58, 76, '#ffd23f', () => { c.fillStyle = '#3a1a08'; c.font = `900 17px ${FONT}`; c.fillText('FEED', 0, -20); c.fillText('ME', 0, 0); c.fillText('MORE', 0, 20); });
-    poster(c, 694, 146, 74, 92, '#e9dfc4', () => { c.save(); c.beginPath(); c.rect(-29, -32, 58, 52); c.fillStyle = '#4f8fa0'; c.fill(); c.clip(); c.translate(0, 84); c.scale(.78, .78); drawMascot(c, 'down', 0, 1); c.restore(); c.fillStyle = '#3a3020'; c.font = `900 8px ${FONT}`; c.fillText('EMPLOYEE OF', 0, 28); c.fillText('THE MONTH', 0, 37); });
+    poster(c, m - 155, 146, 58, 76, '#ffd23f', () => { c.fillStyle = '#3a1a08'; c.font = `900 17px ${FONT}`; c.fillText('FEED', 0, -20); c.fillText('ME', 0, 0); c.fillText('MORE', 0, 20); });
+    poster(c, m + 155, 146, 74, 92, '#e9dfc4', () => { c.save(); c.beginPath(); c.rect(-29, -32, 58, 52); c.fillStyle = '#4f8fa0'; c.fill(); c.clip(); c.translate(0, 84); c.scale(.78, .78); drawMascot(c, 'down', 0, 1); c.restore(); c.fillStyle = '#3a3020'; c.font = `900 8px ${FONT}`; c.fillText('EMPLOYEE OF', 0, 28); c.fillText('THE MONTH', 0, 37); });
     // floor edge, side walls, doormat
     c.fillStyle = grad(c, 0, wall, 0, wall + 60, '#000a', '#0000'); c.fillRect(0, wall, w, 60);
-    box(c, 430, 968, 240, 74, 8, grad(c, 0, 968, 0, 1042, '#5b1733', '#3d0e22'), '#ffc53a', 4); c.fillStyle = '#ffc53a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 30px ${FONT}`; c.fillText('WELCOME', 550, 1007);
+    box(c, m - 120, h - 92, 240, 74, 8, grad(c, 0, h - 92, 0, h - 18, '#5b1733', '#3d0e22'), '#ffc53a', 4); c.fillStyle = '#ffc53a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 30px ${FONT}`; c.fillText('WELCOME', m, h - 53);
     // coloured light spilling on the floor
-    glow(c, 550, 430, 280, 150, '#ff8a3c', .42); glow(c, 550, 60, 420, 150, '#ff2f92', .28); glow(c, 76, 390, 150, 90, '#2fc4e0', .4); glow(c, 838, 410, 200, 110, '#9a6bff', .45);
-    glow(c, 0, 760, 330, 330, '#7b3cff', .3); glow(c, w, 700, 330, 330, '#ff2f92', .22); glow(c, 550, 760, 380, 240, '#5a6cff', .22);
-    const v = c.createRadialGradient(w / 2, h / 2, 380, w / 2, h / 2, 860); v.addColorStop(0, '#0000'); v.addColorStop(1, '#05020ccc'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+    const [packs, , wheel] = STATIONS, seat = DECOR.find(k => k.id === 'beanbag');
+    glow(c, m, 430, 280, 150, '#ff8a3c', .42); glow(c, m, 60, 420, 150, '#ff2f92', .28); glow(c, 90, 390, 150, 90, '#2fc4e0', .4); glow(c, packs.x, packs.y + 60, 200, 110, '#9a6bff', .45);
+    glow(c, wheel.x, wheel.y, 300, 170, '#ff5a9c', .3); glow(c, seat.x + 100, seat.y - 20, 340, 190, '#22b8b0', .26);
+    glow(c, 0, 760, 330, 330, '#7b3cff', .3); glow(c, w, 700, 330, 330, '#ff2f92', .22); glow(c, m, 760, 460, 300, '#5a6cff', .24);
+    const v = c.createRadialGradient(m, h / 2, Math.min(w, h) * .36, m, h / 2, Math.hypot(w, h) * .56); v.addColorStop(0, '#0000'); v.addColorStop(1, '#05020ccc'); c.fillStyle = v; c.fillRect(0, 0, w, h);
   }
   function poster(c, x, y, w, h, col, inner) { c.save(); c.translate(x, y + h / 2); box(c, -w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 3, '#1a1020', '#0c0913', 2); box(c, -w / 2, -h / 2, w, h, 1, col); c.textAlign = 'center'; c.textBaseline = 'middle'; inner(); c.restore(); }
 
@@ -142,10 +144,11 @@ const Room = (() => {
   const redraw = id => { for (const p of props) if (p.id === id && p.pic) bakeProp(p); };
   for (const k of CABINETS) if (k.screens) { const i = new Image(); i.src = k.screens; screens[k.id] = i; }
   function prepare(k) {
+    scale = Math.min(k, 3); // the floor may have to be softer than the machines on very sharp screens
     k = Math.min(k, Math.sqrt(1.1e7 / (ROOM.w * ROOM.h)));              // stay inside iPhone canvas limits
     if (still) still.width = still.height = 0;
     still = bake(ROOM.w, ROOM.h, k, c => backdrop(c, k));
-    scale = k; for (const p of props) if (there(p)) bakeProp(p); else p.pic = null;
+    for (const p of props) if (there(p)) bakeProp(p); else p.pic = null;
   }
   function drawProp(c, p, time) {
     if (!there(p)) return; if (!p.pic) bakeProp(p);

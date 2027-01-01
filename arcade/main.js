@@ -95,7 +95,9 @@ function draw() {
     ctx.save(); ctx.scale(1, .28); const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 52); g.addColorStop(0, '#000b'); g.addColorStop(1, '#0000'); ctx.fillStyle = g; ctx.fillRect(-60, -60, 120, 120); ctx.restore();
     drawMascot(ctx, me.dir, me.walk, time); ctx.restore();
   };
-  for (const p of sorted) { if (!done && p.y > me.y) mascot(); Room.drawProp(ctx, p, time); }
+  // skip what is off screen. The disco ball's light reaches the whole floor, so it always counts
+  const seen = p => { const r = Math.max(p.wide || 0, 240) / 2; return p.decor === 'disco' || (p.x + r > cx && p.x - r < cx + vw && p.y + 30 > cy && p.y - 240 < cy + vh); };
+  for (const p of sorted) { if (!done && p.y > me.y) mascot(); if (seen(p)) Room.drawProp(ctx, p, time); }
   if (!done) mascot();
   if (stick) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 2;

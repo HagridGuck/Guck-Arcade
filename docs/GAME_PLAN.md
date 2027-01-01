@@ -64,6 +64,7 @@ Trading cards for wheel spins was left out, because cards already sell for token
 - 10 tokens a spin, by swiping or tapping. Odds, set by the owner: decoration 52%, 5 tokens 20%, free card pack 13%, 15 tokens 10%, jackpot of 50 tokens 5%. Slices are drawn as wide as their real chance.
 - A decoration is always one the player is missing. It takes about 16 spins to win all 8. After that the slice pays 3 tokens. A spin returns about 7 of its 10 tokens on average, or about 8 once all are won, so it cannot be farmed.
 - Decorations have set spots, and each can be turned on or off from the menu.
+- The room was made about 75% bigger in v1.7 (1500 by 1360) so the decorations do not crowd it: machines along the back wall, open floor in the middle, wheel front left, lounge front right.
 - Look: an old carnival wheel Fredriks patched with duct tape. His beak is the pointer.
 
 **4B is next:** outfits for Fredriks, added to the wheel.

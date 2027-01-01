@@ -1,20 +1,20 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.6.1';
+const ARCADE_VERSION = '1.7';
 
-const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
+const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 300 };
 
 // x is the middle of the cabinet, y is where it touches the floor.
 // A cabinet with a `url` can be played. The others are "coming soon" spots.
 const CABINETS = [
-  { id: 'soon-1', x: 262, y: 350 },
+  { id: 'soon-1', x: 440, y: 350 },
   {
-    id: 'basement-brawlers', name: 'Basement Brawlers', x: 550, y: 350,
+    id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
     url: 'games/basement-brawlers/index.html?v=1.14', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
-  { id: 'soon-3', x: 262, y: 700 },
-  { id: 'soon-4', x: 838, y: 700 }
+  { id: 'soon-3', x: 300, y: 760 },
+  { id: 'soon-4', x: 1200, y: 760 }
 ];
 
 // ---------- card packs ----------
@@ -121,25 +121,30 @@ const WHEEL = {
 // `w` and `d` are the solid part, left out for things on the wall. `box` is the part of the drawing shown in menus.
 // `n` is its number in backup codes (next: 9). Never change or reuse an `id` or `n` after release. Pictures are in decor.js.
 const DECOR = [
-  { n: 1, id: 'neon', name: 'Neon owl sign', x: 948, y: 226, box: [-46, -92, 92, 92], text: 'It buzzes. So does he.' },
-  { n: 2, id: 'disco', name: 'Disco ball', x: 160, y: 120, box: [-44, -96, 88, 96], text: 'Nobody here can dance.' },
-  { n: 3, id: 'lights', name: 'String lights', x: 550, y: 100, wide: 1100, box: [-60, -104, 120, 76], text: 'Up all year. No regrets.' },
-  { n: 4, id: 'lava', name: 'Lava lamp', x: 1040, y: 560, w: 50, d: 30, box: [-56, -126, 112, 130], text: 'Do not drink. He asked.' },
-  { n: 5, id: 'gumball', name: 'Gumball machine', x: 62, y: 560, w: 54, d: 32, box: [-62, -138, 124, 142], text: 'Every flavor is dust.' },
-  { n: 6, id: 'beanbag', name: 'Beanbag chair', x: 850, y: 950, w: 112, d: 44, wide: 260, box: [-72, -92, 144, 98], text: 'Easy to get into. That is all.' },
-  { n: 7, id: 'plushie', name: 'Giant cricket plushie', x: 1016, y: 810, w: 84, d: 40, box: [-66, -134, 132, 138], text: 'Pays no rent, but it is soft.' },
-  { n: 8, id: 'cone', name: '"Borrowed" traffic cone', x: 78, y: 770, w: 48, d: 28, box: [-42, -82, 84, 86], text: 'The road will be fine.' }
+  { n: 1, id: 'neon', name: 'Neon owl sign', x: 1240, y: 226, box: [-46, -92, 92, 92], text: 'It buzzes. So does he.' },
+  { n: 2, id: 'disco', name: 'Disco ball', x: 265, y: 120, box: [-44, -96, 88, 96], text: 'Nobody here can dance.' },
+  { n: 3, id: 'lights', name: 'String lights', x: 750, y: 100, wide: 1500, box: [-60, -104, 120, 76], text: 'Up all year. No regrets.' },
+  { n: 4, id: 'lava', name: 'Lava lamp', x: 1270, y: 1090, w: 50, d: 30, box: [-56, -126, 112, 130], text: 'Do not drink. He asked.' },
+  { n: 5, id: 'gumball', name: 'Gumball machine', x: 90, y: 620, w: 54, d: 32, box: [-62, -138, 124, 142], text: 'Every flavor is dust.' },
+  { n: 6, id: 'beanbag', name: 'Beanbag chair', x: 1130, y: 1180, w: 112, d: 44, wide: 260, box: [-72, -92, 144, 98], text: 'Easy to get into. That is all.' },
+  { n: 7, id: 'plushie', name: 'Giant cricket plushie', x: 1385, y: 1170, w: 84, d: 40, box: [-66, -134, 132, 138], text: 'Pays no rent, but it is soft.' },
+  { n: 8, id: 'cone', name: '"Borrowed" traffic cone', x: 130, y: 960, w: 48, d: 28, box: [-42, -82, 84, 86], text: 'The road will be fine.' }
 ];
 
 // Machines you walk up to that are not games. `reach` is how far to each side they can be used from.
 const STATIONS = [
-  { id: 'packs', name: 'Card packs', verb: 'OPEN', x: 838, y: 350 },
-  { id: 'case', name: 'Display case', verb: 'OPEN', x: 550, y: 850, around: true, reach: 185 }, // can be reached from behind too
-  { id: 'wheel', name: 'Prize wheel', verb: 'SPIN', x: 240, y: 960, around: true, reach: 130 }
+  { id: 'packs', name: 'Card packs', verb: 'OPEN', x: 1060, y: 350 },
+  { id: 'case', name: 'Display case', verb: 'OPEN', x: 750, y: 1000, around: true, reach: 185 }, // can be reached from behind too
+  { id: 'wheel', name: 'Prize wheel', verb: 'SPIN', x: 330, y: 1170, around: true, reach: 130 }
 ];
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.7', 'Jan 1', 'More elbow room', [
+    'The arcade is much bigger, with more space between the machines and decorations',
+    'Everything has a new spot. The prize wheel is still near the front door, on the left',
+    'Fredriks walks a little faster'
+  ]],
   ['1.6.1', 'Jan 1', 'Cutscene touch-ups', [
     'Fredriks now eats his pizza with his own arm in the opening cutscene',
     'Redrew his beak in the first scene',
