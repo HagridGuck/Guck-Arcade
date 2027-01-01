@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Didley Hop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f1e1;color:#2b2620;font:18px/1.35 'Bradley Hand','Chalkboard SE','Comic Sans MS','Comic Neue',cursive;font-weight:700}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top);display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none}
+#score{background:#fffdf3e6;border:2px solid #2b2620;border-radius:12px 4px 14px 5px;padding:2px 12px;font-size:22px}
+#score small{display:block;font-size:13px;color:#6a6055}
+button{font:inherit;color:#2b2620;background:#fffdf3;border:2.5px solid #2b2620;border-radius:16px 5px 18px 6px;padding:10px 20px;box-shadow:2px 3px 0 #2b262055;cursor:pointer;touch-action:manipulation}
+button:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #2b262055}
+#pause{pointer-events:auto;padding:6px 16px}
+.screen{position:fixed;inset:0;display:flex;overflow-y:auto;padding:12px env(safe-area-inset-right) 12px env(safe-area-inset-left);touch-action:pan-y}
+.screen[hidden],#hud[hidden]{display:none}
+.note{margin:auto;width:min(360px,90vw);background:#fffdf3f2;border:3px solid #2b2620;border-radius:22px 8px 24px 10px;padding:14px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px;box-shadow:4px 6px 0 #2b262033}
+.note *{touch-action:manipulation}
+h1{margin:0;font-size:38px;line-height:1.1}
+h1 span{background:linear-gradient(transparent 55%,#ffe94d 55%,#ffe94d 90%,transparent 90%);padding:0 6px}
+p{margin:0}
+.big{font-size:24px;background:#ffe94d;padding:10px 38px}
+.small{font-size:16px;padding:7px 14px}
+#face{width:110px;height:120px;position:static}
+@media (max-height:520px){#face{display:none}h1{font-size:30px}.note{gap:6px;padding:8px 16px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden><div id="score"><span id="lines">0</span> lines<small id="best"></small></div><button id="pause" aria-label="Pause">II</button></div>
+
+<div class="screen" id="start"><div class="note">
+<h1><span>Didley Hop</span></h1>
+<canvas id="face" width="220" height="240"></canvas>
+<p id="how">Tilt your phone, or hold the left or right side of the screen. Arrow keys work too.</p>
+<p id="record"></p>
+<button class="big" data-play>Hop!</button>
+<button class="small" data-tilt></button>
+<button class="small" data-exit hidden>Exit to arcade</button>
+</div></div>
+
+<div class="screen" id="paused" hidden><div class="note">
+<h1><span>Paused</span></h1>
+<button class="big" id="resume">Keep hopping</button>
+<button class="small" data-tilt></button>
+<button class="small" data-exit hidden>Exit to arcade</button>
+</div></div>
+
+<div class="screen" id="over" hidden><div class="note">
+<h1><span id="overTitle">Splat!</span></h1>
+<p id="overText"></p>
+<button class="big" data-play>Again</button>
+<button class="small" data-tilt></button>
+<button class="small" data-exit hidden>Exit to arcade</button>
+</div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- the arcade, the save ---------- */
+const query = new URLSearchParams(location.search), slot = ['2', '3'].includes(query.get('slot')) ? query.get('slot') : '';
+const SAVE = 'didley-save' + (slot ? '-' + slot : ''), TILT_KEY = 'didley-tilt';
+const inArcade = window.parent !== window;
+const tell = (type, more) => { if (inArcade) parent.postMessage({ type, game: 'didley-hop', ...more }, location.origin); };
+const report = (id, value) => tell('report', { id, value }), happen = (id, value = 1) => value > 0 && tell('event', { id, value: Math.min(1000, value) });
+
+const whole = n => Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.floor(n))) : 0;
+function load() {
+  let d; try { d = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
+  d = d && typeof d === 'object' ? d : {};
+  return { v: 1, best: whole(d.best), bonks: whole(d.bonks), lines: whole(d.lines), power: whole(d.power) };
+}
+let save = load();
+// Starts from what is on the device, so a second tab cannot overwrite newer progress.
+function store(edit) { save = load(); edit(save); try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} }
+
+const CLIMBS = ['climb-100', 'climb-300', 'climb-600', 'climb-1000'];
+const reportClimb = lines => CLIMBS.forEach(id => report(id, lines));
+
+/* ---------- sound: its own noises, following the arcade's on/off setting ---------- */
+let ac;
+const soundOn = () => { try { return localStorage.getItem('guck-arcade-sound') !== 'off'; } catch (e) { return true; } };
+function wake() { if (!soundOn()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} }
+function tone(from, to, len, type = 'triangle', vol = .18, at = 0) {
+  if (!ac || ac.state !== 'running' || !soundOn()) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+}
+const SFX = {
+  hop: () => tone(260, 520, .09),
+  high: () => tone(300, 1100, .22, 'square', .07),
+  tear: () => { for (let i = 0; i < 5; i++) tone(900 - i * 120, 200, .04, 'sawtooth', .06, i * .025); },
+  bonk: () => { tone(200, 60, .18, 'square', .14); tone(700, 900, .08, 'triangle', .14, .1); },
+  plane: () => [440, 554, 659, 880].forEach((f, i) => tone(f, f * 1.02, .16, 'triangle', .16, i * .08)),
+  band: () => { tone(120, 900, .3, 'sawtooth', .1); },
+  hurt: () => tone(500, 90, .45, 'sawtooth', .14),
+  record: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, f * .99, .22, 'triangle', .18, i * .1))
+};
+for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, wake, true);
+
+/* ---------- steering: tilt, holding a side, or arrow keys ---------- */
+let tiltWanted = true, tiltNow = 0, tiltSeen = false, tiltRefused = false, listening = false;
+try { tiltWanted = localStorage.getItem(TILT_KEY) !== 'off'; } catch (e) {}
+const held = new Map(), keys = new Set();
+
+function onTilt(e) {
+  if (e.gamma === null || e.beta === null) return;
+  const a = typeof window.orientation === 'number' ? window.orientation : screen.orientation?.angle || 0;
+  const side = a === 90 ? e.beta : a === -90 || a === 270 ? -e.beta : a === 180 ? -e.gamma : e.gamma;
+  tiltSeen = true;
+  tiltNow = Math.abs(side) < 2 ? 0 : Math.max(-1, Math.min(1, side / 18));
+}
+// iPhones only allow asking from inside a tap.
+function askTilt() {
+  if (!tiltWanted || listening || !window.DeviceOrientationEvent) return;
+  const start = () => { if (!listening) { listening = true; addEventListener('deviceorientation', onTilt); } };
+  const ask = DeviceOrientationEvent.requestPermission;
+  if (typeof ask !== 'function') return start();
+  ask().then(answer => { if (answer === 'granted') { tiltRefused = false; start(); } else tiltRefused = true; labels(); })
+    .catch(() => { tiltRefused = true; labels(); });
+}
+function labels() {
+  for (const b of document.querySelectorAll('[data-tilt]')) b.textContent = !tiltWanted ? 'Tilt: Off' : tiltRefused ? 'Tilt not allowed: hold the sides' : 'Tilt: On';
+}
+function steer() {
+  let dir = 0;
+  for (const x of held.values()) dir = x < innerWidth / 2 ? -1 : 1; // the newest finger wins
+  if (keys.has('left') !== keys.has('right')) dir = keys.has('left') ? -1 : 1;
+  return dir || (tiltWanted && tiltSeen ? tiltNow : 0);
+}
+const cv = $('game'), c = cv.getContext('2d');
+cv.addEventListener('pointerdown', e => { e.preventDefault(); held.set(e.pointerId, e.clientX); });
+cv.addEventListener('pointermove', e => { if (held.has(e.pointerId)) held.set(e.pointerId, e.clientX); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => held.delete(e.pointerId));
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', e => {
+  if (KEYS[e.code]) { keys.add(KEYS[e.code]); e.preventDefault(); }
+  if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') setState('paused');
+  else if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'paused') setState('play');
+});
+addEventListener('keyup', e => keys.delete(KEYS[e.code]));
+addEventListener('blur', () => { keys.clear(); held.clear(); });
+
+/* ---------- drawing by hand: wobbly lines that stay the same from frame to frame ---------- */
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const INK = '#2b2620', PENCIL = '#55504a', RED = '#c2413b', BLUE = '#2f5fae';
+function sketch(g, pts, seed, color = PENCIL, width = 2, jit = 1.4) {
+  const r = seeded(seed * 97 + 13);
+  g.strokeStyle = color; g.lineCap = g.lineJoin = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    g.lineWidth = pass ? width * .5 : width; g.globalAlpha = pass ? .55 : .95; g.beginPath();
+    pts.forEach(([x, y], i) => {
+      const jx = x + (r() - .5) * jit * 2, jy = y + (r() - .5) * jit * 2;
+      if (!i) g.moveTo(jx, jy);
+      else { const [px, py] = pts[i - 1]; g.quadraticCurveTo((px + x) / 2 + (r() - .5) * jit * 3, (py + y) / 2 + (r() - .5) * jit * 3, jx, jy); }
+    });
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+const ring = (x, y, rx, ry, n = 10) => Array.from({ length: n + 2 }, (_, i) => [x + Math.cos(i / n * 6.283) * rx, y + Math.sin(i / n * 6.283) * ry]);
+
+/* Didley, traced from the owner's drawing (docs/reference/didley.png), in that picture's own units. */
+const DIDLEY = (() => {
+  const P = d => new Path2D(d);
+  return {
+    legs: P('M140 455C100 478 92 590 128 632C170 665 212 645 216 606C226 652 296 665 320 622C340 590 330 560 350 538'),
+    arms: P('M268 412C300 380 392 384 390 455C388 490 352 500 318 490M352 440C390 422 408 470 392 525C378 565 335 575 312 548'),
+    body: P('M106 250C104 300 118 350 128 398L138 448M224 326C250 322 232 360 250 385C270 410 292 425 262 437C230 446 180 442 140 455'),
+    mouth: P('M220 140C262 96 350 106 345 172C340 226 296 232 262 238C238 244 214 270 195 288M292 238C345 224 362 262 352 296C340 345 272 328 224 324'),
+    head: P('M100 250C70 190 16 110 32 72C48 20 100 16 116 62C126 104 140 170 150 222M112 60C124 18 186 14 198 66C208 112 212 170 216 212M102 250C140 240 180 228 220 212')
+  };
+})();
+// (x, y) is the middle of his feet. `pose` is jump, fall or hit.
+function drawDidley(g, x, y, size, { pose = 'jump', face = 1, squash = 0, spin = 0 } = {}) {
+  const s = size / 650;
+  g.save(); g.translate(x, y - size / 2); g.rotate(spin); g.scale(face * s * (1 + squash * .25), s * (1 - squash * .25)); g.translate(-205, -340);
+  g.lineCap = g.lineJoin = 'round';
+  const legs = pose === 'jump' ? 1.08 : pose === 'fall' ? .9 : 1, arms = pose === 'jump' ? -.06 : pose === 'fall' ? -.3 : .35;
+  const parts = [[DIDLEY.legs, 0, 220, 450, legs], [DIDLEY.body], [DIDLEY.mouth, pose === 'hit' ? .12 : 0, 210, 240],
+    [DIDLEY.arms, arms, 262, 420], [DIDLEY.head, pose === 'hit' ? -.08 : 0, 150, 240]];
+  // every white edge goes down first, so no part rubs out the ink of another
+  for (const [color, w] of [['#fffdf3', 54], ['#3a332b', 27], ['#7a6f6266', 8]]) for (const [path, angle = 0, px = 0, py = 0, sy = 1] of parts) {
+    g.save(); g.translate(px, py); g.rotate(angle); g.scale(1, sy); g.translate(-px, -py);
+    g.strokeStyle = color; g.lineWidth = w; g.stroke(path); g.restore();
+  }
+  const eyes = [[100, 178, 118, 216], [174, 160, 184, 202]], feet = [[166, 498, 176, 545], [262, 492, 266, 522]];
+  g.strokeStyle = INK;
+  for (const [x0, y0, x1, y1] of eyes) {
+    g.lineWidth = pose === 'hit' ? 16 : 36; g.beginPath();
+    if (pose === 'hit') { g.moveTo(x0 - 14, y0); g.lineTo(x1 + 14, y1); g.moveTo(x1 + 14, y0); g.lineTo(x0 - 14, y1); }
+    else { const down = pose === 'fall' ? 16 : 0; g.moveTo(x0, y0 + down); g.lineTo(x1, y1 + down); }
+    g.stroke();
+  }
+  g.lineWidth = 30; g.beginPath(); for (const [x0, y0, x1, y1] of feet) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke();
+  g.restore();
+}
+
+/* ---------- the notebook paper ---------- */
+const W = 400, LINE = 32; // the play column is 400 units wide, and one notebook line is 32 tall
+let scale = 1, viewW = W, viewH = 700, left = 0, dpr = 1;
+function fit() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  scale = Math.min(innerWidth / W, innerHeight / 620);
+  viewW = innerWidth / scale; viewH = innerHeight / scale; left = (viewW - W) / 2;
+}
+const mod = (a, b) => ((a % b) + b) % b;
+// `cam` is the height of the bottom of the screen. Heights go up, the canvas goes down.
+function paper(cam) {
+  c.fillStyle = '#f6f1e1'; c.fillRect(0, 0, viewW, viewH);
+  c.strokeStyle = '#8fb3d970'; c.lineWidth = 1.2; c.beginPath();
+  for (let y = mod(cam + viewH, LINE); y < viewH; y += LINE) { c.moveTo(0, y); c.lineTo(viewW, y); }
+  c.stroke();
+  c.strokeStyle = '#d9605888'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(left + 36, 0); c.lineTo(left + 36, viewH); c.stroke();
+  if (left > 4) for (const x of [left, left + W]) sketch(c, [[x, -10], [x, viewH + 10]], 5, '#55504a55', 1.5);
+  // stains, holes and doodles, fixed to heights on the page
+  const CHUNK = 430;
+  for (let i = Math.floor(cam / CHUNK) - 1; i <= Math.floor((cam + viewH) / CHUNK) + 1; i++) {
+    const r = seeded(Math.abs(i) * 131 + 77); r(); r();
+    const Y = h => viewH - (i * CHUNK + h - cam);
+    c.fillStyle = '#ddd5bf'; c.beginPath(); c.arc(left + 16, Y(100), 7, 0, 7); c.arc(left + 16, Y(320), 7, 0, 7); c.fill();
+    if (r() < .45) { // coffee ring
+      const x = left + 80 + r() * (W - 140), y = Y(r() * CHUNK), R = 28 + r() * 18;
+      c.strokeStyle = '#9a6b3a2e'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, R, r(), 5 + r()); c.stroke();
+      c.fillStyle = '#9a6b3a14'; c.beginPath(); c.arc(x, y, R - 2, 0, 7); c.arc(x + R + 8, y + 12, 4, 0, 7); c.fill();
+    }
+    c.globalAlpha = .4; doodle(Math.floor(r() * 6), left + W - 34 - r() * 20, Y(r() * CHUNK), i); c.globalAlpha = .4;
+    if (left > 90) { doodle(Math.floor(r() * 6), left * r() * .6 + 30, Y(r() * CHUNK), i + 50); c.globalAlpha = .4; doodle(Math.floor(r() * 6), left + W + 40 + r() * (left - 70), Y(r() * CHUNK), i + 90); }
+    c.globalAlpha = 1;
+  }
+}
+function doodle(kind, x, y, seed) {
+  const s = (pts, col = BLUE) => { const a = c.globalAlpha; sketch(c, pts.map(([px, py]) => [x + px, y + py]), seed + pts.length, col, 1.6, 1); c.globalAlpha = a; };
+  if (kind === 0) s([[0, -16], [5, -4], [17, -4], [7, 4], [11, 16], [0, 8], [-11, 16], [-7, 4], [-17, -4], [-5, -4], [0, -16]]);
+  else if (kind === 1) s(Array.from({ length: 26 }, (_, i) => [Math.cos(i * .7) * i * .7, Math.sin(i * .7) * i * .7]), PENCIL);
+  else if (kind === 2) { s([[-14, -6], [14, -6]], PENCIL); s([[-14, 6], [14, 6]], PENCIL); s([[-6, -14], [-6, 14]], PENCIL); s([[6, -14], [6, 14]], PENCIL); s(ring(0, 0, 3, 3, 6), RED); }
+  else if (kind === 3) { s(ring(0, 0, 14, 14)); s([[-7, 4], [0, 9], [7, 4]]); s([[-5, -6], [-5, -3]]); s([[5, -6], [5, -3]]); }
+  else if (kind === 4) s([[0, 12], [-13, -2], [-9, -11], [0, -5], [9, -11], [13, -2], [0, 12]], RED);
+  else s([[-16, 0], [-8, -10], [0, 0], [8, -10], [16, 0], [8, 10], [0, 0], [-8, 10], [-16, 0]], PENCIL);
+}
+
+/* ---------- the world ---------- */
+const GRAV = 1500, HOP = 720, SIZE = 86, PW = 74;
+let p, plats, foes, items, bits, cam, top_, lines, sent, bonks, grabbed, run200, newBest, deadFor, time = 0, nextY, state = 'start';
+
+function reset() {
+  save = load();
+  p = { x: W / 2, y: 40, vx: 0, vy: HOP, face: 1, squash: 0, fly: 0, dead: false, spin: 0 };
+  plats = [{ x: W / 2, y: 20, type: 'line', w: 150, seed: 3 }]; foes = []; items = []; bits = [];
+  cam = 0; top_ = 40; lines = 0; sent = { lines: 0, bonks: 0, power: 0 }; bonks = 0; grabbed = 0; run200 = false; newBest = false; deadFor = 0; nextY = 20;
+  build(1200);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+// Every gap between solid platforms is well inside one hop (172), so there is always a way up.
+function build(upTo) {
+  while (nextY < upTo) {
+    const hard = Math.min(1, nextY / (LINE * 700)), gap = rnd(46, 66) + hard * rnd(10, 60);
+    nextY += gap;
+    const roll = Math.random(), high = nextY / LINE;
+    const type = roll < .08 ? 'high' : high > 30 && roll < .08 + .1 + hard * .25 ? 'note' : 'line';
+    const plat = { x: rnd(PW / 2 + 4, W - PW / 2 - 4), y: nextY, type, w: PW, seed: 1 + (Math.random() * 900 | 0), vx: type === 'note' ? (Math.random() < .5 ? -1 : 1) * rnd(40, 70 + hard * 50) : 0 };
+    plats.push(plat);
+    if (high > 15 && Math.random() < .14 + hard * .14) // a torn piece as a trap, well to one side
+      plats.push({ x: mod(plat.x + rnd(130, 270), W - PW) + PW / 2, y: nextY - gap * .4, type: 'torn', w: PW, seed: plat.seed + 7, vx: 0 });
+    if (type === 'line' && high > 20 && Math.random() < .045) items.push({ x: plat.x, y: plat.y + 24, type: Math.random() < .45 ? 'plane' : 'band', seed: plat.seed });
+    else if (high > 60 && (!foes.length || nextY - foes[foes.length - 1].y > 520 - hard * 220) && Math.random() < .35)
+      foes.push({ x: mod(plat.x + W / 2 + rnd(-60, 60), W - 60) + 30, y: nextY + 34, type: Math.random() < .5 ? 'blot' : 'scribble', seed: plat.seed + 11, vx: 45 + hard * 45, dead: false, vy: 0 });
+  }
+}
+
+const near = (ax, bx) => Math.abs(mod(ax - bx + W / 2, W) - W / 2); // the page wraps round at the sides
+function hop(speed, sound) { p.vy = speed; p.squash = 1; SFX[sound](); }
+function step(dt) {
+  const dir = p.dead ? 0 : steer();
+  p.vx += (dir * 330 - p.vx) * Math.min(1, dt * 12);
+  if (Math.abs(p.vx) > 25) p.face = p.vx > 0 ? 1 : -1;
+  p.x = mod(p.x + p.vx * dt, W);
+  const was = p.y;
+  if (p.fly > 0) { p.fly -= dt; p.vy = 850; } else p.vy -= GRAV * dt;
+  p.y += p.vy * dt;
+  p.squash = Math.max(0, p.squash - dt * 6);
+  for (const a of plats) {
+    if (a.vx) { a.x += a.vx * dt; if (a.x < a.w / 2 || a.x > W - a.w / 2) { a.vx *= -1; a.x = Math.max(a.w / 2, Math.min(W - a.w / 2, a.x)); } }
+    if (a.gone) a.gone += dt;
+    else if (!p.dead && p.vy < 0 && was >= a.y && p.y <= a.y && near(p.x, a.x) < a.w / 2 + 14) {
+      if (a.type === 'torn') { a.gone = .01; SFX.tear(); }
+      else { p.y = a.y; hop(a.type === 'high' ? 1100 : HOP, a.type === 'high' ? 'high' : 'hop'); }
+    }
+  }
+  for (const f of foes) {
+    if (f.dead) { f.vy -= GRAV * dt; f.y += f.vy * dt; continue; }
+    if (f.type === 'scribble') { f.x += f.vx * dt; if (f.x < 26 || f.x > W - 26) { f.vx *= -1; f.x = Math.max(26, Math.min(W - 26, f.x)); } }
+    if (p.dead || near(p.x, f.x) > 36 || p.y > f.y + 20 || p.y + SIZE * .8 < f.y - 16) continue;
+    if (p.fly > 0 || (p.vy < 0 && was >= f.y - 2)) {
+      f.dead = true; f.vy = 150; bonks++; if (p.fly <= 0) hop(HOP * 1.05, 'bonk'); else SFX.bonk();
+      word(f.x, f.y + 20, 'BONK!'); sendNow();
+    } else { p.dead = true; p.vy = Math.min(p.vy, 200); SFX.hurt(); word(f.x, f.y + 30, 'OW!'); }
+  }
+  for (const it of items) {
+    if (it.used || p.dead || p.fly > 0 || near(p.x, it.x) > 34 || Math.abs(p.y + 30 - it.y) > 40) continue;
+    it.used = true; grabbed++;
+    if (it.type === 'plane') { p.fly = 2.2; SFX.plane(); word(it.x, it.y + 40, 'Whee!'); }
+    else { hop(1500, 'band'); word(it.x, it.y + 40, 'TWANG!'); }
+  }
+  for (const b of bits) b.t += dt;
+
+  if (!p.dead) {
+    top_ = Math.max(top_, p.y);
+    const now = Math.floor(top_ / LINE);
+    if (now > lines) {
+      if (!newBest && save.best >= 20 && now > save.best) { newBest = true; SFX.record(); word(p.x, p.y + 100, 'New best!'); }
+      lines = now; $('lines').textContent = lines;
+      if (!run200 && lines >= 200) { run200 = true; happen('run-200'); }
+      if (lines - sent.lines >= 10) sendNow();
+    }
+    cam = Math.max(cam, p.y - viewH * .46);
+  }
+  build(cam + viewH + 300);
+  const gone = o => o.y > cam - 60;
+  plats = plats.filter(a => gone(a) && !(a.gone > 1)); foes = foes.filter(gone); items = items.filter(o => gone(o) && !o.used); bits = bits.filter(b => b.t < .9);
+
+  if (p.y < cam - 30) {
+    if (!p.dead) { p.dead = true; SFX.hurt(); }
+    deadFor += dt; p.spin += dt * 7;
+    if (deadFor > .25) finish();
+  }
+}
+const word = (x, y, text) => bits.push({ x: Math.max(60, Math.min(W - 60, x)), y, text, t: 0 });
+
+// Saves the run so far and tells the arcade what is new since last time.
+function sendNow() {
+  const climbed = lines - sent.lines, hit = bonks - sent.bonks, got = grabbed - sent.power;
+  if (!climbed && !hit && !got) return;
+  sent = { lines, bonks, power: grabbed };
+  store(s => { s.best = Math.max(s.best, lines); s.lines += climbed; s.bonks += hit; s.power += got; });
+  reportClimb(lines); report('bonks', save.bonks);
+  happen('line', climbed); happen('bonk', hit); happen('power', got);
+}
+function finish() {
+  sendNow();
+  $('overTitle').textContent = newBest ? 'New best!' : 'Splat!';
+  $('overText').textContent = `You climbed ${lines} line${lines === 1 ? '' : 's'}. Best: ${save.best}. Monsters bonked this run: ${bonks}.`;
+  setState('over');
+}
+
+/* ---------- drawing the world ---------- */
+function platform(a, Y) {
+  const x = left + a.x, y = Y(a.y), h = a.w / 2;
+  if (a.type === 'line') { // pencil
+    c.fillStyle = '#b8b1a455'; c.fillRect(x - h, y, a.w, 9);
+    sketch(c, [[x - h, y], [x, y - 1], [x + h, y]], a.seed, INK, 3);
+    sketch(c, [[x - h, y], [x - h + 5, y + 10], [x + h - 5, y + 10], [x + h, y]], a.seed + 1, PENCIL, 2);
+    for (let i = -h + 14; i < h - 8; i += 11) sketch(c, [[x + i, y + 2], [x + i - 5, y + 8]], a.seed + i + 60, '#55504a88', 1.2, .6);
+  } else if (a.type === 'high') { // highlighter
+    c.fillStyle = '#ffe500cc'; c.beginPath(); c.moveTo(x - h, y - 2); c.lineTo(x + h + 3, y - 4); c.lineTo(x + h - 2, y + 11); c.lineTo(x - h - 3, y + 12); c.fill();
+    sketch(c, [[x - h, y], [x + h, y]], a.seed, '#d98a00', 2.5);
+    for (const i of [-14, 0, 14]) sketch(c, [[x + i - 5, y - 6], [x + i, y - 13], [x + i + 5, y - 6]], a.seed + i + 30, '#d98a00', 1.8, .6);
+  } else if (a.type === 'note') { // sticky note
+    c.fillStyle = '#0000001c'; c.fillRect(x - h + 3, y + 3, a.w, 15);
+    c.fillStyle = '#ffb3cf'; c.fillRect(x - h, y, a.w, 15);
+    c.fillStyle = '#f08fb5'; c.beginPath(); c.moveTo(x + h, y + 15); c.lineTo(x + h - 12, y + 15); c.lineTo(x + h, y + 5); c.fill();
+    sketch(c, [[x - h, y], [x + h, y], [x + h, y + 5], [x + h - 12, y + 15], [x - h, y + 15], [x - h, y]], a.seed, INK, 2, .8);
+    sketch(c, [[x - 20, y + 8], [x - 10, y + 6], [x, y + 9], [x + 12, y + 7]], a.seed + 2, BLUE, 1.5);
+  } else { // torn paper
+    const t = a.gone || 0;
+    c.globalAlpha = Math.max(0, 1 - t);
+    for (const side of [-1, 1]) {
+      c.save(); c.translate(x + side * t * 30, y + t * t * 240); c.rotate(side * t * 1.6);
+      const pts = [[0, -1], [side * h, 0], [side * (h - 3), 11], [side * 22, 8], [side * 13, 13], [side * 3, 7], [side * 7, 3], [0, -1]];
+      c.fillStyle = '#fffdf5'; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.fill();
+      sketch(c, pts, a.seed + side, '#8a6a4a', 2, .8); c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+}
+function foe(f, Y) {
+  const x = left + f.x, y = Y(f.y + (f.dead ? 0 : Math.sin(time * 3 + f.seed) * 3)), boil = Math.floor(time * 8) % 3;
+  c.save(); c.translate(x, y); if (f.dead) c.scale(1, -1);
+  if (f.type === 'blot') {
+    const r = seeded(f.seed), pts = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, d = i % 2 ? 20 + r() * 3 : 24 + r() * 8; return [Math.cos(a) * d, Math.sin(a) * d * .85]; });
+    c.fillStyle = '#26303f'; c.beginPath(); pts.forEach(([px, py], i) => { const [nx, ny] = pts[(i + 1) % 12]; if (!i) c.moveTo(px, py); c.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2); }); c.fill();
+    c.beginPath(); c.arc(-27, 14, 4, 0, 7); c.arc(26, -15, 3, 0, 7); c.fill();
+    eyesOn(0, -3);
+    sketch(c, [[-9, 12], [-4, 7], [0, 12], [5, 7], [10, 12]], f.seed + boil, '#fff', 1.8, .7);
+  } else {
+    const r = seeded(f.seed + boil * 31);
+    c.fillStyle = '#fffdf3cc'; c.beginPath(); c.ellipse(0, 0, 23, 19, 0, 0, 7); c.fill();
+    sketch(c, Array.from({ length: 34 }, () => [(r() - .5) * 52, (r() - .5) * 40]), f.seed + boil, '#b0302c', 1.8, 2);
+    sketch(c, ring(0, 0, 24, 20), f.seed + boil + 5, '#b0302c', 2.5, 3);
+    for (const s of [-1, 1]) { sketch(c, [[s * 8, 18], [s * 12, 27], [s * 19, 27]], f.seed + s + 3, '#b0302c', 2.5); }
+    eyesOn(0, -3);
+  }
+  c.restore();
+  function eyesOn(ex, ey) {
+    for (const s of [-1, 1]) {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + s * 8, ey, 6.5, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = INK; c.beginPath(); c.arc(ex + s * 7, ey + 1, 2.6, 0, 7); c.fill();
+      sketch(c, [[ex + s * 15, ey - 11], [ex + s * 3, ey - 5]], s + 9, INK, 2.5, .4);
+    }
+  }
+}
+function paperPlane(x, y, seed) {
+  const pts = [[x - 24, y - 2], [x + 26, y - 14], [x - 4, y + 14], [x - 8, y + 4], [x - 24, y - 2]];
+  c.fillStyle = '#fff'; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.fill();
+  sketch(c, pts, seed, BLUE, 2.2, .7); sketch(c, [[x - 8, y + 4], [x + 26, y - 14]], seed + 1, BLUE, 1.8, .5);
+}
+function item(it, Y) {
+  const x = left + it.x, y = Y(it.y + Math.sin(time * 4 + it.seed) * 3);
+  if (it.type === 'plane') paperPlane(x, y, it.seed);
+  else { sketch(c, ring(x, y, 17, 9), it.seed, '#b5651d', 4.5, 1); sketch(c, ring(x + 2, y + 2, 13, 5), it.seed + 2, '#e08a2c', 3, 1); }
+}
+function draw() {
+  c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  paper(cam);
+  const Y = y => viewH - (y - cam);
+  c.save(); c.beginPath(); c.rect(left, 0, W, viewH); c.clip();
+  for (const a of plats) platform(a, Y);
+  for (const it of items) item(it, Y);
+  for (const f of foes) foe(f, Y);
+  if (p) {
+    const pose = p.dead ? 'hit' : p.vy > 0 ? 'jump' : 'fall';
+    for (const x of [p.x, p.x - W, p.x + W]) { // both halves show while crossing an edge
+      if (x < -50 || x > W + 50) continue;
+      const y = Y(Math.max(p.y, cam - 60));
+      drawDidley(c, left + x, y, SIZE, { pose, face: p.face, squash: p.squash, spin: p.spin });
+      if (p.fly > 0) { paperPlane(left + x, y - SIZE - 12, 4); for (const s of [-18, 0, 18]) sketch(c, [[left + x + s, y + 8], [left + x + s, y + 30 + (s ? 0 : 12)]], Math.floor(time * 12) + s + 40, '#55504a99', 2); }
+    }
+  }
+  c.textAlign = 'center'; c.font = `700 24px 'Bradley Hand','Chalkboard SE','Comic Sans MS',cursive`;
+  for (const b of bits) { c.globalAlpha = Math.min(1, (.9 - b.t) * 3); c.lineWidth = 5; c.strokeStyle = '#fffdf3'; c.strokeText(b.text, left + b.x, Y(b.y) - b.t * 30); c.fillStyle = RED; c.fillText(b.text, left + b.x, Y(b.y) - b.t * 30); }
+  c.globalAlpha = 1;
+  // a pen mark at your best height
+  if (save.best > 10) { const y = Y(save.best * LINE); if (y > 0 && y < viewH) { sketch(c, [[left, y], [left + W / 2, y], [left + W, y]], 21, '#c2413b88', 1.5); c.fillStyle = RED; c.textAlign = 'right'; c.font = `700 14px 'Bradley Hand','Chalkboard SE',cursive`; c.fillText('your best', left + W - 6, y - 5); } }
+  c.restore();
+}
+
+/* ---------- screens and the loop ---------- */
+function setState(s) {
+  state = s;
+  $('start').hidden = s !== 'start'; $('paused').hidden = s !== 'paused'; $('over').hidden = s !== 'over'; $('hud').hidden = s === 'start';
+  $('pause').hidden = s !== 'play';
+  held.clear(); keys.clear(); labels();
+  if (document.activeElement) document.activeElement.blur();
+}
+function play() { askTilt(); wake(); reset(); $('lines').textContent = 0; $('best').textContent = save.best ? 'best ' + save.best : ''; setState('play'); }
+for (const b of document.querySelectorAll('[data-play]')) b.onclick = play;
+$('resume').onclick = () => { askTilt(); setState('play'); };
+$('pause').onclick = () => setState('paused');
+for (const b of document.querySelectorAll('[data-tilt]')) b.onclick = () => {
+  if (tiltRefused) tiltRefused = false; else tiltWanted = !tiltWanted;
+  try { localStorage.setItem(TILT_KEY, tiltWanted ? 'on' : 'off'); } catch (e) {}
+  askTilt(); labels();
+};
+for (const b of document.querySelectorAll('[data-exit]')) { b.hidden = !inArcade; b.onclick = () => { if (p && state !== 'start') sendNow(); tell('exit'); }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') { sendNow(); setState('paused'); } });
+addEventListener('pagehide', () => { if (p && !p.dead) sendNow(); });
+addEventListener('resize', fit);
+
+let last = 0, idle = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  if (state !== 'paused') time += dt;
+  if (state === 'play') for (let left_ = dt; left_ > 0 && state === 'play'; left_ -= 1 / 120) step(Math.min(left_, 1 / 120));
+  if (state === 'start') { idle += dt; const f = $('face').getContext('2d'), y = Math.abs(Math.sin(idle * 3.2)); f.clearRect(0, 0, 220, 240); drawDidley(f, 110, 232 - y * 40, 180, { pose: y > .3 ? 'jump' : 'fall', squash: y < .15 ? .6 : 0 }); }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+fit(); reset(); labels();
+$('record').textContent = save.best ? `Your best: ${save.best} lines` : '';
+// Anything earned before (or restored from a backup code) is reported again, so it gets paid.
+if (save.best) reportClimb(save.best);
+if (save.bonks) report('bonks', save.bonks);
+tell('ready');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
