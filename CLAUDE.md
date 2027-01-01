@@ -39,6 +39,12 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Change the save only through `Save.change(...)`, so two open tabs cannot overwrite each other.
 - When you change a file in `arcade/`, raise its `?v=` number in `index.html`. When you change a game, raise the `?v=` in its `url`. Otherwise phones may keep the old copy.
 
+## Second game: games/didley-hop/index.html
+- One self-contained file. Endless upward hopper drawn like notebook paper (the exception to the pixel art style). Height is counted in "lines".
+- Didley is traced from the owner's drawing, `docs/reference/didley.png`.
+- Saves to localStorage: `didley-save` (`-2`, `-3` for other slots): best, bonks, lines, power. Tilt on/off is `didley-tilt`.
+- Raise the `?v=` in its `url` in `data.js` after changing it.
+
 ## Existing game: games/basement-brawlers/index.html
 - One self-contained file, working today at v1.14. Stages 1-1 and 1-2 are built.
 - Saves to localStorage: `bb-save`, or `bb-save-2` and `bb-save-3` for the other slots (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`.

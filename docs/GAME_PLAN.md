@@ -101,13 +101,12 @@ One step at a time. The owner approves a plan before each step is built.
 2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. (Built) Card packs, a collection book and a display case.
 4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B, built: 8 outfits), and the shop (4C).
-5. A small second game in a different genre, to prove new cabinets plug in easily.
+5. (Built, v2.0) Didley Hop, a second game in a different genre: an endless upward hopper starring the owner's character Didley, drawn like notebook paper.
 
 Bedroom and bathroom stages for Basement Brawlers can be built between any of these steps.
 
 ## Open questions
 
-- What genre is the second cabinet?
 - Do displayed cards only look good, or do they also do something, such as attract paying customers?
 
 ## Basement Brawlers reference
