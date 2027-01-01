@@ -34,6 +34,22 @@ const drawMascot = (() => {
     clipped(w, () => { line('M-1 31L25 27M-1 34L25 38M-1 41L25 36M-1 43L25 47M4 22L18 52', '#6b5a3d', 1.3); });
     c.restore();
   }
+  // A bent arm comes in two parts, so the thing he holds can go in front of his body.
+  // The upper arm replaces arm() and hides under the sleeve. The forearm is drawn later with drawMascot.forearm.
+  function upperArm(x, y, swing, flip) {
+    c.save(); c.translate(x, y); c.scale(flip, 1); c.rotate(-swing);
+    const up = shape('M-8 -2Q-6 -12 6 -9Q21 0 21 24Q20 36 10 36Q0 35 -1 25Z', fill(FUR, 6, 10, 24));
+    clipped(up, () => feathers(-8, 0, 24, 36, '#5b3e23', 7)); c.restore();
+  }
+  // Elbow at 0,0 and the hand 33 above it. hold() draws the thing in his hand, between the palm and the fingers.
+  function forearm(hold) {
+    const fur = shape('M-10 -2Q-11 10 0 11Q11 10 10 -2L9 -12L-9 -12Z', fill(FUR, 0, 0, 16)); clipped(fur, () => feathers(-12, -6, 12, 12, '#5b3e23', 7));
+    oval(0, -33, 9, 8, fill(SKIN, 0, -33, 10), 2);
+    const w = shape('M-11 -5L-9 -28Q0 -32 9 -28L11 -5Q0 0 -11 -5Z', fill(WRAP, 0, -16, 16));
+    clipped(w, () => line('M-13 -9L13 -13M-13 -15L13 -10M-13 -20L13 -24M-13 -25L13 -19M-6 -2L7 -31', '#6b5a3d', 1.3));
+    hold();
+    for (const [x, y, r] of [[-6.5, -37, -.22], [0, -39, 0], [6.5, -37, .22]]) { c.save(); c.translate(x, y); c.rotate(r); shape('M-2.4 -4Q0 -13 2.4 -4Z', '#33271f', .8); oval(0, 0, 3.6, 6.4, SKIN[1], 1.6); c.restore(); }
+  }
   const stains = () => { oval(-23, -91, 3, 2, '#a9824f88', 0); oval(22, -78, 4, 2.4, '#a9824f77', 0, .4); oval(27, -85, 2, 1.6, '#a9824f88', 0); };
 
   function headFront(blink, back, look = [0, 0]) { // look moves the pupils, for the prize wheel
@@ -62,11 +78,11 @@ const drawMascot = (() => {
     line('M-9 -101Q-4 -104 -1 -102M9 -101Q5 -104 2 -101', INK, 1.5); line('M-3 -113Q-1 -116 2 -115', '#c4bbae', 1.4);
   }
 
-  function front(walk, sway, blink) {
+  function front(walk, sway, blink, bend) {
     const s = Math.sin(walk);
     shape('M-14 -30L-24 -8L-13 -13L-8 -3L0 -12L8 -3L13 -13L24 -8L14 -30Z', FUR[2], 1.8);
     leg(-19, Math.max(0, s) * 9); leg(19, Math.max(0, -s) * 9);
-    arm(-36, -84, .12 + s * .22, -1); arm(36, -84, .12 - s * .22, 1);
+    arm(-36, -84, .12 + s * .22, -1); if (bend) upperArm(36, -84, .12, 1); else arm(36, -84, .12 - s * .22, 1);
     const b = shape(`M-37 -78Q-50 -50 -38 -33Q-24 ${-19 + sway} 0 ${-18 + sway}Q24 ${-19 + sway} 38 -33Q50 -50 37 -78Z`, fill(SKIN, 0, -50, 44));
     clipped(b, () => {
       for (const k of [-1, 1]) { c.save(); c.scale(k, 1); shape('M50 -80Q34 -60 37 -38Q30 -26 14 -14L50 -10Z', '#8f6a4299', 0); feathers(34, -66, 52, -22, '#5b3e23', 7); c.restore(); }
@@ -94,7 +110,7 @@ const drawMascot = (() => {
     shape('M-15 -36L-19 -7L-10 -13L-6 -3L0 -11L6 -3L10 -13L19 -7L15 -36Q0 -42 -15 -36Z', fill(FUR, 0, -24, 22), 2); line('M-8 -32L-10 -14M0 -34V-12M8 -32L10 -14', '#4a3019', 1.3);
     shirt(true); headFront(false, true);
   }
-  function profile(walk, sway, blink) { // facing right
+  function profile(walk, sway, blink, bend) { // facing right
     const s = Math.sin(walk);
     c.save(); c.translate(s * 13 - 3, -Math.max(0, Math.cos(walk)) * 8); leg(0, 0, true); c.restore();
     shape('M-22 -44L-50 -20L-38 -23L-40 -12L-28 -20L-20 -28Z', FUR[2], 2);
@@ -103,7 +119,7 @@ const drawMascot = (() => {
     clipped(b, () => { shape('M-40 -84L2 -84Q-8 -56 4 -16L-40 -16Z', '#8f6a42aa', 0); feathers(-36, -66, 2, -20, '#5b3e23', 8); line('M30 -34l-2 5M20 -30l-1 5M33 -45l-3 4M22 -42l-2 5', '#8a5f3a', 1.1); oval(39, -44 + sway, 1.8, 2.8, '#5d3520', 1); });
     const p = shape('M-20 -97Q4 -88 20 -96Q37 -84 42 -66L36 -62Q8 -56 -27 -62Q-32 -80 -20 -97Z', fill(SHIRT, 4, -78, 38));
     clipped(p, () => { line('M34 -72Q22 -64 10 -64M-22 -72Q-14 -66 -6 -64', '#9b8f79', 1.3); stains(); });
-    arm(-6, -84, -s * .5 - .1, 1);
+    if (bend) upperArm(-10, -84, -.1, 1); else arm(-6, -84, -s * .5 - .1, 1);
     shape('M-19 -93Q2 -94 13 -86L10 -68Q-2 -62 -14 -68Z', fill(SHIRT, -3, -80, 20)); line('M4 -84L2 -72', '#9b8f79', 1.1);
     // head
     shape('M-20 -132Q-28 -142 -24 -152Q-12 -148 -4 -140Z', FUR[2]);
@@ -117,16 +133,17 @@ const drawMascot = (() => {
     shape('M27 -115Q40 -114 39 -98Q38 -94 35 -98Q32 -103 25 -103Z', fill(['#8c8378', '#4b443e', '#221d1a'], 31, -106, 11), 2);
     shape('M-8 -134Q-12 -148 -6 -155Q6 -149 10 -139Q2 -132 -8 -134Z', FUR[1]); line('M-5 -148L1 -139', '#4a3019', 1.4);
   }
-  const draw = (ctx, dir, walk, time) => {
+  const draw = (ctx, dir, walk, time, bend) => { // bend: the near arm bends at the elbow. Add its forearm afterwards
     c = ctx; c.save(); c.lineJoin = c.lineCap = 'round';
     const moving = walk !== 0, blink = time % 3.7 < .13;
     const bob = moving ? Math.abs(Math.sin(walk)) * 3 : Math.sin(time * 2) * .6, sway = moving ? Math.sin(walk * 2) * 2 : Math.sin(time * 2);
     c.translate(0, -bob); c.rotate(moving && (dir === 'down' || dir === 'up') ? Math.sin(walk) * .035 : 0);
     if (dir === 'up') rear(walk, sway);
-    else if (dir === 'down') front(walk, sway, blink);
-    else { if (dir === 'left') c.scale(-1, 1); profile(walk, sway, blink); }
+    else if (dir === 'down') front(walk, sway, blink, bend);
+    else { if (dir === 'left') c.scale(-1, 1); profile(walk, sway, blink, bend); }
     c.restore();
   };
   draw.head = (ctx, blink, look) => { c = ctx; c.save(); c.lineJoin = c.lineCap = 'round'; headFront(blink, false, look); c.restore(); }; // the beak tip is at 0,-94
+  draw.forearm = (ctx, x, y, turn, hold) => { c = ctx; c.save(); c.lineJoin = c.lineCap = 'round'; c.translate(x, y); c.rotate(turn); forearm(hold); c.restore(); };
   return draw;
 })();

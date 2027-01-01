@@ -1,5 +1,5 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.6';
+const ARCADE_VERSION = '1.6.1';
 
 const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
 
@@ -140,6 +140,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.6.1', 'Jan 1', 'Cutscene touch-ups', [
+    'Fredriks now eats his pizza with his own arm in the opening cutscene',
+    'Redrew his beak in the first scene',
+    'He now holds his job application properly'
+  ]],
   ['1.6', 'Jan 1', 'The prize wheel', [
     'New prize wheel near the front door. Swipe it to spin for 10 tokens',
     'Win decorations, tokens, free card packs or the 50 token jackpot',

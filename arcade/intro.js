@@ -29,7 +29,6 @@ const Intro = (() => {
     at(66, 72, () => { B(-30, -36, 60, 72, 2, '#2b2150', 2); T('SNACK', 0, -20, 13, '#6d5ca8'); T('HARD', 0, -4, 13, '#6d5ca8'); O(0, 18, 11, 8, '#4a3a80', 2); }, -.06);
     at(178, 46, () => { B(-22, -26, 44, 52, 2, '#241c45', 2); T('zzz', 0, 0, 16, '#54458a'); }, .05);
   }
-  const pal = (x, y, s, t) => at(x, y, () => drawMascot(c, 'down', 0, t % 3), 0, s);
 
   /* ---------- slide 1: snacks in the dark ---------- */
   const snacks = {
@@ -40,11 +39,13 @@ const Intro = (() => {
     },
     live(t) {
       const chew = calm ? 0 : Math.max(0, Math.sin(t * 9)) * (Math.sin(t * 1.1) > -.5 ? 1 : 0);
-      pal(238, 392 + chew * 1.5, 1.95, t + 1);
       at(238, 392 + chew * 1.5, () => {
-        const sk = () => rad(-2, -4, 13, '#ecd2a6', '#a87c4c'); for (const k of [-1, 1]) at(k * 15, -98, () => O(0, 0, 10 + chew, 8.5 + chew, sk(), 1.5)); // cheeks full of food
-        for (const [x, y] of [[-15, -100], [18, -95], [-9, -91], [12, -102]]) O(x, y, 1.3, 1, '#ffb545', 0);
-        O(0, -92, 6, 4 + chew * 2, '#3a1210', 1.6); P('M-6 -103Q0 -110 6 -103Q7 -96 1 -90Q-7 -96 -6 -103Z', '#4b443e', 1.6);
+        drawMascot(c, 'down', 0, (t + 1) % 3, true);
+        const bite = calm ? 0 : Math.sin(t * 2.2) * 1.5, jaw = 2 + chew * 2.5;
+        P(`M-8 -103L-6 ${-91 + jaw}L0 ${-86 + jaw}L6 ${-91 + jaw}L8 -103Z`, '#3a1210', 1.6); P(`M-7 ${-94 + jaw}L0 ${-89 + jaw}L7 ${-94 + jaw}L5 ${-89 + jaw}L0 ${-84 + jaw}L-5 ${-89 + jaw}Z`, '#4b443e', 1.5); // open beak
+        drawMascot.forearm(c, 53, -52 + bite * .4, -.82 + bite * .02, () => at(0, -43, slice, 3.02, .78)); // his own arm feeds him the slice
+        P('M-10 -105Q-7 -119 0 -120Q7 -119 10 -105Q5 -103 0 -92Q-5 -103 -10 -105Z', rad(-3, -113, 20, '#a89e90', '#5a524a', '#2b2521'), 1.9); P('M-3 -114Q0 -117 3 -115', null, 1.4, '#d6cdbf');
+        for (const [x, y] of [[-17, -99], [-12, -94], [15, -101]]) O(x, y, 1.3, 1, '#ffb545', 0);
       }, 0, 1.95);
       light(120, 200, 230, '#3fc6ff', .3 + (calm ? 0 : Math.sin(t * 23) * .02 + Math.sin(t * 7) * .035)); // the screen lights up everything
     },
@@ -60,11 +61,6 @@ const Intro = (() => {
       const r = rnd(7); for (let i = 0; i < 46; i++) O(170 + r() * 210, 316 + r() * 78, 1.4 + r() * 1.8, 1.3 + r(), r() < .5 ? '#ffb545' : '#e9cf9a', 0);
     },
     top(t) {
-      const m = calm ? 0 : Math.sin(t * 2.2) * 4;
-      at(318, 342, () => { // wing with a slice of pizza on its way in
-        P('M12 6Q34 -44 8 -84L-26 -108L-42 -92L-18 -62Q-22 -28 -22 6Z', lin(-20, 0, 26, 0, '#9a7449', '#634527'), 4); P('M2 -88L-26 -108L-42 -92L-20 -66Z', '#d3c39b', 3); P('M-34 -100L-12 -76M-24 -106L-4 -84', null, 2, '#81704f');
-        O(-44, -104, 13, 10, '#cfa074', 3, .7); at(-62, -112, slice, 1.65, 1.05); O(-50, -112, 5, 8, '#cfa074', 2.4, .9); O(-44, -100, 5, 8, '#cfa074', 2.4, .9);
-      }, -.04 + m * .008);
       if (!calm) for (let i = 0; i < 9; i++) { const q = (t * .7 + i * .371) % 1; O(222 + ((i * 47) % 40) + Math.sin(i) * q * 8, 216 + q * 96, 2.2, 1.8, i % 2 ? '#ffb545' : '#f0dcae', 0); }
       c.fillStyle = rad(190, 210, 290, '#0000', '#0000', '#05030cdd'); c.fillRect(0, 0, 400, 400);
     }
@@ -126,8 +122,8 @@ const Intro = (() => {
       const sag = calm ? 0 : Math.sin(Math.min(1, t / 1.6) * 3.14) * .02;
       at(98, 374, () => { c.save(); c.scale(1, .2); c.fillStyle = rad(0, 0, 80, '#000c', '#0000'); c.fillRect(-80, -80, 160, 160); c.restore(); });
       at(92, 372, () => {
-        drawMascot(c, 'right', 0, t % 3 + .3);
-        at(26, -40, () => { B(-15, -21, 32, 42, 2, '#fffdf2', 1.8); T('JOB', 1, -14, 7, '#c21f2f'); P('M-10 -7H12M-10 -1H12M-10 5H6M-10 12H9', null, 1.3, '#8a86a0'); O(-13, 5, 4, 6, '#cfa074', 1.5, .3); }, .1);
+        drawMascot(c, 'right', 0, t % 3 + .3, true);
+        drawMascot.forearm(c, 0, -54, 1.5, () => at(-4, -49, () => { B(-15, -21, 32, 42, 2, '#fffdf2', 1.8); T('JOB', 1, -14, 7, '#c21f2f'); P('M-5 -7H12M-5 -1H12M-5 5H8M-5 12H10', null, 1.3, '#8a86a0'); }, -1.4));
         P('M11 -127L28 -121Q22 -114 10 -118Z', '#8a6238', 1.6); // a very tired eyelid
       }, .06 + sag, 1.62, 1.57 - sag * 2);
     },
