@@ -1,5 +1,5 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.8';
+const ARCADE_VERSION = '1.9';
 
 const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 300 };
 
@@ -133,12 +133,17 @@ const DECOR = [
 ];
 
 // Outfits for Fredriks, won from the same slice as decorations. He wears one at a time. Pictures are in outfits.js.
-// `n` is its number in backup codes (next: 5). Never change or reuse an `id` or `n` after release.
+// `rare` makes one turn up less often than the rest: .2 is a fifth as likely. It is always won in the end.
+// `n` is its number in backup codes (next: 9). Never change or reuse an `id` or `n` after release.
 const OUTFITS = [
   { n: 1, id: 'police', name: 'Police uniform' },
   { n: 2, id: 'fire', name: 'Firefighter gear' },
   { n: 3, id: 'maid', name: 'Maid outfit' },
-  { n: 4, id: 'bikini', name: 'Bikini' }
+  { n: 4, id: 'bikini', name: 'Bikini' },
+  { n: 5, id: 'shadow', name: 'Shadow form', rare: .2 },
+  { n: 6, id: 'rough', name: 'Down on his luck' },
+  { n: 7, id: 'biker', name: 'Booty shorts biker' },
+  { n: 8, id: 'tux', name: 'High life tuxedo' }
 ];
 
 // Machines you walk up to that are not games. `reach` is how far to each side they can be used from.
@@ -150,6 +155,10 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.9', 'Jan 1', 'Rags to riches', [
+    'Four new outfits on the prize wheel: Down on his luck, Booty shorts biker, High life tuxedo and Shadow form',
+    'Shadow form is rare, and it moves'
+  ]],
   ['1.8', 'Jan 1', 'Dress code', [
     'Fredriks has outfits! Win them from the prize wheel, in the same slices as decorations',
     'Four to collect: police, firefighter, maid and bikini',

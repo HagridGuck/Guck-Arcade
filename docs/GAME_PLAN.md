@@ -72,7 +72,9 @@ Trading cards for wheel spins was left out, because cards already sell for token
 - Full costumes, one at a time. He wears them in the arcade and on the menu. The cutscene, posters and wheel keep his own shirt.
 - The running joke: he looks unimpressed, and nothing fits over his belly.
 
-**4B, batch 2 is next (suggested):** pop culture style spoofs: space wizard with a glowing mop, galactic villain with a bucket helmet, budget superhero, wizard school dropout. Spoof the type of character only. No real names, logos or signature designs.
+**4B, batch 2 is built (v1.9):** the owner picked Shadow form, Down on his luck, Booty shorts biker and High life tuxedo.
+- Shadow form is rarer: a fifth as likely as any other prize the player is missing (`rare` in `data.js`). It moves, and it is always won in the end.
+- Ideas kept for later: space wizard with a glowing mop, galactic villain with a bucket helmet, budget superhero, wizard school dropout. Spoof the type of character only. No real names, logos or signature designs.
 **4C:** the shop, including new cabinets.
 
 ## Opening cutscene and music (built, v1.5)
@@ -98,7 +100,7 @@ One step at a time. The owner approves a plan before each step is built.
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
 2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (3), clear 1-2 (3), clear a stage without falling in a pit (7), defeat 100 bugs in total (7), clear 1-1 in under 2 minutes (10). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. (Built) Card packs, a collection book and a display case.
-4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B, first 4 built), and the shop (4C).
+4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B, built: 8 outfits), and the shop (4C).
 5. A small second game in a different genre, to prove new cabinets plug in easily.
 
 Bedroom and bathroom stages for Basement Brawlers can be built between any of these steps.

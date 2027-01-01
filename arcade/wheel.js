@@ -11,6 +11,8 @@ const Wheel = (() => {
   const missing = d => [...DECOR.filter(k => !(k.id in d.decor)), ...OUTFITS.filter(k => !d.outfits[k.id])], isOutfit = k => OUTFITS.includes(k);
   const pays = (p, left) => p.allOwned && !left ? p.allOwned : p.tokens || 0;
 
+  function pick(list) { let r = Math.random() * list.reduce((n, k) => n + (k.rare || 1), 0); return list.find(k => (r -= k.rare || 1) < 0) || list[0]; }
+
   /* ---- paying for a spin and giving the prize, in one step ---- */
   function roll() {
     let got = null;
@@ -18,7 +20,7 @@ const Wheel = (() => {
       if (d.tokens < WHEEL.price) return;
       let r = Math.random() * TAU; const slice = SLICES.find(s => r < s.from + s.wide) || SLICES[0], p = slice.p, left = missing(d);
       d.tokens -= WHEEL.price; got = { slice, before: d.tokens, left: left.length };
-      if (p.allOwned && left.length) { got.won = left[Math.floor(Math.random() * left.length)]; d[isOutfit(got.won) ? 'outfits' : 'decor'][got.won.id] = true; }
+      if (p.allOwned && left.length) { got.won = pick(left); d[isOutfit(got.won) ? 'outfits' : 'decor'][got.won.id] = true; }
       got.tokens = pays(p, left.length); d.tokens += got.tokens;
       if (p.packs) { got.packs = p.packs; d.freePacks += p.packs; }
     });
@@ -159,12 +161,13 @@ const Wheel = (() => {
   }
   function done() {
     const g = spin.got; spin = null; showTokens(); label(); prizes(); after(!!g.packs, g.won && isOutfit(g.won) && g.won); Room.redraw('wheel');
-    if (g.won && isOutfit(g.won)) { say(`${g.won.name}! Fredriks is thrilled, probably.`); prize(Wardrobe.pic(g.won, 190)); }
+    if (g.won && isOutfit(g.won)) { say(g.won.rare ? `RARE! ${g.won.name}! Even Fredriks looks surprised.` : `${g.won.name}! Fredriks is thrilled, probably.`); prize(Wardrobe.pic(g.won, 190)); }
     else if (g.won) { say(`${g.won.name}! Look for it in your arcade.`); prize(Decor.pic(g.won, 190)); unstick(); }
     else if (g.packs) { say('You won a free card pack! It is waiting at the card pack machine.'); prize(CardArt.pack(SETS[0], 2), 'tall'); }
     else say(g.slice.id === 'jackpot' ? `JACKPOT! ${g.tokens} tokens!` : `You won ${tokensText(g.tokens)}.`);
-    Sound.scene(g.slice.id === 'jackpot' ? 'jackpot' : 'jingle'); Feel.buzz(g.slice.id === 'jackpot' ? [60, 50, 60, 50, 160] : 40);
-    el('wheelBox').classList.toggle('big', g.slice.id === 'jackpot');
+    const big = g.slice.id === 'jackpot' || !!(g.won && g.won.rare);
+    Sound.scene(big ? 'jackpot' : 'jingle'); Feel.buzz(big ? [60, 50, 60, 50, 160] : 40);
+    el('wheelBox').classList.toggle('big', big);
   }
   function prize(pic, cls = '') { el('wheelWon').className = cls; el('wheelWon').replaceChildren(pic); el('wheelWon').hidden = false; }
   function hidePrize() { el('wheelWon').hidden = true; el('wheelBox').classList.remove('big'); if (missing(Save.data).length !== painted) paint(); }
