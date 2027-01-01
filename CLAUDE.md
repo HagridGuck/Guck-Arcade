@@ -47,9 +47,9 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Raise the `?v=` in its `url` in `data.js` after changing it.
 
 ## Existing game: games/basement-brawlers/index.html
-- One self-contained file, working today at v1.14. Stages 1-1 and 1-2 are built.
+- One self-contained file, working today at v1.15. Stages 1-1 to 1-3 are built.
 - Saves to localStorage: `bb-save`, or `bb-save-2` and `bb-save-3` for the other slots (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`.
-- Has save codes starting `BB1.`, shown only when played outside the arcade. Keep old codes loading. `readCode` caps stages cleared at 2, so raise that when adding stages.
+- Has save codes starting `BB1.`, shown only when played outside the arcade. Keep old codes loading. `readCode` and `backup.js` cap stages cleared at 3, so raise both when adding stages.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.
 - Its coins are separate from arcade tokens.
 - `window.claude?.hot` calls are leftovers from where it was first hosted and do nothing elsewhere.

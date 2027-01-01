@@ -14,7 +14,7 @@ const CABINETS = [
   },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
-    url: 'games/basement-brawlers/index.html?v=1.14', saveKey: 'bb-save',
+    url: 'games/basement-brawlers/index.html?v=1.15', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
@@ -65,7 +65,7 @@ const CARDS = [
 
 // Challenges for each cabinet. Each one pays its tokens once.
 // `id` is what the game reports. It is done when the reported number reaches `goal`, or is less than `under`.
-// `n` is its number inside backup codes. Give each new challenge the next unused number, across all games (next: 11).
+// `n` is its number inside backup codes. Give each new challenge the next unused number, across all games (next: 13).
 // Never change or reuse an `id` or `n` after release, because saves and backup codes remember which ones were paid.
 const CHALLENGES = {
   'basement-brawlers': [
@@ -73,7 +73,9 @@ const CHALLENGES = {
     { n: 2, id: 'clear-1-2', text: 'Clear stage 1-2', goal: 1, tokens: 3 },
     { n: 3, id: 'no-falls', text: 'Clear a stage without falling in a pit', note: 'In one run, not from a checkpoint', goal: 1, tokens: 7 },
     { n: 4, id: 'bugs', text: 'Defeat 100 bugs in total', goal: 100, tokens: 7 },
-    { n: 5, id: 'time-1-1', text: 'Clear stage 1-1 in under 2 minutes', note: 'In one run, not from a checkpoint', under: 120, tokens: 10 }
+    { n: 5, id: 'time-1-1', text: 'Clear stage 1-1 in under 2 minutes', note: 'In one run, not from a checkpoint', under: 120, tokens: 10 },
+    { n: 11, id: 'clear-1-3', text: 'Clear stage 1-3', goal: 1, tokens: 3 },
+    { n: 12, id: 'time-1-3', text: 'Clear stage 1-3 in under 3 minutes', note: 'In one run, not from a checkpoint', under: 180, tokens: 10 }
   ],
   'didley-hop': [
     { n: 6, id: 'climb-100', text: 'Climb 100 lines', note: 'In one run', goal: 100, tokens: 3 },
@@ -195,6 +197,10 @@ const PATCHES = [
     'The arcade is much bigger, with more space between the machines and decorations',
     'Everything has a new spot. The prize wheel is still near the front door, on the left',
     'Fredriks walks a little faster'
+  ]],
+  ['1.7', 'Jan 1', 'Basement Brawlers: the Bathroom', [
+    'New stage 1-3 in Basement Brawlers, with new monsters and a final boss',
+    'Two new challenges: clear stage 1-3, and clear it in under 3 minutes'
   ]],
   ['1.6.1', 'Jan 1', 'Cutscene touch-ups', [
     'Fredriks now eats his pizza with his own arm in the opening cutscene',
