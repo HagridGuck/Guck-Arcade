@@ -15,7 +15,6 @@ Plan, agreed by the owner:
 - Controls: tilt the phone to steer. Holding the left or right side of the screen also works, and arrow keys on a keyboard. iPhone asks permission before a game can read tilt, so ask with a tap and fall back to holding if refused.
 - Token challenges and daily challenges for height reached and similar, with amounts in `arcade/data.js`.
 - The usual new-cabinet work: `games/didley-hop/`, its own save for all three slots, backup codes and patch notes.
-
 - The game looks hand-drawn on paper, as an exception to the 16-bit pixel style of the mini games.
 - The name is **Didley Hop**.
 
