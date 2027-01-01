@@ -173,6 +173,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['2.1', 'Jan 1', 'Basement Brawlers: the Bathroom', [
+    'New stage 1-3 in Basement Brawlers, with new monsters and a final boss',
+    'Two new challenges: clear stage 1-3, and clear it in under 3 minutes',
+    'Your Basement Brawlers progress is better protected, even with the arcade open in two tabs'
+  ]],
   ['2.0', 'Jan 1', 'Didley Hop', [
     'New cabinet: Didley Hop. Bounce up a sheet of notebook paper for as long as you can',
     'Tilt your phone to steer, or hold the left or right side of the screen. Arrow keys and controllers work inside the game too',
@@ -197,10 +202,6 @@ const PATCHES = [
     'The arcade is much bigger, with more space between the machines and decorations',
     'Everything has a new spot. The prize wheel is still near the front door, on the left',
     'Fredriks walks a little faster'
-  ]],
-  ['1.7', 'Jan 1', 'Basement Brawlers: the Bathroom', [
-    'New stage 1-3 in Basement Brawlers, with new monsters and a final boss',
-    'Two new challenges: clear stage 1-3, and clear it in under 3 minutes'
   ]],
   ['1.6.1', 'Jan 1', 'Cutscene touch-ups', [
     'Fredriks now eats his pizza with his own arm in the opening cutscene',

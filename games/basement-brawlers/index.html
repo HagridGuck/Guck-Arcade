@@ -36,7 +36,8 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 .world>.soon{top:70%;transform:translateY(-50%) rotate(-2deg)}
 #pad{position:absolute;inset:0;pointer-events:none;display:none}
 .k{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff80;display:flex;align-items:center;justify-content:center;text-align:center;font:bold 11px/1.1 ui-monospace,Menlo,monospace;text-shadow:1px 1px #000;overflow:hidden}
-.k.down{background:#ffd23f99}
+.dark .k{background:#140f1ca0}.dark #ka{background:#b3361bc0}
+.k.down,.dark .k.down{background:#ffd23f99}
 .k label{position:absolute;inset:0;overflow:hidden;opacity:0}
 .k label input{width:100%;height:100%;margin:0;transform:scale(3)}
 .k i{position:absolute;left:0;bottom:0;width:100%;background:#000a}
@@ -350,7 +351,7 @@ const STAGES={
   mold:[620,820,1220,1570,1980,2260,2470,2780,3240,3600,3850,4200,4400],moldrop:[450,1000,1740,2140,2520,3400,3700,4170],bigseptic:[1120,2380,3300,4300],
   coins:[[260,126,5],[502,112,3],[882,108,4],[1105,88,3],[1305,104,3],[1402,84,3],[1805,116,4],[2044,112,4],[2665,116,4],[2955,100,3],[3030,80,3],[3505,116,3],[3785,112,3],[4105,116,3]]}
 };
-function loadStage(n){stage=n;const d=STAGES[n];PITS=d.pits;PLATS=d.plats;BOXES=d.boxes;CHECK=d.check;ARENA=d.arena;LEVEL=d.len}
+function loadStage(n){stage=n;const d=STAGES[n];PITS=d.pits;PLATS=d.plats;BOXES=d.boxes;CHECK=d.check;ARENA=d.arena;LEVEL=d.len;$('pad').classList.toggle('dark',n===3)}
 loadStage(1);
 // stage 2 enemies hit harder and last longer; stage 1 is unchanged
 const TOUGH={1:{hp:1,dmg:1},2:{hp:1.35,dmg:1.25},3:{hp:1.75,dmg:1.5}};
@@ -452,9 +453,21 @@ function drawCoin(x,y){const w=Math.abs(Math.cos(tick/12+x))*7+1;R('#6a3c00',x-w
 const UPS={dmg:['Damage','+5% damage'],spd:['Move Speed','+5% run speed'],atk:['Attack Speed','+5% faster attacks'],hp:['Max Health','+5% health'],cd:['Cooldowns','5% faster skills'],jump:['Jump','+5% jump power']};
 // the arcade says which save slot is in use. Slot 1, and playing outside the arcade, uses plain 'bb-save'
 const inArcade=parent!==window,slot=inArcade&&/[?&]slot=([23])(&|$)/.exec(location.search),SAVE_KEY='bb-save'+(slot?'-'+slot[1]:'');
-let save={coins:0,up:{},team:{},cleared:0,bugs:0};
-try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d){save.coins=d.coins|0;save.team={...d.team};save.cleared=d.cleared|0;save.bugs=Math.max(0,d.bugs|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))}}catch(e){}
-const store=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared,bugs:save.bugs}))}catch(e){}};
+let save={coins:0,up:{},team:{},cleared:0,bugs:0},unsaved=false;
+// reads what is on the device. Keeps what we have if there is nothing there, or if our last save did not fit
+function readSave(){
+ if(unsaved)return;let raw=null,d;
+ try{raw=localStorage.getItem(SAVE_KEY);d=JSON.parse(raw)}catch(e){}
+ if(d&&typeof d==='object'&&!Array.isArray(d))save={coins:d.coins|0,team:{...d.team},cleared:d.cleared|0,bugs:Math.max(0,d.bugs|0),up:Object.fromEntries(Object.keys(HEROES).map(h=>[h,{...(d.heroUp?d.heroUp[h]:d.up)}]))};
+ else if(raw)try{localStorage.setItem(SAVE_KEY+'-damaged',raw)}catch(e){} // keep a copy instead of throwing it away
+}
+readSave();
+// Always change the save through here. It starts from what is on the device, so a second tab left open can never undo newer progress
+function store(edit){
+ readSave();edit(save);
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({coins:save.coins,heroUp:save.up,team:save.team,cleared:save.cleared,bugs:save.bugs}));unsaved=false}catch(e){unsaved=true}
+}
+const markClear=()=>store(s=>{s.cleared=Math.max(s.cleared,stage)});
 const lvl=(k,h=heroId)=>(h==='team'?save.team:save.up[h])?.[k]|0,mult=k=>1+.05*(lvl(k)+lvl(k,'team')),
  cost=(k,h)=>(h==='team'?2:1)*(20+15*lvl(k,h)),maxLv=h=>h==='team'?5:10;
 
@@ -508,7 +521,7 @@ function damage(e,dmg,kx=2,ky=-2,stun=14){
  beep(180,.06,'square',.05,-100);
  if(e.hp<=0){squashed();burst(e.x,e.y-e.h/2,e.type.includes('septic')?'#a8923a':e.type.includes('mold')||e.type==='moldrop'?'#3a4a38':e.type==='cricket'||e.type==='jumbo'?'#8c5':e.type.includes('fly')?'#9cd':'#a6f',16,4);beep(520,.12,'square',.04,-400);
   drop(e.x,e.y-12,e===boss?25:e.type==='jumbo'||e.type==='bigseptic'?5:1+(Math.random()<.4));
-  if(e===boss){shake=30;burst(e.x,e.y-18,'#ffd23f',60,7);winT=80}
+  if(e===boss){shake=30;burst(e.x,e.y-18,'#ffd23f',60,7);winT=80;markClear()} // saved right away, in case the game is closed before the win screen
   else if(Math.random()<.1)items.push({kind:'heart',x:e.x,y:e.y-8,vx:0,vy:-3,t:0})}
 }
 // melee / area strike
@@ -526,7 +539,7 @@ function boom(x,y,r,dmg){
 }
 
 function drop(x,y,n){for(let i=0;i<n;i++)items.push({kind:'coin',x,y,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,t:0})}
-function gain(n){save.coins+=n;got+=n;store();happen('coin',n);beep(990,.06,'square',.03,500)}
+function gain(n){store(s=>{s.coins+=n});got+=n;happen('coin',n);beep(990,.06,'square',.03,500)}
 function smash(b){
  if(b[3])return;b[3]=true;b[4]=8;happen('box');const[x,y,k]=b;burst(x+9,y,'#ffd850',14,3);beep(300,.12,'square',.06,500);shake=5;
  if(k==='coins')drop(x+9,y-6,5);else items.push({kind:k,x:x+9,y:y-10,vx:.7,vy:-3,t:0});
@@ -586,7 +599,7 @@ function physics(o,grav=.32){
 }
 
 function hurtPlayer(d,from){
- if(P.inv>0||P.star>0||P.hp<=0)return;
+ if(P.inv>0||P.star>0||P.hp<=0||winT)return; // once the boss is beaten, nothing can take the win away
  d=Math.round(d*TOUGH[stage].dmg*(heroId==='james'?.8:1));
  P.hp-=d;P.inv=60;combo=0;shake=8;say(P.x,P.y-P.h,d,'#f55');beep(110,.2,'sawtooth',.08,-60);
  if(!P.act){P.vx=Math.sign(P.x-from||1)*3;P.vy=-3;P.ground=false}
@@ -725,7 +738,7 @@ function updateShots(){
   s.life--;s.vy+=s.g;s.x+=s.vx;s.y+=s.vy;
   if(s.bounce&&s.y>FLOOR-s.r){s.y=FLOOR-s.r;s.vy=-3}
   if(s.foe){if(hit({x:s.x-s.r,y:s.y-s.r,w:s.r*2,h:s.r*2},box(P))){if(hurtPlayer(s.dmg,s.x-s.vx)&&s.poison)poison();s.life=0}
-   else if(s.poison&&s.y>=FLOOR){s.life=0;burst(s.x,FLOOR-3,'#8a9a30',8,2)}}
+   else if((s.poison||s.kind==='sludge')&&s.y>=FLOOR){s.life=0;burst(s.x,FLOOR-3,'#8a9a30',8,2)}}
   else{
    for(const e of foes)if(e.hp>0&&s.life>0&&!s.hitSet.has(e)&&hit({x:s.x-s.r,y:s.y-s.r,w:s.r*2,h:s.r*2},box(e))){
     s.hitSet.add(e);damage(e,s.dmg,Math.sign(s.vx||1)*(s.pierce?3:1.5),-2,13);if(!s.pierce)s.life=0}
@@ -749,7 +762,7 @@ function update(){
  if(freeze>0){freeze--;return}
  updatePlayer();if(state!=='play')return;
  updateFoes();if(state!=='play')return;
- updateShots();
+ updateShots();if(state!=='play')return;
  for(const it of items){
   it.t++;it.vy=Math.min(5,it.vy+.2);const py=it.y;it.x+=it.vx;it.y+=it.vy;
   if(it.y>=FLOOR-5&&py<=FLOOR&&!overPit(it.x)){it.y=FLOOR-5;it.vy=it.vy>2?-it.vy*.5:0;it.vx*=.85}
@@ -874,10 +887,10 @@ function show(id){
  document.querySelectorAll('.k').forEach(b=>b.classList.remove('down'));
 }
 function play(id){audio();heroId=id;reset();state='play';show(null);fit()}
-function squashed(){kills++;if(inArcade){save.bugs++;store();report('bugs',save.bugs);happen('bug')}}
+function squashed(){kills++;if(inArcade){store(s=>{s.bugs++});report('bugs',save.bugs);happen('bug')}}
 function finish(win){
  state='end';winT=0;show('end');
- if(win&&stage>save.cleared){save.cleared=stage;store()}
+ if(win)markClear();
  if(win){report('clear-1-'+stage,1);if(run.fresh){report('time-1-'+stage,Math.round(run.t/6)/10);if(!run.falls){report('no-falls',1);happen('no-falls')}}happen('clear');happen('clear-'+heroId)}
  $('next').style.display=win&&STAGES[stage+1]?'':'none';
  $('endT').textContent=win?`STAGE ${stage} CLEAR!`:'SQUASHED!';
@@ -886,7 +899,7 @@ function finish(win){
 }
 function toSelect(){checkpoint=0;state='select';$('where').textContent=`Stage 1-${stage}: ${STAGES[stage].name}`;show('select')}
 function toMap(){
- state='map';checkpoint=0;const soon='<span class="soon">COMING SOON</span>',names=['Living Room','Kitchen','Bathroom','Bedroom'];
+ state='map';checkpoint=0;readSave();const soon='<span class="soon">COMING SOON</span>',names=['Living Room','Kitchen','Bathroom','Bedroom'];
  $('worlds').innerHTML='<div class="world"><b>WORLD 1: Basement Apartment</b><div class="stages">'+names.map((n,i)=>{
    const id=i+1,built=!!STAGES[id],open=built&&save.cleared>=i;
    return `<button ${open?`data-stage="${id}"`:'disabled'}>1-${id} ${n}${save.cleared>=id?' ★':''}${built&&!open?'<br>🔒 Clear 1-'+i:''}${built?'':soon}</button>`}).join('')+
@@ -897,12 +910,12 @@ function toMap(){
 document.querySelectorAll('[data-map]').forEach(b=>b.onclick=toMap);
 let shopFrom='select',shopHero='james';
 function shop(){
- const h=shopHero;$('bank').textContent='Coins: '+save.coins;$('ups').innerHTML='';$('tabs').innerHTML='';
+ readSave();const h=shopHero;$('bank').textContent='Coins: '+save.coins;$('ups').innerHTML='';$('tabs').innerHTML='';
  for(const id of[...Object.keys(HEROES),'team']){const b=document.createElement('button');b.textContent=id==='team'?'★ TEAM':HEROES[id].name;b.className=id===h?'sel':'';b.onclick=()=>{shopHero=id;shop()};$('tabs').appendChild(b)}
  for(const k in UPS){const b=document.createElement('button'),l=lvl(k,h),max=l>=maxLv(h);
   b.innerHTML=`<b>${UPS[k][0]}</b><br>${UPS[k][1]}<br>Level ${l}/${maxLv(h)}<br>${max?'MAXED':'Buy: '+cost(k,h)+' coins'}`;
   b.disabled=max||save.coins<cost(k,h);
-  b.onclick=()=>{if(save.coins<cost(k,h)||lvl(k,h)>=maxLv(h))return;save.coins-=cost(k,h);(h==='team'?save.team:(save.up[h]||={}))[k]=lvl(k,h)+1;store();audio();beep(700,.2,'square',.05,500);
+  b.onclick=()=>{readSave();if(save.coins<cost(k,h)||lvl(k,h)>=maxLv(h))return shop();store(s=>{s.coins-=cost(k,h);(h==='team'?s.team:(s.up[h]||={}))[k]=lvl(k,h)+1});audio();beep(700,.2,'square',.05,500);
    if(P&&k==='hp'&&(h===heroId||h==='team')&&shopFrom==='pause'){const m=maxHP();P.hp+=m-P.max;P.max=m}shop()};
   $('ups').appendChild(b)}
  show('shop');
@@ -926,7 +939,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
- ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges']],
+ ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
  ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
  ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
  ['1.12','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
@@ -952,13 +965,13 @@ function readCode(text){
  const[tag,check,body]=text.replace(/\s+/g,'').split('.');if(tag!=='BB1'||!body||sum(body)!==check)return false;
  let d;try{d=JSON.parse(atob(body))}catch(e){return false}
  const clean=(o,max)=>Object.fromEntries(Object.keys(UPS).map(k=>[k,Math.max(0,Math.min(max,o?.[k]|0))]));
- save.coins=Math.max(0,d.c|0);save.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));save.team=clean(d.t,5);save.cleared=Math.max(0,Math.min(3,d.s|0));if('b' in d)save.bugs=Math.max(0,d.b|0); // older codes have no bug count, so keep ours
- store();reportSaved();return true;
+ store(s=>{s.coins=Math.max(0,d.c|0);s.up=Object.fromEntries(Object.keys(HEROES).map(h=>[h,clean(d.h?.[h],10)]));s.team=clean(d.t,5);s.cleared=Math.max(0,Math.min(3,d.s|0));if('b' in d)s.bugs=Math.max(0,d.b|0);}); // older codes have no bug count, so keep ours
+ reportSaved();return true;
 }
 let menuFrom='title',armed=false;
 const openMenu=(id,b)=>{menuFrom=b.closest('.scr').id;show(id)};
 document.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>openMenu('notes',b));
-document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{openMenu('code',b);$('mine').value=makeCode();$('paste').value='';$('msg').textContent='';$('copy').textContent='COPY CODE';$('load').textContent='LOAD CODE';armed=false});
+document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{openMenu('code',b);readSave();$('mine').value=makeCode();$('paste').value='';$('msg').textContent='';$('copy').textContent='COPY CODE';$('load').textContent='LOAD CODE';armed=false});
 const goBack=()=>menuFrom==='map'?toMap():show(menuFrom);
 $('codeBack').onclick=$('notesBack').onclick=goBack;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('mine').value);$('copy').textContent='COPIED!'}catch(e){$('mine').select();$('msg').textContent='Could not copy automatically. Press and hold the code, then Select All and Copy.'}};
@@ -995,6 +1008,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(fingers.de
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fingers.clear();pause()}});
+addEventListener('blur',()=>{fingers.clear();sync()}); // switching windows with a key held would leave it stuck down
 
 function fit(){
  const s=$('stage'),w=s.clientWidth,h=s.clientHeight,k=Math.min(w/W,h/H);
@@ -1021,7 +1035,7 @@ function stepCut(){
  if(cut<130&&cut%26===1){shake=18;beep(55,.3,'sawtooth',.14,-20);try{navigator.vibrate?.(60)}catch(e){}}
  else if(cut>=130&&cut%90===0){shake=10;beep(50,.3,'sawtooth',.08,-20)}
 }
-addEventListener('pointerup',endCut);addEventListener('keydown',endCut);
+addEventListener('pointerup',endCut);addEventListener('keydown',e=>{if(!e.repeat)endCut()}); // a key still held from running does not skip it
 function loop(t){
  acc+=Math.min(100,t-last);last=t;
  while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='play'){if(!winT)run.t++;update();for(const k in press)delete press[k];

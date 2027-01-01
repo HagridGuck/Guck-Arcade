@@ -21,7 +21,7 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 **Cabinets**
 - Every cabinet is a completely different game with its own genre, characters and simple graphics.
-- Basement Brawlers is the first cabinet. Two stages are done, with more planned.
+- Basement Brawlers is the first cabinet. Three stages are done, with more planned.
 - Players can get more cabinets as they progress.
 
 **Tokens**
