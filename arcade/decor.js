@@ -11,7 +11,7 @@ const Decor = (() => {
 
   /* ---- string lights: where each bulb hangs, kept clear of the arcade sign ---- */
   const BULB = ['#ff4fa3', '#ffd23f', '#3fd0e8', '#7ee06a', '#ff8a3c'];
-  const SWAGS = [[-550, -392], [-392, -232], [232, 392], [392, 550]], sag = (a, b, t) => ({ x: a + (b - a) * t, y: -88 + 30 * 4 * t * (1 - t) });
+  const SIGN = 232, EACH = (ROOM.w / 2 - SIGN) / 3, SWAGS = [-1, 1].flatMap(s => [0, 1, 2].map(i => [s * (SIGN + i * EACH), s * (SIGN + (i + 1) * EACH)].sort((a, b) => a - b))), sag = (a, b, t) => ({ x: a + (b - a) * t, y: -88 + 30 * 4 * t * (1 - t) });
   const bulbs = (list, n) => list.flatMap(([a, b]) => Array.from({ length: n }, (_, i) => sag(a, b, (i + .5) / n)));
   const ALL = bulbs(SWAGS, 6);
   function lights(c, list, each) {
@@ -83,12 +83,13 @@ const Decor = (() => {
   };
 
   /* ---- the parts that move. Runs every frame, so only cheap shapes here ---- */
+  const ball0 = DECOR.find(k => k.id === 'disco'), DANCE = { x: ROOM.w / 2 - ball0.x, y: 680 - ball0.y }; // its light lands on the open floor in the middle
   const LIVE = {
     neon(c, t) { glow(c, 0, -44, 84, 78, '#ff8a3c', t % 7.3 > 7.12 || (t % 7.3 > 6.9 && t % 7.3 < 6.96) ? .04 : .34); }, // a loose wire
     disco(c, t) { // spots of light drifting over the carpet
       const cols = ['#ff7ac8', '#7af0ff', '#fff3a8', '#b79aff'];
       c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .2;
-      for (let i = 0; i < 16; i++) { const a = i * 2.4 + t * .16, r = 130 + (i * 97) % 330; c.beginPath(); c.ellipse(390 + Math.cos(a) * r, 520 + Math.sin(a) * r * .62, 19, 11, a, 0, 7); c.fillStyle = cols[i % 4]; c.fill(); }
+      for (let i = 0; i < 16; i++) { const a = i * 2.4 + t * .16, r = 130 + (i * 97) % 330; c.beginPath(); c.ellipse(DANCE.x + Math.cos(a) * r, DANCE.y + Math.sin(a) * r * .62, 19, 11, a, 0, 7); c.fillStyle = cols[i % 4]; c.fill(); }
       c.restore();
     },
     lights(c, t) {
