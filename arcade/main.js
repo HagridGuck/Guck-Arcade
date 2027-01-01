@@ -93,7 +93,7 @@ function draw() {
   const mascot = () => {
     done = true; ctx.save(); ctx.translate(me.x, me.y);
     ctx.save(); ctx.scale(1, .28); const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 52); g.addColorStop(0, '#000b'); g.addColorStop(1, '#0000'); ctx.fillStyle = g; ctx.fillRect(-60, -60, 120, 120); ctx.restore();
-    drawMascot(ctx, me.dir, me.walk, time); ctx.restore();
+    drawMascot(ctx, me.dir, me.walk, time, false, Wardrobe.now()); ctx.restore();
   };
   // skip what is off screen. The disco ball's light reaches the whole floor, so it always counts
   const seen = p => { const r = Math.max(p.wide || 0, 240) / 2; return p.decor === 'disco' || (p.x + r > cx && p.x - r < cx + vw && p.y + 30 > cy && p.y - 240 < cy + vh); };
@@ -149,7 +149,7 @@ function labelPlay() {
   if (!near || near.soon) return;
   $('playVerb').textContent = near.verb || 'PLAY'; $('playName').textContent = near.name;
   const all = listFor(near.id), day = near.url && Daily.current().goals.filter(g => g.game === near.id);
-  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : near.id === 'case' ? `${Display.cards().length} of ${DISPLAY.spots} on show · +${Display.bonus()} daily` : near.id === 'wheel' ? `${Decor.won().length} of ${DECOR.length} decorations won` : Save.data.freePacks ? `${Save.data.freePacks} free pack${Save.data.freePacks === 1 ? '' : 's'} waiting` : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
+  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : near.id === 'case' ? `${Display.cards().length} of ${DISPLAY.spots} on show · +${Display.bonus()} daily` : near.id === 'wheel' ? `${Decor.won().length + Wardrobe.won().length} of ${DECOR.length + OUTFITS.length} prizes won` : Save.data.freePacks ? `${Save.data.freePacks} free pack${Save.data.freePacks === 1 ? '' : 's'} waiting` : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
 }
 const use = k => k.url ? play(k) : k.id === 'case' ? (openMenu(), Case.show()) : k.id === 'wheel' ? Wheel.show() : Packs.open();
 $('play').onclick = () => { if (dragged) dragged = false; else if (near && !near.soon) use(near); };
@@ -163,7 +163,7 @@ function openMenu() { if (menuOpen) return; letGo(); menuOpen = true; $('menu').
 function closeMenu() { menuOpen = false; labelPlay(); $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
 function portrait() {
   const cv = $('portrait'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-  c.translate(cv.width / 2, cv.height - 14); c.scale(3.1, 3.1); drawMascot(c, 'down', 0, 1);
+  c.translate(cv.width / 2, cv.height - 14); c.scale(2.75, 2.75); drawMascot(c, 'down', 0, 1, false, Wardrobe.now());
 }
 const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleString('en-US');
 $('menuBtn').onclick = openMenu;
@@ -177,6 +177,7 @@ Music.wanted = () => !playing && !Intro.quiet;
 $('toIntro').onclick = () => { closeMenu(); Intro.play(openMenu); };
 $('toBook').onclick = () => Book.show();
 $('toDecor').onclick = () => Decor.show();
+$('toWardrobe').onclick = () => Wardrobe.show();
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
 $('toSlots').onclick = $('codeBack').onclick = () => showSlots();

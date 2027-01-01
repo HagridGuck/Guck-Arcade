@@ -1,5 +1,5 @@
 /* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
-const ARCADE_VERSION = '1.7.1';
+const ARCADE_VERSION = '1.8';
 
 const ROOM = { w: 1500, h: 1360, wall: 300, start: { x: 750, y: 640 }, speed: 300 };
 
@@ -104,12 +104,12 @@ const DISPLAY = { spots: 5, max: 5, bonus: { rare: 1, ultra: 2 } };
 // `chance` must add up to 100, and is how wide that prize is on the wheel, so the wheel never lies.
 // The owner wants the chances kept out of the game: the wheel screen lists the prizes in this order, without numbers.
 // A spin must return less than its price on average, or players could farm tokens. Count a free pack as 14.
-// Now: about 7 of 10, and about 8 once every decoration is won.
+// Now: about 7 of 10, and about 8 once every decoration and outfit is won.
 const WHEEL = {
   price: 10,
   prizes: {
     jackpot: { chance: 5,  color: '#ffc53a', tokens: 50, name: 'Jackpot' },
-    decor:   { chance: 52, color: '#d92f7c', allOwned: 3 }, // one the player is missing. Pays `allOwned` tokens when none are left
+    decor:   { chance: 52, color: '#d92f7c', allOwned: 3 }, // a decoration or outfit the player is missing. Pays `allOwned` tokens when none are left
     pack:    { chance: 13, color: '#6a3fd6', packs: 1 },
     fifteen: { chance: 10, color: '#d9641a', tokens: 15 },
     five:    { chance: 20, color: '#0d7f97', tokens: 5 }
@@ -132,6 +132,15 @@ const DECOR = [
   { n: 8, id: 'cone', name: '"Borrowed" traffic cone', x: 130, y: 960, w: 48, d: 28, box: [-42, -82, 84, 86], text: 'The road will be fine.' }
 ];
 
+// Outfits for Fredriks, won from the same slice as decorations. He wears one at a time. Pictures are in outfits.js.
+// `n` is its number in backup codes (next: 5). Never change or reuse an `id` or `n` after release.
+const OUTFITS = [
+  { n: 1, id: 'police', name: 'Police uniform' },
+  { n: 2, id: 'fire', name: 'Firefighter gear' },
+  { n: 3, id: 'maid', name: 'Maid outfit' },
+  { n: 4, id: 'bikini', name: 'Bikini' }
+];
+
 // Machines you walk up to that are not games. `reach` is how far to each side they can be used from.
 const STATIONS = [
   { id: 'packs', name: 'Card packs', verb: 'OPEN', x: 1060, y: 350 },
@@ -141,6 +150,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.8', 'Jan 1', 'Dress code', [
+    'Fredriks has outfits! Win them from the prize wheel, in the same slices as decorations',
+    'Four to collect: police, firefighter, maid and bikini',
+    'New Wardrobe page in the menu, where you choose what he wears'
+  ]],
   ['1.7.1', 'Jan 1', 'Token tune-up', [
     'Challenges and daily challenges pay a little less, so there is more to work towards',
     'You keep every token and prize you already have',
