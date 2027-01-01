@@ -8,12 +8,19 @@ let view = { w: 0, h: 0, k: 1, dpr: 1 }, near = null, playing = null, menuOpen =
 /* ---------- walking ---------- */
 const FOOT = { w: 27, d: 11 };
 const blocked = (x, y) => x < FOOT.w + 8 || x > ROOM.w - FOOT.w - 8 || y < ROOM.wall + 24 || y > ROOM.h - 22 ||
-  Room.solids.some(s => x + FOOT.w > s.x0 && x - FOOT.w < s.x1 && y + 4 > s.y0 && y - FOOT.d < s.y1);
+  Room.solids.some(s => s.there() && x + FOOT.w > s.x0 && x - FOOT.w < s.x1 && y + 4 > s.y0 && y - FOOT.d < s.y1);
 function place() { // stand where this save slot left off
   const { x, y } = Save.data, ok = Number.isFinite(x) && Number.isFinite(y) && !blocked(x, y);
   me.x = ok ? x : ROOM.start.x; me.y = ok ? y : ROOM.start.y; me.dir = ok ? 'down' : 'up'; me.walk = 0;
 }
 place();
+// A decoration can appear right where Fredriks stands. Step him to the nearest free spot so he is never stuck.
+function unstick() {
+  for (let r = 0; r < 400 && blocked(me.x, me.y); r += 8) for (let a = 0; a < 16; a++) {
+    const x = me.x + Math.cos(a * Math.PI / 8) * r, y = me.y + Math.sin(a * Math.PI / 8) * r;
+    if (!blocked(x, y)) { me.x = x; me.y = y; return; }
+  }
+}
 
 const keys = new Set(), KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 addEventListener('keydown', e => {
@@ -60,7 +67,7 @@ function update(dt) {
     if (walked > 120) $('hint').classList.add('gone');
   }
   const was = near;
-  near = SPOTS.find(k => k.around ? Math.abs(me.x - k.x) < 185 && me.y > k.y - 100 && me.y < k.y + 80 : Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
+  near = SPOTS.find(k => k.around ? Math.abs(me.x - k.x) < k.reach && me.y > k.y - 100 && me.y < k.y + 80 : Math.abs(me.x - k.x) < 92 && me.y > k.y && me.y < k.y + 95) || null;
   if (near !== was) {
     $('play').hidden = !near || near.soon; $('soon').hidden = !near || !near.soon; labelPlay();
   }
@@ -102,7 +109,7 @@ let last = 0, saveIn = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t - last) / 1000); last = t;
-  if (playing || Intro.open) return;
+  if (playing || Intro.open || Wheel.open) return;
   time += dt; update(dt); draw();
   if ((saveIn -= dt) < 0) { saveIn = 2; keep(); }
 }
@@ -140,9 +147,9 @@ function labelPlay() {
   if (!near || near.soon) return;
   $('playVerb').textContent = near.verb || 'PLAY'; $('playName').textContent = near.name;
   const all = listFor(near.id), day = near.url && Daily.current().goals.filter(g => g.game === near.id);
-  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : near.id === 'case' ? `${Display.cards().length} of ${DISPLAY.spots} on show · +${Display.bonus()} daily` : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
+  $('playDone').textContent = near.url ? [day.length && `Today ${day.filter(g => g.done).length}/${day.length}`, all.length && `Challenges ${all.filter(c => paid(near.id, c)).length}/${all.length}`].filter(Boolean).join(' · ') : near.id === 'case' ? `${Display.cards().length} of ${DISPLAY.spots} on show · +${Display.bonus()} daily` : near.id === 'wheel' ? `${Decor.won().length} of ${DECOR.length} decorations won` : Save.data.freePacks ? `${Save.data.freePacks} free pack${Save.data.freePacks === 1 ? '' : 's'} waiting` : `${Cards.have(setNow)} of ${Cards.inSet(setNow.id).length} collected`;
 }
-const use = k => k.url ? play(k) : k.id === 'case' ? (openMenu(), Case.show()) : Packs.open();
+const use = k => k.url ? play(k) : k.id === 'case' ? (openMenu(), Case.show()) : k.id === 'wheel' ? Wheel.show() : Packs.open();
 $('play').onclick = () => { if (dragged) dragged = false; else if (near && !near.soon) use(near); };
 $('leave').onclick = leave;
 
@@ -167,6 +174,7 @@ $('music').onclick = () => { Music.toggle(); musicLabel(); }; musicLabel();
 Music.wanted = () => !playing && !Intro.quiet;
 $('toIntro').onclick = () => { closeMenu(); Intro.play(openMenu); };
 $('toBook').onclick = () => Book.show();
+$('toDecor').onclick = () => Decor.show();
 $('toGoals').onclick = showChallenges;
 $('toNotes').onclick = () => page('notes');
 $('toSlots').onclick = $('codeBack').onclick = () => showSlots();
@@ -193,7 +201,7 @@ $('load').onclick = () => {
 };
 
 /* ---------- save slots ---------- */
-const refresh = () => { showTokens(); labelPlay(); Room.redraw('case'); };
+const refresh = () => { showTokens(); labelPlay(); Room.redraw('case'); Room.redraw('wheel'); };
 function showSlots(asking = 0) {
   $('noSave').hidden = Save.working();
   $('slotList').innerHTML = [1, 2, 3].map(n => {

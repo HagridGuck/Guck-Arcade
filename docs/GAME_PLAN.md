@@ -6,7 +6,7 @@
 A browser game, iPhone first, set in an arcade. The arcade is the main hub, and its machines are playable mini games.
 The loop: play games, earn tokens, open packs, spin the wheel, and grow and decorate my arcade.
 
-**Built so far:** the walk-around arcade (build step 1), challenges that pay tokens (step 2), card packs and the display case (step 3) and Basement Brawlers, still in progress. The wheel and the shop do not exist yet.
+**Built so far:** the walk-around arcade (build step 1), challenges that pay tokens (step 2), card packs and the display case (step 3), the prize wheel (step 4A) and Basement Brawlers, still in progress. The shop does not exist yet.
 
 ## Decided
 
@@ -45,7 +45,7 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 - **Cabinets:** sell them at a fixed price in the shop instead of putting them on the wheel.
 - **Duplicates:** wheel prizes leave the wheel once won. Duplicate cards can be sold or traded.
 - **Card sets:** one per cabinet, starting with about 20 Basement Brawlers cards. Some cards come only from challenges.
-- **Starting prices:** wheel spin 10, new cabinet 75.
+- **Starting price:** new cabinet 75.
 
 ## Step 3: card packs
 **3A is built:** earning, the pack machine, opening packs, the collection book and selling. The live numbers are in `arcade/data.js`.
@@ -57,7 +57,17 @@ The loop: play games, earn tokens, open packs, spin the wheel, and grow and deco
 
 **3B is built:** the display case. It holds 5 different cards. Rare adds 1 and ultra adds 2 to the all-three daily bonus, up to 5 a day. The player can also slice packs open by dragging across the top.
 
-Trading cards for wheel spins or store upgrades waits for step 4.
+Trading cards for wheel spins was left out, because cards already sell for tokens. Trading for store upgrades waits for step 4C.
+
+## Step 4: prize wheel, outfits and shop
+**4A is built (v1.6):** the prize wheel and 8 decorations. The live numbers are in `arcade/data.js`.
+- 10 tokens a spin, by swiping or tapping. Odds, set by the owner: decoration 52%, 5 tokens 20%, free card pack 13%, 15 tokens 10%, jackpot of 50 tokens 5%. Slices are drawn as wide as their real chance.
+- A decoration is always one the player is missing. It takes about 16 spins to win all 8. After that the slice pays 3 tokens. A spin returns about 7 of its 10 tokens on average, or about 8 once all are won, so it cannot be farmed.
+- Decorations have set spots, and each can be turned on or off from the menu.
+- Look: an old carnival wheel Fredriks patched with duct tape. His beak is the pointer.
+
+**4B is next:** outfits for Fredriks, added to the wheel.
+**4C:** the shop, including new cabinets.
 
 ## Opening cutscene and music (built, v1.5)
 - Four slides for every new save: Fredriks snacking in the dark, Mom yelling, applying at the arcade, and his first shift with the rules of the game. **Watch the intro** in the menu replays it.
@@ -82,7 +92,7 @@ One step at a time. The owner approves a plan before each step is built.
 1. (Built) Arcade room, token counter, saving, and Basement Brawlers opening from its cabinet.
 2. (Built) Basement Brawlers challenges that pay tokens: clear 1-1 (5), clear 1-2 (5), clear a stage without falling in a pit (10), defeat 100 bugs in total (10), clear 1-1 in under 2 minutes (15). Beating World 1 (10) waits for the bedroom and bathroom stages.
 3. (Built) Card packs, a collection book and a display case.
-4. Prize wheel, decorations and the shop.
+4. Prize wheel and decorations (4A, built), outfits for Fredriks (4B), and the shop (4C).
 5. A small second game in a different genre, to prove new cabinets plug in easily.
 
 Bedroom and bathroom stages for Basement Brawlers can be built between any of these steps.

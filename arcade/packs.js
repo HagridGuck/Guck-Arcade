@@ -20,9 +20,9 @@ const Cards = (() => {
   function buy(set) {
     let got = null;
     Save.change(d => {
-      if (d.tokens < PACK.price) return;
+      const free = d.freePacks > 0; if (!free && d.tokens < PACK.price) return;
       const dry = d.dry[set.id] || 0, pulled = roll(set, d.cards, dry), before = { ...d.cards };
-      d.tokens -= PACK.price;
+      if (free) d.freePacks--; else d.tokens -= PACK.price; // free packs go first
       for (const k of pulled) d.cards[k.id] = (d.cards[k.id] || 0) + 1;
       d.dry[set.id] = pulled.some(k => k.rarity === ORDER[ORDER.length - 1]) ? 0 : dry + 1;
       const seen = {};
@@ -66,7 +66,9 @@ const Packs = (() => {
     buyButton($('buy'), 'Buy a pack');
     $('odds').innerHTML = Cards.ORDER.map(id => `<span><i style="background:${RARITY[id].color}"></i>${RARITY[id].name} ${RARITY[id].chance}%</span>`).join('');
   }
-  function buyButton(b, text) { const short = PACK.price - Save.data.tokens; b.disabled = short > 0; b.textContent = short > 0 ? `${short} more token${short === 1 ? '' : 's'} needed` : `${text} · ${PACK.price} tokens`; }
+  function buyButton(b, text) {
+    const free = Save.data.freePacks; if (free) { b.disabled = false; b.textContent = `Open a free pack (${free} left)`; return; }
+    const short = PACK.price - Save.data.tokens; b.disabled = short > 0; b.textContent = short > 0 ? `${short} more token${short === 1 ? '' : 's'} needed` : `${text} · ${PACK.price} tokens`; }
   function buy() {
     if (pulled) return;
     pulled = Cards.buy(setNow); if (!pulled) return shop();

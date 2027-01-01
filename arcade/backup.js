@@ -25,7 +25,7 @@ const Backup = (() => {
   }
   const typoCheck = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = (h ^ h >>> 20) & 0xfffff; return [15, 10, 5, 0].map(s => LETTERS[h >> s & 31]).join(''); };
 
-  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times, 4 cards, 5 packs since an ultra, 6 today's dailies, 7 display case ---- */
+  /* ---- sections: 1 arcade, 2 Basement Brawlers, 3 best times, 4 cards, 5 packs since an ultra, 6 today's dailies, 7 display case, 8 free packs and decorations ---- */
   function make() {
     const d = Save.data, w = writer(), list = everyChallenge();
     w.section(1, s => {
@@ -47,6 +47,8 @@ const Backup = (() => {
     const q = d.daily; // so that loading a code cannot hand out the same day's tokens twice
     if (q) w.section(6, s => { s.size(q.day).put(q.paid.all, 1); for (const id of q.ids) s.put(q.paid[id], 1).size(q.n[id]); });
     w.section(7, s => { for (const k of Display.cards()) s.put(k.n, 8); });
+    const won = Math.max(0, ...DECOR.filter(k => k.id in d.decor).map(k => k.n));
+    if (won || d.freePacks) w.section(8, s => { s.size(d.freePacks); for (let n = 1; n <= won; n++) { const k = DECOR.find(k => k.n === n), has = k && k.id in d.decor; s.put(has ? 1 : 0, 1); if (has) s.put(d.decor[k.id] ? 1 : 0, 1); } });
     let text = ''; for (let i = 0; i < w.bits.length; i += 5) text += LETTERS[parseInt(w.bits.slice(i, i + 5).padEnd(5, '0'), 2)];
     return 'GA2-' + (text + typoCheck(text)).match(/.{1,4}/g).join('-');
   }
@@ -67,7 +69,7 @@ const Backup = (() => {
       if (!clean.startsWith('GA2') || clean.length < 8) return null;
       const text = clean.slice(3, -4); if (typoCheck(text) !== clean.slice(-4)) return null;
       const r = reader([...text].map(ch => LETTERS.indexOf(ch).toString(2).padStart(5, '0')).join('')), list = everyChallenge();
-      const out = { kind: 'all', arcade: { v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, cards: {}, dry: {}, daily: null, shown: [] }, game: null };
+      const out = { kind: 'all', arcade: { v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, cards: {}, dry: {}, daily: null, shown: [], decor: {}, freePacks: 0 }, game: null };
       for (let id; r.more() && (id = r.get(4));) {
         const s = r.cut(r.get(12));
         if (id === 1) { out.arcade.tokens = s.size(); const top = s.get(8); for (let n = 1; n <= top; n++) if (s.get(1)) { const c = list.find(c => c.n === n); if (c) out.arcade.paid[c.key] = true; } }
@@ -85,6 +87,7 @@ const Backup = (() => {
           for (const id of q.ids) { if (s.get(1)) q.paid[id] = true; const n = s.size(); if (n) q.n[id] = n; }
         }
         else if (id === 7) while (s.more()) { const n = s.get(8), k = CARDS.find(k => k.n === n); if (k) out.arcade.shown.push(k.id); }
+        else if (id === 8) { out.arcade.freePacks = s.size(); for (let n = 1; s.more(); n++) { if (!s.get(1)) continue; const on = s.get(1) === 1, k = DECOR.find(k => k.n === n); if (k) out.arcade.decor[k.id] = on; } }
         else return null; // from a newer version: refuse, rather than load half of it
       }
       return out;
@@ -94,7 +97,7 @@ const Backup = (() => {
   function load(text) {
     const got = read(text); if (!got) return false;
     // the arcade goes first: if that cannot be saved, nothing else is touched
-    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; d.shown = got.arcade.shown; d.intro = true; })) return false;
+    if (got.arcade && !Save.change(d => { d.tokens = got.arcade.tokens; d.paid = got.arcade.paid; d.best = got.arcade.best; d.cards = got.arcade.cards; d.dry = got.arcade.dry; d.daily = got.arcade.daily; d.shown = got.arcade.shown; d.decor = got.arcade.decor; d.freePacks = got.arcade.freePacks; d.intro = true; })) return false;
     if (got.kind === 'arcade') return true;
     return Save.writeGame('bb-save', got.game);
   }

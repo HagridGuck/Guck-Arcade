@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.5">
+<link rel="stylesheet" href="arcade/style.css?v=1.6">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -27,7 +27,7 @@
     <h1>Guck Arcade</h1>
     <button data-close>Back to the arcade</button>
     <button id="toGoals" class="quiet">Challenges</button>
-    <button id="toBook" class="quiet">Card collection</button>
+    <div class="pair"><button id="toBook" class="quiet">Card collection</button><button id="toDecor" class="quiet">Decorations</button></div>
     <button id="toSlots" class="quiet">Save slots</button>
     <div class="pair"><button id="toIntro" class="quiet">Watch the intro</button><button id="toNotes" class="quiet">Patch notes</button></div>
     <div class="pair"><button id="music" class="quiet"></button><button id="sound" class="quiet"></button></div>
@@ -55,6 +55,12 @@
     <p id="caseHelp" class="mid"></p>
     <div id="caseMine"></div>
     <button data-close class="quiet">Back to the arcade</button>
+  </section>
+  <section id="decor" hidden>
+    <h1>Decorations</h1>
+    <p id="decorCount" class="mid"></p>
+    <div id="decorGrid"></div>
+    <button data-main>Back</button>
   </section>
   <section id="one" hidden>
     <div id="oneCard"></div>
@@ -115,6 +121,17 @@
   </section>
 </div>
 
+<div id="wheel" role="dialog" aria-label="Prize wheel" hidden>
+  <div id="wheelBox"><canvas id="wheelPic" role="img" aria-label="Prize wheel. Fredriks's beak points at the prize."></canvas><div id="wheelWon" aria-hidden="true" hidden></div></div>
+  <div id="wheelSide">
+    <p id="wheelSay" role="status"></p>
+    <button id="wheelSpin"></button>
+    <p id="wheelTokens"></p>
+    <ul id="wheelOdds"></ul>
+    <div class="pair"><button id="wheelMore" class="quiet"></button><button id="wheelClose" class="quiet">Leave</button></div>
+  </div>
+</div>
+
 <div id="cabinet" hidden>
   <div id="loading"><p>Starting <span id="loadName"></span>...</p><button id="leave" class="quiet">Back to the arcade</button></div>
 </div>
@@ -138,18 +155,20 @@
 
 <div id="toast" role="status"><div><small id="toastHead"></small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=1.5"></script>
-<script src="arcade/save.js?v=1.5"></script>
-<script src="arcade/backup.js?v=1.5"></script>
-<script src="arcade/sound.js?v=1.5"></script>
-<script src="arcade/music.js?v=1.5"></script>
-<script src="arcade/mascot.js?v=1.5"></script>
-<script src="arcade/cards.js?v=1.5"></script>
-<script src="arcade/room.js?v=1.5"></script>
-<script src="arcade/earn.js?v=1.5"></script>
-<script src="arcade/intro.js?v=1.5"></script>
-<script src="arcade/main.js?v=1.5"></script>
-<script src="arcade/slice.js?v=1.5"></script>
-<script src="arcade/packs.js?v=1.5"></script>
+<script src="arcade/data.js?v=1.6"></script>
+<script src="arcade/save.js?v=1.6"></script>
+<script src="arcade/backup.js?v=1.6"></script>
+<script src="arcade/sound.js?v=1.6"></script>
+<script src="arcade/music.js?v=1.6"></script>
+<script src="arcade/mascot.js?v=1.6"></script>
+<script src="arcade/cards.js?v=1.6"></script>
+<script src="arcade/room.js?v=1.6"></script>
+<script src="arcade/decor.js?v=1.6"></script>
+<script src="arcade/wheel.js?v=1.6"></script>
+<script src="arcade/earn.js?v=1.6"></script>
+<script src="arcade/intro.js?v=1.6"></script>
+<script src="arcade/main.js?v=1.6"></script>
+<script src="arcade/slice.js?v=1.6"></script>
+<script src="arcade/packs.js?v=1.6"></script>
 </body>
 </html>

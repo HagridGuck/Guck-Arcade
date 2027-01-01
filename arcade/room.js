@@ -13,9 +13,12 @@ const Room = (() => {
     { x: 60, y: 1010, w: 64, d: 34, draw: plant }, { x: 1040, y: 1010, w: 64, d: 34, draw: plant },
     { x: STATIONS[0].x, y: STATIONS[0].y, w: 132, d: 62, glow: '#7a5bff', draw: machine },
     { id: 'case', x: STATIONS[1].x, y: STATIONS[1].y, w: 280, d: 54, wide: 330, draw: showcase },
+    { id: 'wheel', x: STATIONS[2].x, y: STATIONS[2].y, w: 140, d: 44, glow: '#ff5a9c', draw: c => { shadow(c, 100); Wheel.stand(c); } },
+    ...DECOR.map(k => ({ id: 'decor-' + k.id, decor: k.id, x: k.x, y: k.y, w: k.w || 0, d: k.d || 0, wide: k.wide, draw: c => { if (k.w) shadow(c, k.w * .8); Decor.draw(k.id, c); } })),
     ...CABINETS.map(k => ({ x: k.x, y: k.y, w: 132, d: 62, cab: k, draw: c => cabinet(c, k) }))
   ];
-  const solids = props.map(p => ({ x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.d, y1: p.y + 6 }));
+  const there = p => !p.decor || Decor.on(p.decor); // decorations only count once won and switched on
+  const solids = props.filter(p => p.w).map(p => ({ there: () => there(p), x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.d, y1: p.y + 6 }));
 
   function shadow(c, w) { c.save(); c.scale(1, .22); const g = c.createRadialGradient(0, 0, w * .2, 0, 0, w * .75); g.addColorStop(0, '#000b'); g.addColorStop(1, '#0000'); c.fillStyle = g; c.fillRect(-w, -w, w * 2, w * 2); c.restore(); }
 
@@ -142,11 +145,13 @@ const Room = (() => {
     k = Math.min(k, Math.sqrt(1.1e7 / (ROOM.w * ROOM.h)));              // stay inside iPhone canvas limits
     if (still) still.width = still.height = 0;
     still = bake(ROOM.w, ROOM.h, k, c => backdrop(c, k));
-    scale = k; props.forEach(bakeProp);
+    scale = k; for (const p of props) if (there(p)) bakeProp(p); else p.pic = null;
   }
   function drawProp(c, p, time) {
+    if (!there(p)) return; if (!p.pic) bakeProp(p);
     c.drawImage(p.pic, p.x - width(p) / 2, p.y - 235, width(p), 250);
     if (p.glow) glow(c, p.x, p.y - 125, 100, 90, p.glow, .3 + Math.sin(time * 2.4) * .07);
+    if (p.decor) { c.save(); c.translate(p.x, p.y); Decor.live(p.decor, c, time); c.restore(); }
     const k = p.cab; if (!k || !k.url) return;
     const img = screens[k.id], x = p.x - 47, y = p.y - 165;
     if (img && img.complete && img.naturalWidth) {
@@ -156,5 +161,5 @@ const Room = (() => {
     }
     glow(c, p.x, p.y - 137, 95, 70, '#ffb054', .2 + Math.sin(time * 5) * .03);
   }
-  return { prepare, redraw, props, solids, drawProp, drawStill: c => c.drawImage(still, 0, 0, ROOM.w, ROOM.h) };
+  return { kit: { FONT, box, grad, glow, neon }, prepare, redraw, props, solids, drawProp, drawStill: c => c.drawImage(still, 0, 0, ROOM.w, ROOM.h) };
 })();

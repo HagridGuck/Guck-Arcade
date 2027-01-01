@@ -1,28 +1,30 @@
 /* The arcade's save file, in three slots. Rules: never lose progress, and never guess.
    To change the format: raise SAVE_VERSION and add a step to MIGRATE that upgrades the version before it. */
-const SAVE_KEY = 'guck-arcade-save', SLOT_KEY = 'guck-arcade-slot', SAVE_VERSION = 5;
+const SAVE_KEY = 'guck-arcade-save', SLOT_KEY = 'guck-arcade-slot', SAVE_VERSION = 6;
 const MIGRATE = {
   1: old => ({ ...old, paid: {}, best: {} }), // challenges paid, and the latest number reported for each
   2: old => ({ ...old, cards: {}, dry: {}, daily: null }), // card copies, packs since the last ultra in each set, daily challenges
   3: old => ({ ...old, shown: [] }), // ids of the cards in the display case
-  4: old => ({ ...old, intro: true }) // has the opening cutscene been seen. Anyone with an older save has already started
+  4: old => ({ ...old, intro: true }), // has the opening cutscene been seen. Anyone with an older save has already started
+  5: old => ({ ...old, decor: {}, freePacks: 0 }) // decorations won (true is on show, false is put away), and free packs not opened yet
 };
 
 const Save = (() => {
   const whole = n => Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.floor(n))) : 0;
-  const fresh = () => ({ v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, cards: {}, dry: {}, daily: null, shown: [], intro: false, x: null, y: null });
+  const fresh = () => ({ v: SAVE_VERSION, tokens: 0, paid: {}, best: {}, cards: {}, dry: {}, daily: null, shown: [], intro: false, decor: {}, freePacks: 0, x: null, y: null });
   const table = t => t && typeof t === 'object' && !Array.isArray(t) ? t : {};
   const parse = raw => { try { return JSON.parse(raw); } catch (e) { return null; } };
   const isNewer = d => !!d && d.v > SAVE_VERSION;
 
   const counts = t => Object.fromEntries(Object.entries(table(t)).map(([k, n]) => [k, whole(n)]).filter(([, n]) => n));
+  const switches = t => Object.fromEntries(Object.entries(table(t)).filter(([, on]) => typeof on === 'boolean'));
   const day = q => q && Number.isInteger(q.day) && Array.isArray(q.ids) ? { day: q.day, ids: q.ids, n: table(q.n), paid: table(q.paid) } : null;
 
   // Returns a usable save, or null if this is not one we understand.
   function upgrade(d) {
     if (!d || typeof d !== 'object' || !Number.isInteger(d.v) || d.v < 1 || d.v > SAVE_VERSION) return null;
     while (d.v < SAVE_VERSION) d = { ...MIGRATE[d.v](d), v: d.v + 1 };
-    return { ...fresh(), ...d, tokens: whole(d.tokens), paid: table(d.paid), best: table(d.best), cards: counts(d.cards), dry: counts(d.dry), daily: day(d.daily), intro: d.intro === true, shown: Array.isArray(d.shown) ? d.shown.filter(id => typeof id === 'string') : [] };
+    return { ...fresh(), ...d, tokens: whole(d.tokens), paid: table(d.paid), best: table(d.best), cards: counts(d.cards), dry: counts(d.dry), daily: day(d.daily), intro: d.intro === true, decor: switches(d.decor), freePacks: whole(d.freePacks), shown: Array.isArray(d.shown) ? d.shown.filter(id => typeof id === 'string') : [] };
   }
 
   // Slot 1 keeps the names used before slots existed, so older progress is simply slot 1.

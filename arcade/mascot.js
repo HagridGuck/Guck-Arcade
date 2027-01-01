@@ -36,7 +36,7 @@ const drawMascot = (() => {
   }
   const stains = () => { oval(-23, -91, 3, 2, '#a9824f88', 0); oval(22, -78, 4, 2.4, '#a9824f77', 0, .4); oval(27, -85, 2, 1.6, '#a9824f88', 0); };
 
-  function headFront(blink, back) {
+  function headFront(blink, back, look = [0, 0]) { // look moves the pupils, for the prize wheel
     const tuft = 'M-31 -124Q-36 -138 -33 -149Q-24 -146 -14 -138Z';
     shape(tuft, FUR[1]); c.save(); c.scale(-1, 1); shape(tuft, FUR[2]); c.restore();
     line('M-31 -143L-24 -134M31 -143L24 -134', '#4a3019', 1.4);
@@ -51,7 +51,7 @@ const drawMascot = (() => {
       oval(13, -114, 10.5, 9.5, '#8d5548', 0); oval(13, -112, 9, 9, '#6f4038', 0);            // tired bags
       line('M6 -103Q13 -99 21 -105', '#6b4436', 1.2);
       oval(13, -116, 7.6, 7.4, fill(['#fff27a', '#f5c81e', '#b57a08'], 13, -116, 8), 1.8);
-      oval(12.4, -115.5, 3, 3.2, '#120c08', 0); c.restore();
+      oval(12.4 + look[0] * s, -115.5 + look[1], 3, 3.2, '#120c08', 0); c.restore();
       oval(13 * s - 2, -118.5, 1.5, 1.5, '#fff', 0);
       c.save(); c.scale(s, 1);
       if (blink) oval(13, -116, 8, 7.8, '#a87f55', 1.8);
@@ -117,7 +117,7 @@ const drawMascot = (() => {
     shape('M27 -115Q40 -114 39 -98Q38 -94 35 -98Q32 -103 25 -103Z', fill(['#8c8378', '#4b443e', '#221d1a'], 31, -106, 11), 2);
     shape('M-8 -134Q-12 -148 -6 -155Q6 -149 10 -139Q2 -132 -8 -134Z', FUR[1]); line('M-5 -148L1 -139', '#4a3019', 1.4);
   }
-  return (ctx, dir, walk, time) => {
+  const draw = (ctx, dir, walk, time) => {
     c = ctx; c.save(); c.lineJoin = c.lineCap = 'round';
     const moving = walk !== 0, blink = time % 3.7 < .13;
     const bob = moving ? Math.abs(Math.sin(walk)) * 3 : Math.sin(time * 2) * .6, sway = moving ? Math.sin(walk * 2) * 2 : Math.sin(time * 2);
@@ -127,4 +127,6 @@ const drawMascot = (() => {
     else { if (dir === 'left') c.scale(-1, 1); profile(walk, sway, blink); }
     c.restore();
   };
+  draw.head = (ctx, blink, look) => { c = ctx; c.save(); c.lineJoin = c.lineCap = 'round'; headFront(blink, false, look); c.restore(); }; // the beak tip is at 0,-94
+  return draw;
 })();
