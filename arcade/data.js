@@ -1,6 +1,5 @@
-/* Everything that is easy to tune lives here: cabinets, room layout, patch notes.
-   Prices, rewards and card odds will be added to this file in later steps. */
-const ARCADE_VERSION = '1.5';
+/* Everything that is easy to tune lives here: cabinets, room layout, prices, rewards, odds and patch notes. */
+const ARCADE_VERSION = '1.6';
 
 const ROOM = { w: 1100, h: 1060, wall: 300, start: { x: 550, y: 640 }, speed: 250 };
 
@@ -101,14 +100,52 @@ const DAILY = {
 // The display case. Each different card on show adds to the bonus for finishing all three dailies, up to `max`.
 const DISPLAY = { spots: 5, max: 5, bonus: { rare: 1, ultra: 2 } };
 
-// Machines you walk up to that are not games.
+// ---------- the prize wheel ----------
+// `chance` must add up to 100, and is how wide that prize is on the wheel, so the wheel never lies.
+// A spin must return less than its price on average, or players could farm tokens. Count a free pack as 14.
+// Now: about 7 of 10, and about 8 once every decoration is won.
+const WHEEL = {
+  price: 10,
+  prizes: {
+    decor:   { chance: 52, color: '#d92f7c', allOwned: 3 }, // one the player is missing. Pays `allOwned` tokens when none are left
+    five:    { chance: 20, color: '#0d7f97', tokens: 5 },
+    pack:    { chance: 13, color: '#6a3fd6', packs: 1 },
+    fifteen: { chance: 10, color: '#d9641a', tokens: 15 },
+    jackpot: { chance: 5,  color: '#ffc53a', tokens: 50, name: 'Jackpot' }
+  },
+  // Clockwise. A prize listed more than once has its chance shared between its slices.
+  slices: ['decor', 'five', 'decor', 'fifteen', 'decor', 'five', 'decor', 'pack', 'jackpot']
+};
+
+// Decorations won from the wheel. Each has its own spot: `x` is its middle and `y` is where it stands (or hangs down to).
+// `w` and `d` are the solid part, left out for things on the wall. `box` is the part of the drawing shown in menus.
+// `n` is its number in backup codes (next: 9). Never change or reuse an `id` or `n` after release. Pictures are in decor.js.
+const DECOR = [
+  { n: 1, id: 'neon', name: 'Neon owl sign', x: 948, y: 226, box: [-46, -92, 92, 92], text: 'It buzzes. So does he.' },
+  { n: 2, id: 'disco', name: 'Disco ball', x: 160, y: 120, box: [-44, -96, 88, 96], text: 'Nobody here can dance.' },
+  { n: 3, id: 'lights', name: 'String lights', x: 550, y: 100, wide: 1100, box: [-60, -104, 120, 76], text: 'Up all year. No regrets.' },
+  { n: 4, id: 'lava', name: 'Lava lamp', x: 1040, y: 560, w: 50, d: 30, box: [-56, -126, 112, 130], text: 'Do not drink. He asked.' },
+  { n: 5, id: 'gumball', name: 'Gumball machine', x: 62, y: 560, w: 54, d: 32, box: [-62, -138, 124, 142], text: 'Every flavor is dust.' },
+  { n: 6, id: 'beanbag', name: 'Beanbag chair', x: 850, y: 950, w: 112, d: 44, wide: 260, box: [-72, -92, 144, 98], text: 'Easy to get into. That is all.' },
+  { n: 7, id: 'plushie', name: 'Giant cricket plushie', x: 1016, y: 810, w: 84, d: 40, box: [-66, -134, 132, 138], text: 'Pays no rent, but it is soft.' },
+  { n: 8, id: 'cone', name: '"Borrowed" traffic cone', x: 78, y: 770, w: 48, d: 28, box: [-42, -82, 84, 86], text: 'The road will be fine.' }
+];
+
+// Machines you walk up to that are not games. `reach` is how far to each side they can be used from.
 const STATIONS = [
   { id: 'packs', name: 'Card packs', verb: 'OPEN', x: 838, y: 350 },
-  { id: 'case', name: 'Display case', verb: 'OPEN', x: 550, y: 850, around: true } // can be reached from behind too
+  { id: 'case', name: 'Display case', verb: 'OPEN', x: 550, y: 850, around: true, reach: 185 }, // can be reached from behind too
+  { id: 'wheel', name: 'Prize wheel', verb: 'SPIN', x: 240, y: 960, around: true, reach: 130 }
 ];
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['1.6', 'Jan 1', 'The prize wheel', [
+    'New prize wheel near the front door. Swipe it to spin for 10 tokens',
+    'Win decorations, tokens, free card packs or the 50 token jackpot',
+    '8 decorations to collect. They appear in your arcade, and you can turn each one on or off in the menu',
+    'Free packs wait for you at the card pack machine'
+  ]],
   ['1.5', 'Dec 31', 'How Fredriks got the job', [
     'New opening cutscene for new saves. It tells the story and explains how the arcade works',
     'Watch it again any time with Watch the intro in the menu',

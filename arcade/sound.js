@@ -38,8 +38,12 @@ const Sound = (() => {
     crunch() { for (const at of [0, .09, .3, .38, .62]) puff(at, .07, 'bandpass', 2600, 1200, .5); },
     yell() { note(0, .5, 'sawtooth', 520, 90, .16); note(0, .7, 'square', 370, 62, .09); note(0, .35, 'triangle', 120, 40, .5); puff(0, .3, 'bandpass', 1800, 500, .3); },
     sigh() { puff(0, 1.15, 'bandpass', 1500, 380, .3); note(.05, .9, 'triangle', 235, 130, .07); },
+    jingle() { [523, 659, 784, 1047].forEach((f, i) => note(i * .09, .3, 'triangle', f, f - 1, .2)); },
+    jackpot() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => { note(i * .1, .34, 'square', f, f - 1, .07); note(i * .1, .4, 'triangle', f, f - 1, .2); }); },
     chime() { note(0, .7, 'sine', 988, 986, .22); note(.2, 1.1, 'sine', 784, 782, .22); }
   };
+  // the wheel's beak hitting a peg. `speed` runs from 0 to 1
+  function clack(speed) { if (ready()) { note(0, .045, 'square', 900 + speed * 500, 260, .05 + speed * .04); puff(0, .03, 'bandpass', 2400, 1400, .25); } }
   // Waits for the sound to switch on, but not for long: a late sound is worse than none.
   function scene(id) {
     if (!on || !ac) return; if (ready()) return SCENE[id](); // no ac means nobody has tapped yet
@@ -48,7 +52,7 @@ const Sound = (() => {
   function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) wake(); else quiet(); return on; }
   for (const n of ['click', 'touchend', 'keydown']) addEventListener(n, wake, true); // before the button's own action, so its sound is ready
   document.addEventListener('visibilitychange', () => { try { if (ac) document.hidden ? ac.suspend() : ac.resume(); } catch (e) {} });
-  return { tear, quiet, snap, scene, wake, toggle, get ctx() { return ac; }, get on() { return on; } };
+  return { tear, quiet, snap, clack, scene, wake, toggle, get ctx() { return ac; }, get on() { return on; } };
 })();
 
 /* A buzz you can feel. Android vibrates. iPhone browsers have no vibration control, but flipping a
