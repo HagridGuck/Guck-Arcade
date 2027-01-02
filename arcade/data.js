@@ -173,81 +173,81 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
-  ['2.2', 'Jan 2', 'Basement Brawlers: fairer final boss', [
+  ['.22', 'Jan 2', 'Basement Brawlers: fairer final boss', [
     'Ability cooldowns in Basement Brawlers are much easier to see',
     'The Porcelain Terror is easier to beat, with a new med pack and boosts to help'
   ]],
-  ['2.1', 'Jan 1', 'Basement Brawlers: the Bathroom', [
+  ['.21', 'Jan 1', 'Basement Brawlers: the Bathroom', [
     'New stage 1-3 in Basement Brawlers, with new monsters and a final boss',
     'Two new challenges: clear stage 1-3, and clear it in under 3 minutes',
     'Your Basement Brawlers progress is better protected, even with the arcade open in two tabs'
   ]],
-  ['2.0', 'Jan 1', 'Didley Hop', [
+  ['.20', 'Jan 1', 'Didley Hop', [
     'New cabinet: Didley Hop. Bounce up a sheet of notebook paper for as long as you can',
     'Tilt your phone to steer, or hold the left or right side of the screen. Arrow keys and controllers work inside the game too',
     'Five new challenges and some new daily challenges pay tokens',
     'Save slots and backup codes keep your Didley Hop progress too'
   ]],
-  ['1.9', 'Jan 1', 'Rags to riches', [
+  ['.19', 'Jan 1', 'Rags to riches', [
     'Four new outfits on the prize wheel: Down on his luck, Booty shorts biker, High life tuxedo and Shadow form',
     'Shadow form is rare, and it moves'
   ]],
-  ['1.8', 'Jan 1', 'Dress code', [
+  ['.18', 'Jan 1', 'Dress code', [
     'Fredriks has outfits! Win them from the prize wheel, in the same slices as decorations',
     'Four to collect: police, firefighter, maid and bikini',
     'New Wardrobe page in the menu, where you choose what he wears'
   ]],
-  ['1.7.1', 'Jan 1', 'Token tune-up', [
+  ['.171', 'Jan 1', 'Token tune-up', [
     'Challenges and daily challenges pay a little less, so there is more to work towards',
     'You keep every token and prize you already have',
     'The prize wheel now lists what you can win, without the chances'
   ]],
-  ['1.7', 'Jan 1', 'More elbow room', [
+  ['.17', 'Jan 1', 'More elbow room', [
     'The arcade is much bigger, with more space between the machines and decorations',
     'Everything has a new spot. The prize wheel is still near the front door, on the left',
     'Fredriks walks a little faster'
   ]],
-  ['1.6.1', 'Jan 1', 'Cutscene touch-ups', [
+  ['.161', 'Jan 1', 'Cutscene touch-ups', [
     'Fredriks now eats his pizza with his own arm in the opening cutscene',
     'Redrew his beak in the first scene',
     'He now holds his job application properly'
   ]],
-  ['1.6', 'Jan 1', 'The prize wheel', [
+  ['.16', 'Jan 1', 'The prize wheel', [
     'New prize wheel near the front door. Swipe it to spin for 10 tokens',
     'Win decorations, tokens, free card packs or the 50 token jackpot',
     '8 decorations to collect. They appear in your arcade, and you can turn each one on or off in the menu',
     'Free packs wait for you at the card pack machine'
   ]],
-  ['1.5', 'Dec 31', 'How Fredriks got the job', [
+  ['.15', 'Dec 31', 'How Fredriks got the job', [
     'New opening cutscene for new saves. It tells the story and explains how the arcade works',
     'Watch it again any time with Watch the intro in the menu',
     'Upbeat background music in the arcade, with its own on/off button'
   ]],
-  ['1.4', 'Dec 31', 'Slice and show off', [
+  ['.14', 'Dec 31', 'Slice and show off', [
     'Drag across the top of a pack to slice it open yourself. Tapping still works',
     'New display case in the arcade. Show off 5 cards',
     'Rare and ultra cards on display add up to 5 tokens to your bonus for finishing all three dailies',
     'First arcade sounds, with an on/off button in the menu'
   ]],
-  ['1.3', 'Dec 31', 'Card packs', [
+  ['.13', 'Dec 31', 'Card packs', [
     'New card pack machine, with 20 cards to collect from Basement Brawlers and the arcade',
     'Collection book in the menu, where you can also sell cards',
     'Three daily challenges worth up to 40 tokens a day',
     'Every stage clear now pays 1 token'
   ]],
-  ['1.2', 'Dec 31', 'Three save slots', [
+  ['.12', 'Dec 31', 'Three save slots', [
     'Three save slots, each with its own arcade and game progress',
     'Your existing progress is in slot 1',
     'One short backup code now covers the arcade and your games together',
     'Old save codes still work'
   ]],
-  ['1.1', 'Dec 31', 'Earn your first tokens', [
+  ['.11', 'Dec 31', 'Earn your first tokens', [
     'Five Basement Brawlers challenges now pay tokens',
     'Stages you already cleared pay out the next time you open the game',
     'New Challenges page in the menu',
     'New sign on the arcade wall'
   ]],
-  ['1.0', 'Dec 31', 'The doors are open', [
+  ['.10', 'Dec 31', 'The doors are open', [
     'Walk around Guck Arcade as Fredriks, the arcade\'s mascot',
     'Play Basement Brawlers from its cabinet',
     'Token counter added. Earning tokens comes in the next update',

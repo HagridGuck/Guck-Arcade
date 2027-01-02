@@ -19,6 +19,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Tokens are earned by playing only. No real-money purchases.
 - All characters, cards and art are original.
 - Every player-facing update adds a patch notes entry, newest first.
+- The game is not version 1.0 until the owner says it is finished. Only the owner decides that. Until then arcade versions count .23, .24 and so on, and Basement Brawlers counts .27, .28 and so on.
 - Commit to Git after each working step, with a plain-English message.
 - Before saying a step is done, run it in a browser at phone size and check for console errors.
 
@@ -47,7 +48,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - Raise the `?v=` in its `url` in `data.js` after changing it.
 
 ## Existing game: games/basement-brawlers/index.html
-- One self-contained file, working today at v1.16. Stages 1-1 to 1-3 are built.
+- One self-contained file, working today at v.27. Stages 1-1 to 1-3 are built.
 - Saves to localStorage: `bb-save`, or `bb-save-2` and `bb-save-3` for the other slots (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`. Change the save only through `store(s => ...)`, which rereads the device first. An unreadable save is copied to the same name plus `-damaged`.
 - Has save codes starting `BB1.`, shown only when played outside the arcade. Keep old codes loading. `readCode` and `backup.js` cap stages cleared at 3, so raise both when adding stages.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.

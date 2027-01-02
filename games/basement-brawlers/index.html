@@ -33,7 +33,6 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 .stages button{position:relative;overflow:hidden;margin:0;min-height:66px;padding:6px;font-size:13px}
 .stages button:disabled{background:#2a2138;border-color:#4a4058;color:#8a8098}
 .soon{position:absolute;left:-4px;right:-4px;top:50%;transform:translateY(-50%) rotate(-6deg);background:#ffd23f;color:#2a1400;font:bold 12px ui-monospace,Menlo,monospace;padding:3px;pointer-events:none;white-space:nowrap}
-.world>.soon{top:70%;transform:translateY(-50%) rotate(-2deg)}
 #pad{position:absolute;inset:0;pointer-events:none;display:none}
 .k{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff80;display:flex;align-items:center;justify-content:center;text-align:center;font:bold 11px/1.1 ui-monospace,Menlo,monospace;text-shadow:1px 1px #000;overflow:hidden}
 .dark .k{background:#140f1ca0}.dark #ka{background:#b3361bc0}
@@ -288,7 +287,7 @@ function paintMold(f){
  px(2,-16,12,3,'#5a7a3a');for(const x of[3,8,12])px(x,-16,1,2,'#e8f0c0');
  for(const[x,y]of[[-12,-30],[18,-32-k],[-20,-26+k]])px(x,y,3,3,'#8aa878');
 }
-// the final boss of the bathroom: a big, slow, moldy pile
+// the boss of the bathroom: a big, slow, moldy pile
 function paintPoop(f,up){
  const k=f?2:0,r=['#33200c','#5c3c18','#8a6028'];
  oval(0,-14,50,15,r);oval(-2+k,-36,38,15,r);oval(3-k,-56,27,13,r);oval(0,-72,16,11,r);
@@ -340,7 +339,7 @@ const STAGES={
   spider:[600,1000,1560,1740,2150,2450,2780,3250,3600,4040],dropper:[430,870,1190,1700,2010,2390,2860,3150,3520,3880],jumbo:[1120,1680,2520,3300,4100],
   fly:[380,620,840,1060,1400,1620,1900,2140,2440,2660,3020,3220,3400,3660,3900,4120],
   coins:[[260,124,5],[522,110,3],[902,108,4],[1090,104,3],[1325,104,3],[1420,86,3],[1960,96,4],[2064,112,4],[2630,116,3],[2935,100,3],[3010,82,3],[3455,116,3],[3705,112,3],[3945,116,3]]},
- 3:{name:'The Bathroom',boss:'FINAL BOSS: THE PORCELAIN TERROR',bossType:'poop',check:2500,arena:4500,len:4884,
+ 3:{name:'The Bathroom',boss:'BOSS: THE PORCELAIN TERROR',bossType:'poop',check:2500,arena:4500,len:4884,
   pits:[[500,56],[880,60],[1280,176],[1800,60],[2040,64],[2660,64],[2920,204],[3500,60],[3780,64],[4100,60]],
   plats:[[240,142,90,'sink'],[370,104,56,'shelf'],[640,152,54,'toilet'],[760,112,56,'shelf'],[960,140,100,'tub'],[1100,104,56,'shelf'],[1170,148,90,'sink'],
    [1300,146,42,'move',22,.03],[1394,122,42,'move',24,.026],[1600,140,110,'tub'],[1730,100,56,'shelf'],[1950,152,54,'toilet'],[2180,140,80,'sink'],
@@ -905,10 +904,11 @@ function finish(win){
 function toSelect(){checkpoint=0;state='select';$('where').textContent=`Stage 1-${stage}: ${STAGES[stage].name}`;show('select')}
 function toMap(){
  state='map';checkpoint=0;readSave();const soon='<span class="soon">COMING SOON</span>',names=['Living Room','Kitchen','Bathroom','Bedroom'];
- $('worlds').innerHTML='<div class="world"><b>WORLD 1: Basement Apartment</b><div class="stages">'+names.map((n,i)=>{
+ const world=(title,stages)=>`<div class="world"><b>${title}</b><div class="stages">${stages}</div></div>`;
+ $('worlds').innerHTML=world('WORLD 1: Basement Apartment',names.map((n,i)=>{
    const id=i+1,built=!!STAGES[id],open=built&&save.cleared>=i;
-   return `<button ${open?`data-stage="${id}"`:'disabled'}>1-${id} ${n}${save.cleared>=id?' ★':''}${built&&!open?'<br>🔒 Clear 1-'+i:''}${built?'':soon}</button>`}).join('')+
-  '</div></div>'+[2,3].map(w=>`<div class="world" style="min-height:62px;opacity:.75"><b>WORLD ${w}: ???</b>${soon}</div>`).join('');
+   return `<button ${open?`data-stage="${id}"`:'disabled'}>1-${id} ${n}${save.cleared>=id?' ★':''}${built&&!open?'<br>🔒 Clear 1-'+i:''}${built?'':soon}</button>`}).join(''))+
+  world('WORLD 2: ???',[1,2,3,4].map(n=>`<button disabled>2-${n} ???${soon}</button>`).join(''));
  $('worlds').querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{loadStage(+b.dataset.stage);toSelect()});
  show('map');
 }
@@ -944,23 +944,23 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
- ['1.16','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room','James\'s Roar no longer cuts a Hot Sauce boost short','Clicking a button with the mouse no longer stops a hero you are moving with the keyboard','Cedes reaches further with her claws, so she can hit big bosses without bumping into them']],
- ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
- ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
- ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
- ['1.12','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
- ['1.11','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],
- ['1.10','Dec 30','Menu music',['An original, goofy chase tune on the menus, with an on/off button']],
- ['1.9','Dec 30','Save codes and patch notes',['Back up progress with a save code and restore it on any device','Added this patch notes page']],
- ['1.8','Dec 30','Hotbox and Zoomies',['Hotbox smoke now dazes enemies','Hotbox and Zoomies stop at ledges']],
- ['1.7','Dec 30','Baron Buzz arena',['Added counters and pipes to reach the boss']],
- ['1.6','Dec 30','Stage 1-2: The Kitchen',['New stage with flies and the mini boss Baron Buzz','Mid-stage cutscene','World and stage select, with stage unlocking']],
- ['1.5','Dec 30','Balance and team upgrades',['James deals slightly less damage, Jared slightly more','Team upgrades that boost every hero']],
- ['1.4','Dec 30','Fixes and hero upgrades',['Upgrades are now per hero','Fixed ? boxes and heart pickups']],
- ['1.3','Dec 30','God King James',['New title and flaming maul for James','Button haptics on supported phones']],
- ['1.2','Dec 29','16-bit overhaul',['New sprites and backgrounds','Jared throws joints','Bonus boxes, coins, upgrade shop, pits and more enemies']],
- ['1.1','Dec 29','Sharper art',['Bigger enemy hitboxes and better aim for Jared']],
- ['1.0','Dec 29','Launch',['Stage 1-1: The Living Room, with four heroes']]
+ ['.26','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room','James\'s Roar no longer cuts a Hot Sauce boost short','Clicking a button with the mouse no longer stops a hero you are moving with the keyboard','Cedes reaches further with her claws, so she can hit big bosses without bumping into them']],
+ ['.25','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
+ ['.24','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
+ ['.23','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
+ ['.22','Dec 31','Arcade challenges',['Five challenges now pay Guck Arcade tokens when you play from the cabinet','Save codes now include your bug count, and old codes still work']],
+ ['.21','Dec 31','Guck Arcade',['Basement Brawlers now has its own cabinet in Guck Arcade','New EXIT TO ARCADE button on the menus when you play from the cabinet']],
+ ['.20','Dec 30','Menu music',['An original, goofy chase tune on the menus, with an on/off button']],
+ ['.19','Dec 30','Save codes and patch notes',['Back up progress with a save code and restore it on any device','Added this patch notes page']],
+ ['.18','Dec 30','Hotbox and Zoomies',['Hotbox smoke now dazes enemies','Hotbox and Zoomies stop at ledges']],
+ ['.17','Dec 30','Baron Buzz arena',['Added counters and pipes to reach the boss']],
+ ['.16','Dec 30','Stage 1-2: The Kitchen',['New stage with flies and the mini boss Baron Buzz','Mid-stage cutscene','World and stage select, with stage unlocking']],
+ ['.15','Dec 30','Balance and team upgrades',['James deals slightly less damage, Jared slightly more','Team upgrades that boost every hero']],
+ ['.14','Dec 30','Fixes and hero upgrades',['Upgrades are now per hero','Fixed ? boxes and heart pickups']],
+ ['.13','Dec 30','God King James',['New title and flaming maul for James','Button haptics on supported phones']],
+ ['.12','Dec 29','16-bit overhaul',['New sprites and backgrounds','Jared throws joints','Bonus boxes, coins, upgrade shop, pits and more enemies']],
+ ['.11','Dec 29','Sharper art',['Bigger enemy hitboxes and better aim for Jared']],
+ ['.10','Dec 29','Launch',['Stage 1-1: The Living Room, with four heroes']]
 ];
 $('posts').innerHTML=PATCHES.map(([v,d,t,l],i)=>`<div class="post"><b>v${v}: ${t}</b><br>${d}${i?'':' · LATEST'}<ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`).join('');
 
