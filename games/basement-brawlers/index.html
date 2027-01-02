@@ -1030,7 +1030,7 @@ const STORY={
   {d:160,who:'JAMES',text:'Ooh. Time for a victory snack.',draw:t=>fridgeScene(0,ease(t,60,174,110),false,t<110)},
   {d:90,text:'',draw:t=>fridgeScene(ease(t,0,1,30),174,false),on:{1:()=>beep(180,.25,'triangle',.08,120)}},
   {d:120,text:'Every single fly turns to look at him.',draw:t=>fridgeScene(1,174,t>30),on:{31:()=>{beep(90,.6,'sawtooth',.12,60);shake=6}}},
-  {d:200,text:'He slowly... closes... the door.',draw:t=>fridgeScene(1-ease(t,40,1,130),174,t<165),on:{170:()=>beep(110,.15,'square',.12,-60)}}],
+  {d:200,text:'He slowly... closes... the door.',draw:t=>fridgeScene(1-ease(t-40,0,1,130),174,t<165),on:{170:()=>beep(110,.15,'square',.12,-60)}}],
  3:[
   {d:150,who:'CEDES',text:'That was the last of them. The home is SAVED!',draw:t=>{room(2,300);squashedBugs(0);for(const id in HOME)if(id!=='cedes')actor(id,HOME[id],id==='jared'?-1:1,0);actor('cedes',HOME.cedes,1,7,FLOOR-Math.abs(Math.sin(t/11))*10)}},
   {d:130,who:'JARED',text:'Cool. I gotta use the bathroom.',draw:t=>{room(2,300);squashedBugs(0);for(const id in HOME)if(id!=='jared')actor(id,HOME[id],1,0);walker('jared',ease(t,178,214,100),1,t<100)}},
@@ -1044,9 +1044,9 @@ const STORY={
 };
 // play the scene that leads into this stage
 function tellStory(){story=STORY[stage];st=0;SEEN.add(stage);state='story';show(null);$('pad').style.display='none'}
-function endStory(){story=null;shake=0;state='play';show(null)}
+function endStory(){story=null;shake=0;tick=0;state='play';show(null)}
 function beatAt(t){for(const b of story){if(t<b.d)return[b,t];t-=b.d}return null}
-function stepStory(){st++;const now=beatAt(st);if(!now)return endStory();now[0].on?.[now[1]]?.()}
+function stepStory(){st++;tick++;const now=beatAt(st);if(!now)return endStory();now[0].on?.[now[1]]?.()}
 function wrap(s,n){const out=[''];for(const w of s.split(' '))(out[out.length-1]+' '+w).trim().length>n?out.push(w):out[out.length-1]=(out[out.length-1]+' '+w).trim();return out}
 function drawStory(){
  const now=beatAt(st);if(!now)return;const[b,t]=now,k=b.zoom||1.4,sx=shake>0?(Math.random()-.5)*shake*.4:0;if(shake>0)shake--;
@@ -1065,7 +1065,6 @@ function drawStory(){
  if(st>70){g.textAlign='right';g.font='bold 8px monospace';g.fillStyle='#000';g.fillText('TAP TO SKIP',W-5,H-4);g.fillStyle='#fff';g.fillText('TAP TO SKIP',W-6,H-5)}
 }
 const skipStory=()=>{if(state==='story'&&st>70)endStory()};
-addEventListener('pointerup',skipStory);addEventListener('keydown',e=>{if(!e.repeat)skipStory()});
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
@@ -1170,12 +1169,13 @@ function stepCut(){
  if(cut<130&&cut%26===1){shake=18;beep(55,.3,'sawtooth',.14,-20);try{navigator.vibrate?.(60)}catch(e){}}
  else if(cut>=130&&cut%90===0){shake=10;beep(50,.3,'sawtooth',.08,-20)}
 }
-addEventListener('pointerup',endCut);addEventListener('keydown',e=>{if(!e.repeat)endCut()}); // a key still held from running does not skip it
+// these come after the game's own key handling, so the key that skips a scene does not also jump, attack or pause
+addEventListener('pointerup',()=>{endCut();skipStory()});addEventListener('keydown',e=>{if(!e.repeat){endCut();skipStory()}}); // a key still held from running does not skip it
 function loop(t){
  acc+=Math.min(100,t-last);last=t;
  while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='story')stepStory();if(state==='play'){if(!winT)run.t++;update();for(const k in press)delete press[k];
   for(let i=0;i<3;i++){const k=$('k'+(i+1));k.querySelector('i').style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%';const s=P.cd[i]>0?Math.ceil(P.cd[i]/60):'',n=k.querySelector('b');if(n.textContent!==String(s))n.textContent=s}}}
- if(P&&state!=='title'&&state!=='select'){if(state!=='play'&&state!=='cut')shake=0;draw()}
+ if(P&&state!=='title'&&state!=='select'){if(!['play','cut','story'].includes(state))shake=0;draw()}
  requestAnimationFrame(loop);
 }
 fit();portraits();

@@ -14,7 +14,7 @@ const CABINETS = [
   },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
-    url: 'games/basement-brawlers/index.html?v=.27', saveKey: 'bb-save',
+    url: 'games/basement-brawlers/index.html?v=.27.1', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
