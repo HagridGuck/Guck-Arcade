@@ -118,4 +118,5 @@ The bedroom stage for Basement Brawlers can be built between any of these steps.
 - The game is 2 worlds of 4 stages each. World 2 is not planned yet; the owner has a separate idea for it.
 - World 1, the basement apartment: living room (built), kitchen (built), bathroom (built, with a moldy poop boss, labelled BOSS because more stages follow), bedroom (1-4, not built). The giant cricket boss once planned for the bathroom is unused.
 - Septic and black mold monsters are in the bathroom. Planned and not built yet: sprinkler water elementals.
+- Story scenes (built, v.23): the fridge full of flies before the Kitchen, and the occupied bathroom before the Bathroom.
 - The kitchen cutscene (stomping above) and the bathroom cutscene (stomping, slurred yelling, children crying) hint at the next world.

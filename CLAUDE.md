@@ -34,6 +34,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - To add a card: add it to `CARDS` in `data.js` with the next `n`, and a picture with the same id in `cards.js`. To add a set: add it to `SETS`. The pack machine and book only show the first set for now, so a second set needs a way to choose.
 - `wheel.js`: the prize wheel, its odds and its screen. Prizes are in `WHEEL` in `data.js`. `decor.js`: decoration pictures and the Decorations page. To add a decoration: add it to `DECOR` in `data.js` with the next `n` and its spot in the room, and a picture with the same id in `decor.js`.
 - `outfits.js`: Fredriks's outfits and the Wardrobe page. To add one: add it to `OUTFITS` in `data.js` with the next `n`, and its parts with the same id in `outfits.js`. Check it from the front, back and both sides, standing and walking. `rare` in `data.js` makes one turn up less often.
+- `menu.js`: the scene at the top of the menu and the progress on its four tiles.
 - `mascot.js`: draws Fredriks. To have him hold something, pass `bend` and then draw `drawMascot.forearm`, never an extra arm or hand on top. `room.js`: draws the room. `main.js`: walking, menus, opening and closing games.
 - Art style: the hub is smooth, detailed cartoon art drawn in code. The mini games stay 16-bit pixel art.
 - A game runs in an iframe and sends `{type, game}` to the hub: `ready` once loaded, `exit` to leave, `report` with an `id` and a running total or result, checked against `CHALLENGES` and paid once, and `event` with an `id` and a count for something that just happened, such as `clear` or `bug`, used for `DAILY` and the stage clear token.
@@ -51,6 +52,7 @@ Read `docs/GAME_PLAN.md` before planning or building a feature.
 - One self-contained file, working today at v.27. Stages 1-1 to 1-3 are built.
 - Saves to localStorage: `bb-save`, or `bb-save-2` and `bb-save-3` for the other slots (coins, hero and team upgrades, stages cleared, bugs defeated) and `bb-music`. Change the save only through `store(s => ...)`, which rereads the device first. An unreadable save is copied to the same name plus `-damaged`.
 - Has save codes starting `BB1.`, shown only when played outside the arcade. Keep old codes loading. `readCode` and `backup.js` cap stages cleared at 3, so raise both when adding stages.
+- Story scenes play before stages 2 and 3, listed beat by beat in `STORY`. They play on NEXT STAGE, or the first time into a stage not yet cleared.
 - Useful functions: `finish(win)` ends a stage, `loadStage(n)` picks one, `STAGES` holds level data, `PATCHES` holds patch notes.
 - Its coins are separate from arcade tokens.
 - `window.claude?.hot` calls are leftovers from where it was first hosted and do nothing elsewhere.

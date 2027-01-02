@@ -14,7 +14,7 @@ const CABINETS = [
   },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
-    url: 'games/basement-brawlers/index.html?v=1.16', saveKey: 'bb-save',
+    url: 'games/basement-brawlers/index.html?v=.27', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
@@ -173,6 +173,11 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['.23', 'Jan 2', 'A fresh coat of paint', [
+    'The menu has a new look, with Fredriks in the arcade, big picture buttons and your progress at a glance',
+    'Basement Brawlers has new story scenes before the Kitchen and the Bathroom',
+    'Version numbers now start with a point. Version 1.0 is saved for when the game is finished'
+  ]],
   ['.22', 'Jan 2', 'Basement Brawlers: fairer final boss', [
     'Ability cooldowns in Basement Brawlers are much easier to see',
     'The Porcelain Terror is easier to beat, with a new med pack and boosts to help'

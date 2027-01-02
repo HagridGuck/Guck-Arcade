@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040e">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arcade/style.css?v=1.9">
+<link rel="stylesheet" href="arcade/style.css?v=.23">
 </head>
 <body>
 <canvas id="room" aria-label="Guck Arcade. Drag or use arrow keys to walk."></canvas>
@@ -23,14 +23,24 @@
 
 <div id="menu" hidden>
   <section id="main">
-    <canvas id="portrait" width="560" height="510"></canvas>
-    <h1>Guck Arcade</h1>
+    <h1 id="sign"><span>Guck</span> <span>Arcade</span></h1>
+    <canvas id="portrait" width="600" height="400" role="img" aria-label="Fredriks in the arcade"></canvas>
+    <div id="mainButtons">
     <button data-close>Back to the arcade</button>
-    <div class="pair"><button id="toGoals" class="quiet">Challenges</button><button id="toBook" class="quiet">Card collection</button></div>
-    <div class="pair"><button id="toWardrobe" class="quiet">Wardrobe</button><button id="toDecor" class="quiet">Decorations</button></div>
-    <button id="toSlots" class="quiet">Save slots</button>
-    <div class="pair"><button id="toIntro" class="quiet">Watch the intro</button><button id="toNotes" class="quiet">Patch notes</button></div>
-    <div class="pair"><button id="music" class="quiet"></button><button id="sound" class="quiet"></button></div>
+    <div id="tiles">
+      <button id="toGoals" class="tile goal"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1a0b22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M13 7h22v10a11 11 0 0 1-22 0z" fill="#ffd23f"/><path d="M13 10H6c0 8 3 11 9 11M35 10h7c0 8-3 11-9 11" fill="none"/><path d="M21 28h6v8h-6z" fill="#e0a020"/><path d="M13 36h22v6H13z" fill="#8a5428"/><path d="m24 11 2 4 4 .6-3 3 .8 4.400-3.800-2-3.800 2 .8-4.400-3-3 4-.6z" fill="#fff" stroke="none"/></g></svg><b>Challenges</b><small id="goalNote"></small><i><u id="goalBar"></u></i></button>
+      <button id="toBook" class="tile book"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1a0b22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="11" width="20" height="29" rx="3" fill="#5ab4ff" transform="rotate(-14 16 25)"/><rect x="22" y="11" width="20" height="29" rx="3" fill="#6fe08a" transform="rotate(14 32 25)"/><rect x="13" y="7" width="22" height="33" rx="3" fill="#fff3d0"/><path d="m24 14 3 7 7 .6-5.400 4.600 1.700 7-6.300-3.800-6.300 3.800 1.700-7L14 21.600l7-.6z" fill="#ff8a3c"/></g></svg><b>Cards</b><small id="bookNote"></small><i><u id="bookBar"></u></i></button>
+      <button id="toWardrobe" class="tile wear"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1a0b22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M16 7 5 14l4 10 6-2v19h18V22l6 2 4-10-11-7c-2 6-14 6-16 0z" fill="#f4eee0"/><path d="M18 24h12M21 31h6" stroke="#c83c70"/></g></svg><b>Wardrobe</b><small id="wearNote"></small><i><u id="wearBar"></u></i></button>
+      <button id="toDecor" class="tile decor"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1a0b22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M15 6h18l7 18H8z" fill="#ff5ab8"/><path d="M22 24h4v15h-4z" fill="#c9c3dc"/><path d="M13 39h22v5H13z" fill="#7e5bef"/><circle cx="24" cy="15" r="4" fill="#fff6c0" stroke="none"/></g></svg><b>Decorations</b><small id="decorNote"></small><i><u id="decorBar"></u></i></button>
+    </div>
+    <div id="tools">
+      <button id="toSlots" class="quiet"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M8 8h26l6 6v26H8zM15 8v10h16V8M15 40V27h18v13"/></svg><b>Slots</b></button>
+      <button id="toIntro" class="quiet"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M7 19h34v21H7zM7 19l3-10 32 2-1 8M18 10l5 9M30 11l5 8M20 25l10 5-10 5z"/></svg><b>Intro</b></button>
+      <button id="toNotes" class="quiet"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M11 6h19l8 8v28H11zM17 19h14M17 27h14M17 35h8"/></svg><b>Notes</b></button>
+      <button id="music" class="quiet"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M18 36V10l21-4v26"/><circle cx="12" cy="36" r="7" fill="currentColor"/><circle cx="33" cy="32" r="7" fill="currentColor"/></svg><b>Music</b></button>
+      <button id="sound" class="quiet"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M7 18h8l11-10v32L15 30H7zM33 17q6 7 0 14M38 11q11 13 0 26"/></svg><b>Sound</b></button>
+    </div>
+    </div>
   </section>
   <section id="challenges" hidden>
     <h1>Challenges</h1>
@@ -161,7 +171,7 @@
 
 <div id="toast" role="status"><div><small id="toastHead"></small><b id="toastText"></b></div><span id="toastPay"></span></div>
 
-<script src="arcade/data.js?v=2.2"></script>
+<script src="arcade/data.js?v=.23"></script>
 <script src="arcade/save.js?v=1.8"></script>
 <script src="arcade/backup.js?v=2.1"></script>
 <script src="arcade/sound.js?v=1.6"></script>
@@ -174,8 +184,9 @@
 <script src="arcade/wheel.js?v=1.9"></script>
 <script src="arcade/earn.js?v=1.6"></script>
 <script src="arcade/intro.js?v=1.6.1"></script>
-<script src="arcade/main.js?v=2.0"></script>
+<script src="arcade/main.js?v=.23"></script>
 <script src="arcade/slice.js?v=1.6"></script>
 <script src="arcade/packs.js?v=1.6"></script>
+<script src="arcade/menu.js?v=.23"></script>
 </body>
 </html>
