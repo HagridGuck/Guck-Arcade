@@ -952,17 +952,30 @@ function actor(id,x,f,pose,y=FLOOR){drawHero(id,x,y,f,pose);if(id==='james')maul
 function room(n,cam){const was=stage,pits=PITS;stage=n;PITS=[];drawBack(cam);stage=was;PITS=pits}
 const walker=(id,x,f,moving,y)=>actor(id,x,f,moving?2+(tick/6|0)%4:(tick/28|0)%2,y);
 const beast=(key,paint,x,y,f,k,flip)=>{const c=sprite(key,90,70,44,54,paint);if(!flip)return blit(c,44,54,x,y,f,k);g.save();g.translate(x,y);g.scale(1,-1);blit(c,44,54,0,0,f,k);g.restore()};
-function web(x,y){g.strokeStyle='#ffffffb0';g.lineWidth=.6;g.beginPath();for(const[a,b,c,d]of[[-9,-30,8,-18],[7,-34,-6,-12],[-10,-16,10,-22],[-4,-38,9,-27]]){g.moveTo(x+a,y+b);g.lineTo(x+c,y+d)}g.stroke()}
+// cobwebs draped over a hero: torn fans of web, sagging strands and a trailing end. Drawn as pixel art, once per hero
+function paintWeb(w,h){
+ const line=pts=>{for(const[c,o,lw]of[['#f2f0ff',0,1.1]]){a.strokeStyle=c;a.lineWidth=lw;a.beginPath();pts(o);a.stroke()}};
+ const sag=(x1,y1,x2,y2,d)=>line(o=>{a.moveTo(x1+o,y1+o);a.quadraticCurveTo((x1+x2)/2+o,(y1+y2)/2+d+o,x2+o,y2+o)});
+ // a fan: spokes from one corner, joined by rows of drooping threads
+ const fan=(cx,cy,r,from,to)=>{const n=4,at=(i,k)=>{const q=from+(to-from)*i/(n-1),l=r*k*(i%2?.88:1);return[cx+Math.cos(q)*l,cy+Math.sin(q)*l]};
+  for(let i=0;i<n;i++)sag(cx,cy,...at(i,1),1);
+  for(const k of[.5,.9])for(let i=0;i<n-1;i++)sag(...at(i,k),...at(i+1,k),r*k*.17)};
+ fan(-w*.75,-h*.98,h*.55,-.1,1.75);fan(w*.8,-h*.62,h*.42,1.3,3.3);fan(w*.15,-h*1.08,h*.24,.2,2.9);
+ sag(-w*.8,-h*.75,w*.85,-h*.5,h*.16);sag(-w*.7,-h*.38,w*.7,-h*.72,h*.2);
+ sag(w*.8,-h*.62,w*1.15,-2,h*.08);sag(-w*.75,-h*.98,-w*1.1,-h*.2,-h*.06);
+ for(const[x,y]of[[-w*.35,-h*.56],[w*.3,-h*.4],[w*.05,-h*.86],[w*1.02,-h*.22]]){a.fillStyle='#fff';a.fillRect(x-1,y-1,3,4)}
+}
+function web(id,x,y,f){const{w,h}=HEROES[id],c=sprite('web'+id,140,120,70,104,()=>paintWeb(Math.max(w*1.25,22),h*2));g.globalAlpha=.8;blit(c,70,104,x,y,f);g.globalAlpha=1}
 // the Living Room: the heroes clamber over the beaten Couch Widow
 function widowScene(t,cheer){
  room(1,0);beast('bo0',()=>paintSpider(0,RAMP.boss),190,FLOOR-40,1,2.4,true);
  ['james','jared','cedes','coco'].forEach((id,i)=>{
   const end=[300,268,116,80][i],x=cheer?end:ease(t-i*16,40-i*6,end,170),over=Math.max(0,1-Math.abs(x-190)/58),y=FLOOR-over*42,f=cheer&&i<2?-1:1;
   if(cheer&&id==='james'){actor(id,x,f,6,y-Math.abs(Math.sin(t/9))*7)}else walker(id,x,f,!cheer&&x<end&&x>40-i*6,y);
-  web(x,y)});
+  web(id,x,y,f)});
 }
-// the Kitchen: Coco and a very full fridge. open runs from 0 (shut) to 1
-function fridgeScene(open,cocoX,looking,moving){
+// the Kitchen: James and a very full fridge. open runs from 0 (shut) to 1
+function fridgeScene(open,heroX,looking,moving){
  room(2,300);
  const x=214,y=70,w=66,h=FLOOR-y;
  R('#141a1e',x-2,y-2,w+4,h+2);
@@ -976,7 +989,7 @@ function fridgeScene(open,cocoX,looking,moving){
  const dw=Math.max(8,w*(1-open*.88)),dx=x+w-dw+(open>0?open*14:0);
  R('#141a1e',dx-1,y-1,dw+2,h+1);R(grad(y,FLOOR,'#f4f8fa','#8c9ea8'),dx,y,dw,h);R('#6a7a82',dx,y+40,dw,2);
  if(dw>20){R('#4a5a62',dx+4,y+14,3,20);R('#4a5a62',dx+4,y+50,3,28);R('#d44',dx+dw-18,y+10,6,6);R('#48c',dx+dw-30,y+20,6,6)}
- walker('coco',cocoX,1,moving);
+ walker('james',heroX,1,moving);maulFire(heroX,FLOOR,1,false);
 }
 const HOME={james:96,jared:178,cedes:138,coco:64};
 function squashedBugs(cam){
@@ -991,7 +1004,10 @@ function hall(cam){
  const x=HALLDOOR-26-cam;
  R('#2a160a',x-5,71,62,113);R(grad(75,FLOOR,'#b88a58','#6e4a2a'),x,75,52,108);
  for(const[a,b,c,d]of[[7,83,38,36],[7,130,38,44]]){R('#5a3a20',x+a,b,c,d);R('#a87c4e',x+a+2,b+2,c-4,d-4)}
- R('#ffe474',x+6,124,5,5);R('#fff',x+17,92,18,12);R('#203048',x+23,95,6,6);
+ R('#ffe474',x+6,124,5,5);// a hand-painted sign hanging from a nail
+ g.strokeStyle='#d8c8a0';g.lineWidth=.8;g.beginPath();g.moveTo(x+8,88);g.lineTo(x+26,80);g.lineTo(x+44,88);g.stroke();R('#c8c8d8',x+25,79,2,2);
+ R('#2a160a',x+2,87,48,34);R('#f4e4b8',x+4,89,44,30);g.textAlign='center';g.font='bold 8px monospace';g.fillStyle='#7c1c2a';
+ ['LITTLE','ROGUES','ROOM'].forEach((l,i)=>g.fillText(l,x+26,97+i*9.5));
 }
 const FRIENDS={james:82,cedes:124,coco:52};
 function team(cam,look){for(const id in FRIENDS)walker(id,FRIENDS[id]-cam,look&&id!=='coco'?-1:1,false)}
@@ -1011,10 +1027,10 @@ const STORY={
  2:[
   {d:230,text:'The Couch Widow is down. The heroes climb over, covered in web.',draw:t=>widowScene(t)},
   {d:150,who:'JAMES',text:'Victory! The home is SAVED!',draw:t=>widowScene(t,true)},
-  {d:160,who:'COCO',text:'Ooh. Time for a victory snack.',draw:t=>fridgeScene(0,ease(t,60,188,110),false,t<110)},
-  {d:90,text:'',draw:t=>fridgeScene(ease(t,0,1,30),188,false),on:{1:()=>beep(180,.25,'triangle',.08,120)}},
-  {d:120,text:'Every single fly turns to look at her.',draw:t=>fridgeScene(1,188,t>30),on:{31:()=>{beep(90,.6,'sawtooth',.12,60);shake=6}}},
-  {d:200,text:'She slowly... closes... the door.',draw:t=>fridgeScene(1-ease(t,40,1,130),188,t<165),on:{170:()=>beep(110,.15,'square',.12,-60)}}],
+  {d:160,who:'JAMES',text:'Ooh. Time for a victory snack.',draw:t=>fridgeScene(0,ease(t,60,174,110),false,t<110)},
+  {d:90,text:'',draw:t=>fridgeScene(ease(t,0,1,30),174,false),on:{1:()=>beep(180,.25,'triangle',.08,120)}},
+  {d:120,text:'Every single fly turns to look at him.',draw:t=>fridgeScene(1,174,t>30),on:{31:()=>{beep(90,.6,'sawtooth',.12,60);shake=6}}},
+  {d:200,text:'He slowly... closes... the door.',draw:t=>fridgeScene(1-ease(t,40,1,130),174,t<165),on:{170:()=>beep(110,.15,'square',.12,-60)}}],
  3:[
   {d:150,who:'CEDES',text:'That was the last of them. The home is SAVED!',draw:t=>{room(2,300);squashedBugs(0);for(const id in HOME)if(id!=='cedes')actor(id,HOME[id],id==='jared'?-1:1,0);actor('cedes',HOME.cedes,1,7,FLOOR-Math.abs(Math.sin(t/11))*10)}},
   {d:130,who:'JARED',text:'Cool. I gotta use the bathroom.',draw:t=>{room(2,300);squashedBugs(0);for(const id in HOME)if(id!=='jared')actor(id,HOME[id],1,0);walker('jared',ease(t,178,214,100),1,t<100)}},
