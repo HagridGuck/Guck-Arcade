@@ -14,7 +14,7 @@ const CABINETS = [
   },
   {
     id: 'basement-brawlers', name: 'Basement Brawlers', x: 750, y: 350,
-    url: 'games/basement-brawlers/index.html?v=1.15', saveKey: 'bb-save',
+    url: 'games/basement-brawlers/index.html?v=1.16', saveKey: 'bb-save',
     marquee: ['BASEMENT', 'BRAWLERS'], screens: 'arcade/img/basement-brawlers.png', frames: 3,
     color: '#a8321c', dark: '#5c160e', trim: '#ffd23f'
   },
@@ -173,6 +173,10 @@ const STATIONS = [
 
 // Newest first. Add one entry for every update players can see.
 const PATCHES = [
+  ['2.2', 'Jan 2', 'Basement Brawlers: fairer final boss', [
+    'Ability cooldowns in Basement Brawlers are much easier to see',
+    'The Porcelain Terror is easier to beat, with a new med pack and boosts to help'
+  ]],
   ['2.1', 'Jan 1', 'Basement Brawlers: the Bathroom', [
     'New stage 1-3 in Basement Brawlers, with new monsters and a final boss',
     'Two new challenges: clear stage 1-3, and clear it in under 3 minutes',

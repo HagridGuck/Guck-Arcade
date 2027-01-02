@@ -40,8 +40,11 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 .k.down,.dark .k.down{background:#ffd23f99}
 .k label{position:absolute;inset:0;overflow:hidden;opacity:0}
 .k label input{width:100%;height:100%;margin:0;transform:scale(3)}
-.k i{position:absolute;left:0;bottom:0;width:100%;background:#000a}
+.k i{position:absolute;left:0;top:0;width:100%;background:#5c5866}
 .k span{position:relative}
+#k1,.dark #k1{background:#d9660f}#k2,.dark #k2{background:#168a4a}#k3,.dark #k3{background:#7a45d6}
+#k1.down,#k2.down,#k3.down{background:#ffd23f}
+.k b{position:absolute;left:0;right:0;bottom:5px;font-size:14px;color:#fff;text-shadow:1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
 #kl{left:12px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kr{left:96px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kj{right:12px;bottom:20px;width:74px;height:74px}
@@ -60,7 +63,7 @@ textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monos
 <canvas id="game" width="768" height="432"></canvas>
 <div id="pad">
 <div class="k" id="kl">◀</div><div class="k" id="kr">▶</div>
-<div class="k" id="k1"><i></i><span></span></div><div class="k" id="k2"><i></i><span></span></div><div class="k" id="k3"><i></i><span></span></div>
+<div class="k" id="k1"><i></i><span></span><b></b></div><div class="k" id="k2"><i></i><span></span><b></b></div><div class="k" id="k3"><i></i><span></span><b></b></div>
 <div class="k" id="ka">ATK</div><div class="k" id="kj">JUMP</div>
 </div>
 
@@ -345,7 +348,9 @@ const STAGES={
    [3220,140,100,'tub'],[3360,100,56,'shelf'],[3620,152,54,'toilet'],[3860,142,90,'sink'],[3990,108,56,'shelf'],[4260,140,90,'sink'],
    // boss room: a toilet and towel shelves to escape the big one
    [4520,148,54,'toilet'],[4590,108,70,'shelf'],[4730,108,70,'shelf'],[4815,148,54,'toilet']],
-  boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122]],
+  boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122],
+   // a med pack before the boss room, and two boosts inside it
+   [4420,122,'heart'],[4666,122,'power'],[4706,122,'speed']],
   cricket:[],spider:[],dropper:[],jumbo:[],fly:[],
   septic:[320,430,700,760,1040,1160,1520,1680,1900,2200,2330,2590,2820,3170,3320,3420,3700,3920,4040,4330],
   mold:[620,820,1220,1570,1980,2260,2470,2780,3240,3600,3850,4200,4400],moldrop:[450,1000,1740,2140,2520,3400,3700,4170],bigseptic:[1120,2380,3300,4300],
@@ -482,7 +487,7 @@ let P,foes,shots,fx,texts,items,traps,cam,tick=0,state='title',heroId='james',sh
 const keys={},press={};
 
 function foe(type,x,y){
- const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},poop:{hp:620,w:58,h:46,dmg:22},septic:{hp:45,w:30,h:24,dmg:11},bigseptic:{hp:110,w:42,h:34,dmg:15},mold:{hp:55,w:28,h:30,dmg:10},moldrop:{hp:35,w:24,h:24,dmg:10},boss:{hp:520,w:56,h:36,dmg:16}}[type];
+ const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},poop:{hp:485,w:58,h:46,dmg:22/1.5},septic:{hp:45,w:30,h:24,dmg:11},bigseptic:{hp:110,w:42,h:34,dmg:15},mold:{hp:55,w:28,h:30,dmg:10},moldrop:{hp:35,w:24,h:24,dmg:10},boss:{hp:520,w:56,h:36,dmg:16}}[type];
  const hp=Math.round(s.hp*TOUGH[stage].hp);
  return {type,x,y,vx:0,vy:0,f:-1,...s,hp,max:hp,stun:0,hurt:0,cd:60+Math.random()*60,anchor:y,ground:false,act:''};
 }
@@ -497,7 +502,7 @@ function reset(){
  d.fly.forEach((x,i)=>foes.push(foe('fly',x,104+i%3*14)));
  for(const t of['septic','bigseptic','mold'])d[t]?.forEach(x=>foes.push(foe(t,x,FLOOR)));
  d.moldrop?.forEach(x=>foes.push(foe('moldrop',x,40)));
- plats=PLATS;boxes=BOXES.map(([x,y],i)=>[x,y,['coins','coins','heart','coins','star','coins','power','speed'][i%8],false,0]);
+ plats=PLATS;boxes=BOXES.map(([x,y,k],i)=>[x,y,k||['coins','coins','heart','coins','star','coins','power','speed'][i%8],false,0]);
  coins=[];const row=(x,y,n)=>{for(let i=0;i<n;i++)coins.push([x+i*14,y])};
  d.coins.forEach(c=>row(...c));
  if(checkpoint){P.x=P.safe=CHECK;foes=foes.filter(e=>e.x>CHECK+80);coins=coins.filter(c=>c[0]>CHECK)}
@@ -559,7 +564,7 @@ function attack(){
  P.chain=P.chainT>0?(P.chain+1)%3:0;P.chainT=40;const fin=P.chain===2;
  if(heroId==='james'){P.atk=fin?26:19;strike(...front(fin?52:44,40),fin?30:18,P.f*(fin?5:1.5),fin?-4.5:-1.5,18);ring(P.x+P.f*24,P.y-22,fin?22:14,'#ff7b25');burst(P.x+P.f*28,P.y-20,'#ffb13b',fin?16:7,3);beep(130,.12,'sawtooth',.05,-60)}
  else if(heroId==='jared'){P.atk=fin?18:12;for(let i=0;i<(fin?3:1);i++)shoot({kind:'cig',vx:P.f*6,vy:fin?(i-1)*1.2:0,dmg:fin?10:11,life:38});beep(700,.05,'triangle',.04,200)}
- else if(heroId==='cedes'){P.atk=fin?20:13;if(fin)P.vx=P.f*4;strike(...front(fin?48:38,28),fin?24:13,P.f*(fin?4:1),fin?-4:-1.5,16);burst(P.x+P.f*26,P.y-14,'#fff',6);beep(400,.07,'sawtooth',.04,300)}
+ else if(heroId==='cedes'){P.atk=fin?20:13;if(fin)P.vx=P.f*4;strike(...front(fin?52:44,28),fin?24:13,P.f*(fin?4:1),fin?-4:-1.5,16);burst(P.x+P.f*26,P.y-14,'#fff',6);beep(400,.07,'sawtooth',.04,300)}
  else{P.atk=fin?24:17;if(fin){shoot({kind:'cookie',vx:P.f*3.5,vy:-3,g:.22,r:5,dmg:12,blast:30,bdmg:20})}else{strike(...front(36,30),13,P.f*2,-2,15);shoot({kind:'flour',vx:P.f*4.5,dmg:7,life:22})}beep(300,.08,'triangle',.05,100)}
  P.atk=Math.max(6,Math.round(P.atk/mult('atk')));
  if(!P.ground&&P.vy>-1)P.vy=-1.8; // air juggle
@@ -571,7 +576,7 @@ function skill(i){
  if(heroId==='james'){
   if(i==0)go('spin',80);
   if(i==1){go('flop',120);P.vy=-7.5;P.vx=P.f*3;P.ground=false}
-  if(i==2){P.buff=360;P.hp=Math.min(P.max,P.hp+25);ring(P.x,P.y-20,90,'#f55');shake=14;beep(70,.5,'sawtooth',.1,-30);for(const e of foes)if(Math.abs(e.x-P.x)<130&&e.hp>0){e.stun=120;damage(e,6,P.f,-3,120)}}
+  if(i==2){P.buff=Math.max(P.buff,360);P.hp=Math.min(P.max,P.hp+25);ring(P.x,P.y-20,90,'#f55');shake=14;beep(70,.5,'sawtooth',.1,-30);for(const e of foes)if(Math.abs(e.x-P.x)<130&&e.hp>0){e.stun=120;damage(e,6,P.f,-3,120)}}
  }else if(heroId==='jared'){
   if(i==0){for(let k=-3;k<=3;k++)shoot({kind:'cig',vx:P.f*(5.5-Math.abs(k)*.3),vy:k*.8,dmg:13,life:45});P.atk=18}
   if(i==1){go('dash',16);P.inv=80;P.vx=P.f*8;traps.push({kind:'smoke',x:P.x,y:P.y-12,t:150});smokeStun(P.x,P.y-12)}
@@ -706,13 +711,13 @@ function updateFoes(){
    const rage=e.hp<e.max/2;
    if(e.act){e.vx=0;
     if(--e.wind<=0){
-     if(e.act==='slam'){shake=16;ring(e.x,e.y-4,110,'#8a6028');burst(e.x,e.y-4,'#5c3c18',26,5);beep(55,.4,'sawtooth',.12,-20);if(Math.abs(P.x-e.x)<78&&P.y>FLOOR-24&&hurtPlayer(24,e.x))poison()}
-     else for(let k=0;k<(rage?4:2);k++)shots.push({kind:'glob',foe:1,poison:1,x:e.x,y:e.y-34,vx:e.f*Math.max(.8,Math.abs(dx)/75)*(.7+k*.3),vy:-3,g:.08,life:160,dmg:16,r:7});
+     if(e.act==='slam'){shake=16;ring(e.x,e.y-4,110,'#8a6028');burst(e.x,e.y-4,'#5c3c18',26,5);beep(55,.4,'sawtooth',.12,-20);if(Math.abs(P.x-e.x)<78&&P.y>FLOOR-24&&hurtPlayer(28/1.5,e.x))poison()}
+     else for(let k=0;k<(rage?4:2);k++)shots.push({kind:'glob',foe:1,poison:1,x:e.x,y:e.y-34,vx:e.f*Math.max(.8,Math.abs(dx)/75)*(.7+k*.3),vy:-3,g:.08,life:160,dmg:20/1.5,r:7});
      e.act='';e.cd=rage?80:115}
    }else{e.f=Math.sign(dx)||1;e.vx=Math.abs(dx)>24?e.f*(rage?.42:.3):0;
     if(e.ground&&--e.cd<=0){const r=Math.random();
      if(r<.2&&foes.filter(f=>f.hp>0&&f!==e&&f.x>cam).length<2){foes.push(foe('septic',cam+24,FLOOR-40));e.cd=90;break}
-     e.act=Math.abs(dx)<90?'slam':'lob';e.wind=e.act==='slam'?50:40;say(e.x,e.y-e.h-14,e.act==='slam'?'!! SLAM !!':'! SPLAT !','#f55',e.wind);beep(90,.5,'sawtooth',.06,60)}
+     e.act=Math.abs(dx)<90?'slam':'lob';e.wind=e.act==='slam'?65:52;say(e.x,e.y-e.h-14,e.act==='slam'?'!! SLAM !!':'! SPLAT !','#f55',e.wind);beep(90,.5,'sawtooth',.06,60)}
    }
    physics(e,.3);
   }else{ // Couch Widow mini boss
@@ -939,6 +944,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.16','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room','James\'s Roar no longer cuts a Hot Sauce boost short','Clicking a button with the mouse no longer stops a hero you are moving with the keyboard','Cedes reaches further with her claws, so she can hit big bosses without bumping into them']],
  ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
  ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
  ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
@@ -997,9 +1003,12 @@ document.querySelectorAll('.k').forEach(k=>{const l=document.createElement('labe
 const buzz=()=>{try{navigator.vibrate?.(15)}catch(e){}};
 // touch: each finger tracked, so you can slide between left and right
 const fingers=new Map(),MAP={kl:'left',kr:'right',kj:'jump',ka:'atk',k1:'s0',k2:'s1',k3:'s2'};
+let wasHeld=new Set();
 function sync(){
  const held=new Set(fingers.values());
- for(const id in MAP){const k=MAP[id],on=held.has(id);if(on&&!keys[k])press[k]=1;keys[k]=on;$(id).classList.toggle('down',on)}
+ // only let go of buttons a finger or the mouse was holding, so clicking one does not release a held keyboard key
+ for(const id in MAP){const k=MAP[id],on=held.has(id);if(on){if(!keys[k])press[k]=1;keys[k]=true}else if(wasHeld.has(id))keys[k]=false;$(id).classList.toggle('down',on)}
+ wasHeld=held;
 }
 const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.k')?.id;
 addEventListener('pointerdown',e=>{audio();if(state!=='play')return;const id=at(e);if(id){fingers.set(e.pointerId,id);sync();if(e.pointerType==='touch')buzz()}else{const r=cv.getBoundingClientRect();if(e.clientX>r.left+r.width*.75&&e.clientY>r.top&&e.clientY<r.top+r.height*.14)pause()}});
@@ -1008,7 +1017,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(fingers.de
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fingers.clear();pause()}});
-addEventListener('blur',()=>{fingers.clear();sync()}); // switching windows with a key held would leave it stuck down
+addEventListener('blur',()=>{fingers.clear();sync();for(const k in keys)keys[k]=false}); // switching windows with a key held would leave it stuck down
 
 function fit(){
  const s=$('stage'),w=s.clientWidth,h=s.clientHeight,k=Math.min(w/W,h/H);
@@ -1039,7 +1048,7 @@ addEventListener('pointerup',endCut);addEventListener('keydown',e=>{if(!e.repeat
 function loop(t){
  acc+=Math.min(100,t-last);last=t;
  while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='play'){if(!winT)run.t++;update();for(const k in press)delete press[k];
-  for(let i=0;i<3;i++){const b=$('k'+(i+1)).firstElementChild;b.style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%'}}}
+  for(let i=0;i<3;i++){const k=$('k'+(i+1));k.querySelector('i').style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%';const s=P.cd[i]>0?Math.ceil(P.cd[i]/60):'',n=k.querySelector('b');if(n.textContent!==String(s))n.textContent=s}}}
  if(P&&state!=='title'&&state!=='select'){if(state!=='play'&&state!=='cut')shake=0;draw()}
  requestAnimationFrame(loop);
 }
