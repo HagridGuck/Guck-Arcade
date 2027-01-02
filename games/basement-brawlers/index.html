@@ -44,7 +44,7 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 .k span{position:relative}
 #k1,.dark #k1{background:#d9660f}#k2,.dark #k2{background:#168a4a}#k3,.dark #k3{background:#7a45d6}
 #k1.down,#k2.down,#k3.down{background:#ffd23f}
-.k b{position:absolute;left:0;right:0;bottom:5px;font-size:14px;color:#ffd23f}
+.k b{position:absolute;left:0;right:0;bottom:5px;font-size:14px;color:#fff;text-shadow:1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
 #kl{left:12px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kr{left:96px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kj{right:12px;bottom:20px;width:74px;height:74px}
@@ -576,7 +576,7 @@ function skill(i){
  if(heroId==='james'){
   if(i==0)go('spin',80);
   if(i==1){go('flop',120);P.vy=-7.5;P.vx=P.f*3;P.ground=false}
-  if(i==2){P.buff=360;P.hp=Math.min(P.max,P.hp+25);ring(P.x,P.y-20,90,'#f55');shake=14;beep(70,.5,'sawtooth',.1,-30);for(const e of foes)if(Math.abs(e.x-P.x)<130&&e.hp>0){e.stun=120;damage(e,6,P.f,-3,120)}}
+  if(i==2){P.buff=Math.max(P.buff,360);P.hp=Math.min(P.max,P.hp+25);ring(P.x,P.y-20,90,'#f55');shake=14;beep(70,.5,'sawtooth',.1,-30);for(const e of foes)if(Math.abs(e.x-P.x)<130&&e.hp>0){e.stun=120;damage(e,6,P.f,-3,120)}}
  }else if(heroId==='jared'){
   if(i==0){for(let k=-3;k<=3;k++)shoot({kind:'cig',vx:P.f*(5.5-Math.abs(k)*.3),vy:k*.8,dmg:13,life:45});P.atk=18}
   if(i==1){go('dash',16);P.inv=80;P.vx=P.f*8;traps.push({kind:'smoke',x:P.x,y:P.y-12,t:150});smokeStun(P.x,P.y-12)}
@@ -944,7 +944,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
- ['1.16','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room']],
+ ['1.16','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room','James\'s Roar no longer cuts a Hot Sauce boost short','Clicking a button with the mouse no longer stops a hero you are moving with the keyboard']],
  ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
  ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
  ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
@@ -1003,9 +1003,12 @@ document.querySelectorAll('.k').forEach(k=>{const l=document.createElement('labe
 const buzz=()=>{try{navigator.vibrate?.(15)}catch(e){}};
 // touch: each finger tracked, so you can slide between left and right
 const fingers=new Map(),MAP={kl:'left',kr:'right',kj:'jump',ka:'atk',k1:'s0',k2:'s1',k3:'s2'};
+let wasHeld=new Set();
 function sync(){
  const held=new Set(fingers.values());
- for(const id in MAP){const k=MAP[id],on=held.has(id);if(on&&!keys[k])press[k]=1;keys[k]=on;$(id).classList.toggle('down',on)}
+ // only let go of buttons a finger or the mouse was holding, so clicking one does not release a held keyboard key
+ for(const id in MAP){const k=MAP[id],on=held.has(id);if(on){if(!keys[k])press[k]=1;keys[k]=true}else if(wasHeld.has(id))keys[k]=false;$(id).classList.toggle('down',on)}
+ wasHeld=held;
 }
 const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.k')?.id;
 addEventListener('pointerdown',e=>{audio();if(state!=='play')return;const id=at(e);if(id){fingers.set(e.pointerId,id);sync();if(e.pointerType==='touch')buzz()}else{const r=cv.getBoundingClientRect();if(e.clientX>r.left+r.width*.75&&e.clientY>r.top&&e.clientY<r.top+r.height*.14)pause()}});
@@ -1014,7 +1017,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(fingers.de
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fingers.clear();pause()}});
-addEventListener('blur',()=>{fingers.clear();sync()}); // switching windows with a key held would leave it stuck down
+addEventListener('blur',()=>{fingers.clear();sync();for(const k in keys)keys[k]=false}); // switching windows with a key held would leave it stuck down
 
 function fit(){
  const s=$('stage'),w=s.clientWidth,h=s.clientHeight,k=Math.min(w/W,h/H);
