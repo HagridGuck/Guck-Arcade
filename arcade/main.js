@@ -158,20 +158,18 @@ $('leave').onclick = leave;
 /* ---------- menu ---------- */
 let armed = 0;
 const disarm = () => { armed = 0; $('load').textContent = 'Load code'; };
-function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; }
-function openMenu() { if (menuOpen) return; letGo(); menuOpen = true; $('menu').hidden = false; page('main'); portrait(); }
+function page(id) { for (const s of document.querySelectorAll('#menu section')) s.hidden = s.id !== id; $('menu').scrollTop = 0; if (id === 'main') portrait(); }
+function openMenu() { if (menuOpen) return; letGo(); menuOpen = true; $('menu').hidden = false; page('main'); }
 function closeMenu() { menuOpen = false; labelPlay(); $('menu').hidden = true; if (document.activeElement) document.activeElement.blur(); }
-function portrait() {
-  const cv = $('portrait'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-  c.translate(cv.width / 2, cv.height - 14); c.scale(2.75, 2.75); drawMascot(c, 'down', 0, 1, false, Wardrobe.now());
-}
+// the front page is drawn by menu.js. The wardrobe calls this when he changes clothes
+function portrait() { Menu.show(); }
 const showTokens = () => $('tokens').textContent = Save.data.tokens.toLocaleString('en-US');
 $('menuBtn').onclick = openMenu;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMenu);
 document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => page('main'));
-const soundLabel = () => $('sound').textContent = 'Sound: ' + (Sound.on ? 'On' : 'Off');
+const soundLabel = () => { $('sound').classList.toggle('off', !Sound.on); $('sound').setAttribute('aria-label', 'Sound: ' + (Sound.on ? 'On' : 'Off')); };
 $('sound').onclick = () => { Sound.toggle(); soundLabel(); }; soundLabel();
-const musicLabel = () => $('music').textContent = 'Music: ' + (Music.on ? 'On' : 'Off');
+const musicLabel = () => { $('music').classList.toggle('off', !Music.on); $('music').setAttribute('aria-label', 'Music: ' + (Music.on ? 'On' : 'Off')); };
 $('music').onclick = () => { Music.toggle(); musicLabel(); }; musicLabel();
 Music.wanted = () => !playing && !Intro.quiet;
 $('toIntro').onclick = () => { closeMenu(); Intro.play(openMenu); };
