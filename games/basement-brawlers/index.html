@@ -40,8 +40,11 @@ button{font:bold 15px ui-monospace,Menlo,monospace;color:#fff;background:#b3361b
 .k.down,.dark .k.down{background:#ffd23f99}
 .k label{position:absolute;inset:0;overflow:hidden;opacity:0}
 .k label input{width:100%;height:100%;margin:0;transform:scale(3)}
-.k i{position:absolute;left:0;bottom:0;width:100%;background:#000a}
+.k i{position:absolute;left:0;top:0;width:100%;background:#5c5866}
 .k span{position:relative}
+#k1,.dark #k1{background:#d9660f}#k2,.dark #k2{background:#168a4a}#k3,.dark #k3{background:#7a45d6}
+#k1.down,#k2.down,#k3.down{background:#ffd23f}
+.k b{position:absolute;left:0;right:0;bottom:5px;font-size:14px;color:#ffd23f}
 #kl{left:12px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kr{left:96px;bottom:24px;width:72px;height:72px;font-size:24px}
 #kj{right:12px;bottom:20px;width:74px;height:74px}
@@ -60,7 +63,7 @@ textarea{flex:none;width:100%;max-width:520px;font:16px ui-monospace,Menlo,monos
 <canvas id="game" width="768" height="432"></canvas>
 <div id="pad">
 <div class="k" id="kl">◀</div><div class="k" id="kr">▶</div>
-<div class="k" id="k1"><i></i><span></span></div><div class="k" id="k2"><i></i><span></span></div><div class="k" id="k3"><i></i><span></span></div>
+<div class="k" id="k1"><i></i><span></span><b></b></div><div class="k" id="k2"><i></i><span></span><b></b></div><div class="k" id="k3"><i></i><span></span><b></b></div>
 <div class="k" id="ka">ATK</div><div class="k" id="kj">JUMP</div>
 </div>
 
@@ -345,7 +348,9 @@ const STAGES={
    [3220,140,100,'tub'],[3360,100,56,'shelf'],[3620,152,54,'toilet'],[3860,142,90,'sink'],[3990,108,56,'shelf'],[4260,140,90,'sink'],
    // boss room: a toilet and towel shelves to escape the big one
    [4520,148,54,'toilet'],[4590,108,70,'shelf'],[4730,108,70,'shelf'],[4815,148,54,'toilet']],
-  boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122]],
+  boxes:[[180,122],[300,80],[318,80],[700,80],[800,66],[1060,90],[1200,80],[1218,80],[1620,80],[1790,122],[1980,80],[2280,80],[2370,122],[2590,56],[2780,90],[3250,80],[3268,80],[3560,90],[3840,80],[4200,122],[4218,122],[4236,122],
+   // a med pack before the boss room, and two boosts inside it
+   [4420,122,'heart'],[4666,122,'power'],[4706,122,'speed']],
   cricket:[],spider:[],dropper:[],jumbo:[],fly:[],
   septic:[320,430,700,760,1040,1160,1520,1680,1900,2200,2330,2590,2820,3170,3320,3420,3700,3920,4040,4330],
   mold:[620,820,1220,1570,1980,2260,2470,2780,3240,3600,3850,4200,4400],moldrop:[450,1000,1740,2140,2520,3400,3700,4170],bigseptic:[1120,2380,3300,4300],
@@ -482,7 +487,7 @@ let P,foes,shots,fx,texts,items,traps,cam,tick=0,state='title',heroId='james',sh
 const keys={},press={};
 
 function foe(type,x,y){
- const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},poop:{hp:620,w:58,h:46,dmg:22},septic:{hp:45,w:30,h:24,dmg:11},bigseptic:{hp:110,w:42,h:34,dmg:15},mold:{hp:55,w:28,h:30,dmg:10},moldrop:{hp:35,w:24,h:24,dmg:10},boss:{hp:520,w:56,h:36,dmg:16}}[type];
+ const s={cricket:{hp:30,w:28,h:22,dmg:8},jumbo:{hp:90,w:40,h:32,dmg:13},spider:{hp:40,w:30,h:22,dmg:10},dropper:{hp:26,w:26,h:20,dmg:9},fly:{hp:22,w:26,h:22,dmg:9},bossfly:{hp:520,w:56,h:40,dmg:16},poop:{hp:485,w:58,h:46,dmg:22/1.5},septic:{hp:45,w:30,h:24,dmg:11},bigseptic:{hp:110,w:42,h:34,dmg:15},mold:{hp:55,w:28,h:30,dmg:10},moldrop:{hp:35,w:24,h:24,dmg:10},boss:{hp:520,w:56,h:36,dmg:16}}[type];
  const hp=Math.round(s.hp*TOUGH[stage].hp);
  return {type,x,y,vx:0,vy:0,f:-1,...s,hp,max:hp,stun:0,hurt:0,cd:60+Math.random()*60,anchor:y,ground:false,act:''};
 }
@@ -497,7 +502,7 @@ function reset(){
  d.fly.forEach((x,i)=>foes.push(foe('fly',x,104+i%3*14)));
  for(const t of['septic','bigseptic','mold'])d[t]?.forEach(x=>foes.push(foe(t,x,FLOOR)));
  d.moldrop?.forEach(x=>foes.push(foe('moldrop',x,40)));
- plats=PLATS;boxes=BOXES.map(([x,y],i)=>[x,y,['coins','coins','heart','coins','star','coins','power','speed'][i%8],false,0]);
+ plats=PLATS;boxes=BOXES.map(([x,y,k],i)=>[x,y,k||['coins','coins','heart','coins','star','coins','power','speed'][i%8],false,0]);
  coins=[];const row=(x,y,n)=>{for(let i=0;i<n;i++)coins.push([x+i*14,y])};
  d.coins.forEach(c=>row(...c));
  if(checkpoint){P.x=P.safe=CHECK;foes=foes.filter(e=>e.x>CHECK+80);coins=coins.filter(c=>c[0]>CHECK)}
@@ -706,13 +711,13 @@ function updateFoes(){
    const rage=e.hp<e.max/2;
    if(e.act){e.vx=0;
     if(--e.wind<=0){
-     if(e.act==='slam'){shake=16;ring(e.x,e.y-4,110,'#8a6028');burst(e.x,e.y-4,'#5c3c18',26,5);beep(55,.4,'sawtooth',.12,-20);if(Math.abs(P.x-e.x)<78&&P.y>FLOOR-24&&hurtPlayer(24,e.x))poison()}
-     else for(let k=0;k<(rage?4:2);k++)shots.push({kind:'glob',foe:1,poison:1,x:e.x,y:e.y-34,vx:e.f*Math.max(.8,Math.abs(dx)/75)*(.7+k*.3),vy:-3,g:.08,life:160,dmg:16,r:7});
+     if(e.act==='slam'){shake=16;ring(e.x,e.y-4,110,'#8a6028');burst(e.x,e.y-4,'#5c3c18',26,5);beep(55,.4,'sawtooth',.12,-20);if(Math.abs(P.x-e.x)<78&&P.y>FLOOR-24&&hurtPlayer(28/1.5,e.x))poison()}
+     else for(let k=0;k<(rage?4:2);k++)shots.push({kind:'glob',foe:1,poison:1,x:e.x,y:e.y-34,vx:e.f*Math.max(.8,Math.abs(dx)/75)*(.7+k*.3),vy:-3,g:.08,life:160,dmg:20/1.5,r:7});
      e.act='';e.cd=rage?80:115}
    }else{e.f=Math.sign(dx)||1;e.vx=Math.abs(dx)>24?e.f*(rage?.42:.3):0;
     if(e.ground&&--e.cd<=0){const r=Math.random();
      if(r<.2&&foes.filter(f=>f.hp>0&&f!==e&&f.x>cam).length<2){foes.push(foe('septic',cam+24,FLOOR-40));e.cd=90;break}
-     e.act=Math.abs(dx)<90?'slam':'lob';e.wind=e.act==='slam'?50:40;say(e.x,e.y-e.h-14,e.act==='slam'?'!! SLAM !!':'! SPLAT !','#f55',e.wind);beep(90,.5,'sawtooth',.06,60)}
+     e.act=Math.abs(dx)<90?'slam':'lob';e.wind=e.act==='slam'?65:52;say(e.x,e.y-e.h-14,e.act==='slam'?'!! SLAM !!':'! SPLAT !','#f55',e.wind);beep(90,.5,'sawtooth',.06,60)}
    }
    physics(e,.3);
   }else{ // Couch Widow mini boss
@@ -939,6 +944,7 @@ $('resume').onclick=()=>{state='play';show(null)};
 
 /* ---------- patch notes: newest first, add one entry per update ---------- */
 const PATCHES=[
+ ['1.16','Jan 2','Clearer buttons, fairer boss',['Ability buttons are now brightly colored, turn gray while recharging and count down the seconds','The final boss has less health, hits softer and gives more warning','A new med pack before the final boss, plus damage and speed boosts in the boss room']],
  ['1.15','Jan 1','Stage 1-3: The Bathroom',['New stage, unlocked by clearing the Kitchen. The Bedroom is now 1-4','New septic monsters and black mold monsters, tougher than the bugs','Halfway cutscene with more noises from upstairs','Final boss with a slam, thrown muck and poison. A heart cures poison','Two new arcade challenges','Progress is safer: a beaten boss counts right away, and a second open tab can no longer undo your progress']],
  ['1.14','Dec 31','Daily challenges',['Playing from the arcade cabinet now counts toward Guck Arcade daily challenges','Every stage clear pays 1 arcade token']],
  ['1.13','Dec 31','Save slots',['Your progress now belongs to the Guck Arcade save slot you are playing','In the arcade, the save code moved to Menu, then Save slots. Old codes load there too']],
@@ -1039,7 +1045,7 @@ addEventListener('pointerup',endCut);addEventListener('keydown',e=>{if(!e.repeat
 function loop(t){
  acc+=Math.min(100,t-last);last=t;
  while(acc>=1000/60){acc-=1000/60;if(state==='cut')stepCut();if(state==='play'){if(!winT)run.t++;update();for(const k in press)delete press[k];
-  for(let i=0;i<3;i++){const b=$('k'+(i+1)).firstElementChild;b.style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%'}}}
+  for(let i=0;i<3;i++){const k=$('k'+(i+1));k.querySelector('i').style.height=Math.min(100,P.cd[i]/(HEROES[heroId].skills[i][1]*60/mult('cd'))*100)+'%';const s=P.cd[i]>0?Math.ceil(P.cd[i]/60):'',n=k.querySelector('b');if(n.textContent!==String(s))n.textContent=s}}}
  if(P&&state!=='title'&&state!=='select'){if(state!=='play'&&state!=='cut')shake=0;draw()}
  requestAnimationFrame(loop);
 }
